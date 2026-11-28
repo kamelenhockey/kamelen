@@ -409,7 +409,7 @@
     tekenBonus(); tekenNotities(); tekenAfgelast(); tekenGebruik();
   }
   window.renderBeheer = renderBeheer;
-  /* Gebruik: alleen totalen (anoniem per apparaat), alleen te zien met de beheercode */
+  /* Gebruik: per persoon en totalen, alleen te zien met de beheercode */
   async function tekenGebruik() {
     const box = document.getElementById("cb-gebruik"); if (!box) return;
     let r; try { r = await post({ type: "bezoeken" }); } catch { r = { ok: false }; }
@@ -418,11 +418,13 @@
     const max = Math.max(1, ...r.dagen.map(x => x.bezoeken)), drukUur = r.uren.indexOf(Math.max(...r.uren));
     const pct = (a, b) => a + b ? Math.round(a / (a + b) * 100) : 0;
     const dagNaam = d => new Date(d + "T12:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
-    box.innerHTML = `<h2 class="cb-h">Gebruik van de app</h2><p class="muted">Sinds ${dagNaam(r.sinds)}. Anoniem geteld per apparaat; je eigen bezoeken als beheerder tellen niet mee. Alleen jij ziet dit.</p>
+    box.innerHTML = `<h2 class="cb-h">Gebruik van de app</h2><p class="muted">Sinds ${dagNaam(r.sinds)}. Geteld per persoon (wie is ingelogd); je eigen bezoeken als beheerder tellen niet mee. Alleen jij ziet dit.</p>
       <div class="gb-cijfers"><div><b>${r.uniek7}</b><small>gebruikers deze week</small></div><div><b>${r.uniek30}</b><small>gebruikers deze maand</small></div><div><b>${r.bezoeken7}</b><small>keer geopend deze week</small></div><div><b>${r.totaal}</b><small>keer geopend in totaal</small></div></div>
       <h3 class="sub-h">Per dag</h3>
       <div class="gb-staaf" role="img" aria-label="Bezoeken per dag">${r.dagen.map(x => `<span title="${dagNaam(x.datum)}: ${x.bezoeken}× geopend door ${x.uniek} ${x.uniek === 1 ? "gebruiker" : "gebruikers"}"><i style="height:${Math.max(4, x.bezoeken / max * 100)}%"><em style="height:${x.uniek / x.bezoeken * 100}%"></em></i></span>`).join("")}</div>
       <p class="gb-leg"><i class="a"></i> keer geopend <i class="b"></i> unieke gebruikers</p>
+      ${(r.personen || []).length ? `<h3 class="sub-h">Per persoon</h3><div class="gb-pers"><div class="gb-pk"><span>Naam</span><span>Week</span><span>Totaal</span><span>Laatst</span></div>${r.personen.map(p => { const m = Math.round((Date.now() - p.laatst) / 6e4), ago = m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} uur` : `${Math.round(m / 1440)} d`;
+        return `<div class="gb-p"><span>${esc(p.naam)}${p.app ? ` <small title="Gebruikt de app op het beginscherm">📱</small>` : ""}</span><span>${p.week}</span><span>${p.totaal}</span><span>${ago}</span></div>`; }).join("")}</div>` : ""}
       <div class="gb-verdeling"><span>📱 Als app op het beginscherm <b>${pct(r.app, r.browser)}%</b></span><span>📞 Telefoon <b>${pct(r.telefoon, r.laptop)}%</b> · 💻 laptop <b>${100 - pct(r.telefoon, r.laptop)}%</b></span><span>⏰ Drukste uur: <b>${drukUur}:00–${drukUur + 1}:00</b></span></div>`;
   }
   document.addEventListener("click", e => { const a = e.target.closest("[data-cb-spring]"); if (!a) return; e.preventDefault();

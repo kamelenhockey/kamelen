@@ -27,7 +27,7 @@ function tab_(naam, kop) {
   return sh;
 }
 const voorspTab_ = () => tab_("Voorspellingen", ["Tijdstempel", "Naam", "Doelpunten Kamelen", "Doelpunten tegenstander", "Wedstrijd", "Aftrap"]);
-const bezoekTab_ = () => tab_("Bezoeken", ["Tijdstempel", "Apparaat", "Soort", "Scherm", "Beheerder"]);
+const bezoekTab_ = () => tab_("Bezoeken", ["Tijdstempel", "Apparaat", "Soort", "Scherm", "Beheerder", "Naam"]);
 const stemTab_ = () => tab_("Stemmen", ["Tijdstempel", "Stemmer", "Kameel", "Ezel", "Wedstrijd", "Sluit"]);
 const sluitTab_ = () => tab_("Gesloten", ["Tijdstempel", "Wedstrijd", "Status"]);
 const pushTab_ = () => tab_("Push", ["Tijdstempel", "Endpoint", "Abonnement", "Naam"]);
@@ -235,9 +235,9 @@ function doGet(e) {
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || "{}");
-    /* Bezoek tellen: anoniem (willekeurig apparaatnummer, geen naam), zonder slot zodat de rest van de app er niet op wacht */
+    /* Bezoek tellen (naam van wie is ingelogd + apparaatnummer), zonder slot zodat de rest van de app er niet op wacht */
     if (d.type === "bezoek") {
-      bezoekTab_().appendRow([new Date(), String(d.apparaat || "").slice(0, 40), String(d.soort || "").slice(0, 12), String(d.scherm || "").slice(0, 12), d.beheer ? "ja" : ""]);
+      bezoekTab_().appendRow([new Date(), String(d.apparaat || "").slice(0, 40), String(d.soort || "").slice(0, 12), String(d.scherm || "").slice(0, 12), d.beheer ? "ja" : "", String(d.naam || "").slice(0, 40)]);
       return json_({ ok: true });
     }
     const lock = LockService.getScriptLock(); lock.waitLock(10000);
@@ -315,7 +315,7 @@ function doPost(e) {
       /* Gebruik van de app: alleen met de beheercode (niet voor coaches), alleen totalen */
       if (d.type === "bezoeken") {
         if (!gelijk_(d.beheercode, BEHEERCODE)) return json_({ ok: false, fout: "geen rechten" });
-        const rijen = bezoekTab_().getDataRange().getValues().slice(1).filter(r => r[0] instanceof Date && r[4] !== "ja");
+        const rijen = bezoekTab_().getDataRange().getValues().slice(1).filter(r => r[0] instanceof Date && r[4] !== "ja").map(r => { r[1] = r[5] ? "naam:" + r[5] : r[1]; return r; });
         const tz = Session.getScriptTimeZone(), dag = t => Utilities.formatDate(t, tz, "yyyy-MM-dd"), nu = Date.now();
         const perDag = {}; rijen.forEach(r => { const k = dag(r[0]); (perDag[k] = perDag[k] || { bezoeken: 0, app: new Set() }).bezoeken++; perDag[k].app.add(r[1]); });
         const uniek = ms => new Set(rijen.filter(r => nu - r[0].getTime() < ms).map(r => r[1])).size;
@@ -324,6 +324,8 @@ function doPost(e) {
         return json_({ ok: true, sinds: rijen.length ? dag(rijen[0][0]) : null, totaal: rijen.length, uniekTotaal: new Set(rijen.map(r => r[1])).size,
           uniek7: uniek(7 * 864e5), uniek30: uniek(30 * 864e5), bezoeken7: rijen.filter(r => nu - r[0].getTime() < 7 * 864e5).length,
           app: tel(2, "app"), browser: tel(2, "browser"), telefoon: tel(3, "telefoon"), laptop: tel(3, "laptop"), uren,
+          personen: (() => { const p = {}; rijen.forEach(r => { const n = r[5] || "Onbekend (niet ingelogd)"; const x = p[n] = p[n] || { naam: n, totaal: 0, week: 0, laatst: 0, app: 0 }; x.totaal++; if (nu - r[0].getTime() < 7 * 864e5) x.week++; if (r[2] === "app") x.app++; x.laatst = Math.max(x.laatst, r[0].getTime()); });
+            return Object.keys(p).map(k => p[k]).sort((a, b) => b.week - a.week || b.totaal - a.totaal); })(),
           dagen: Object.keys(perDag).sort().slice(-30).map(k => ({ datum: k, bezoeken: perDag[k].bezoeken, uniek: perDag[k].app.size })) });
       }
       if (d.type === "afgelast") {

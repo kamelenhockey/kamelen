@@ -220,7 +220,7 @@ document.addEventListener("click", e => {
   kies();
 });
 
-/* ---------- Gebruik tellen: anoniem, op de achtergrond, hooguit eens per half uur per apparaat ---------- */
+/* ---------- Gebruik tellen: op de achtergrond, met de naam van wie is ingelogd, hooguit eens per half uur per apparaat ---------- */
 (() => {
   if (!/github\.io$/.test(location.hostname)) return;   // niet tellen tijdens testen
   const stuur = () => { try {
@@ -229,7 +229,7 @@ document.addEventListener("click", e => {
     let id = localStorage.getItem("kamelen-apparaat"); if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem("kamelen-apparaat", id); }
     localStorage.setItem("kamelen-bezoek-t", String(nu));
     const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    fetch(api, { method: "POST", keepalive: true, body: JSON.stringify({ type: "bezoek", apparaat: id, soort: app ? "app" : "browser", scherm: innerWidth < 760 ? "telefoon" : "laptop", beheer: !!localStorage.getItem("kamelen-beheer") }) }).catch(() => {});
+    fetch(api, { method: "POST", keepalive: true, body: JSON.stringify({ type: "bezoek", apparaat: id, soort: app ? "app" : "browser", scherm: innerWidth < 760 ? "telefoon" : "laptop", beheer: !!localStorage.getItem("kamelen-beheer"), naam: (window.IK || {}).naam || "" }) }).catch(() => {});
   } catch {} };
   /* Pas als de app rustig is, zodat het laden er niets van merkt */
   const later = () => ("requestIdleCallback" in window ? requestIdleCallback(stuur, { timeout: 8000 }) : setTimeout(stuur, 5000));
