@@ -28,6 +28,31 @@ function tab_(naam, kop) {
 }
 const voorspTab_ = () => tab_("Voorspellingen", ["Tijdstempel", "Naam", "Doelpunten Kamelen", "Doelpunten tegenstander", "Wedstrijd", "Aftrap"]);
 const bezoekTab_ = () => tab_("Bezoeken", ["Tijdstempel", "Apparaat", "Soort", "Scherm", "Beheerder", "Naam"]);
+/* Overzicht van het gebruik, alleen in de spreadsheet: formules die zichzelf bijwerken (eigen bezoeken als beheerder tellen niet mee) */
+function gebruikTab_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss.getSheetByName("Gebruik")) return;
+  const sh = ss.insertSheet("Gebruik");
+  const nietIk = "(E is null or E <> 'ja')";
+  sh.getRange("A1").setValue("Gebruik van de app").setFontWeight("bold").setFontSize(14);
+  sh.getRange("A2").setValue("Werkt zichzelf bij uit het tabblad Bezoeken. Je eigen bezoeken als beheerder tellen niet mee.").setFontColor("#666666");
+  sh.getRange("A4:B9").setValues([
+    ["Unieke gebruikers, afgelopen 7 dagen", '=IFERROR(COUNTUNIQUE(FILTER(Bezoeken!F2:F, Bezoeken!A2:A>=NOW()-7, Bezoeken!E2:E<>"ja", Bezoeken!F2:F<>"")),0)'],
+    ["Unieke gebruikers, afgelopen 30 dagen", '=IFERROR(COUNTUNIQUE(FILTER(Bezoeken!F2:F, Bezoeken!A2:A>=NOW()-30, Bezoeken!E2:E<>"ja", Bezoeken!F2:F<>"")),0)'],
+    ["Keer geopend, afgelopen 7 dagen", '=COUNTIFS(Bezoeken!A2:A,">="&(NOW()-7),Bezoeken!E2:E,"<>ja")'],
+    ["Keer geopend, totaal", '=COUNTIFS(Bezoeken!A2:A,"<>",Bezoeken!E2:E,"<>ja")'],
+    ["Als app op het beginscherm", '=IFERROR(COUNTIFS(Bezoeken!C2:C,"app",Bezoeken!E2:E,"<>ja")/COUNTIFS(Bezoeken!A2:A,"<>",Bezoeken!E2:E,"<>ja"),0)'],
+    ["Op een telefoon", '=IFERROR(COUNTIFS(Bezoeken!D2:D,"telefoon",Bezoeken!E2:E,"<>ja")/COUNTIFS(Bezoeken!A2:A,"<>",Bezoeken!E2:E,"<>ja"),0)']]);
+  sh.getRange("B8:B9").setNumberFormat("0%");
+  sh.getRange("A4:A9").setFontWeight("bold");
+  sh.getRange("A11").setValue("Per persoon").setFontWeight("bold").setFontSize(12);
+  sh.getRange("A12").setFormula(`=IFERROR(QUERY(Bezoeken!A2:F,"select F, count(A), max(A) where F is not null and ${nietIk} group by F order by count(A) desc label F 'Naam', count(A) 'Keer geopend', max(A) 'Laatst geopend'",0),"Nog geen bezoeken")`);
+  sh.getRange("E11").setValue("Per dag").setFontWeight("bold").setFontSize(12);
+  sh.getRange("E12").setFormula(`=IFERROR(QUERY(Bezoeken!A2:F,"select toDate(A), count(A), count(F) where A is not null and ${nietIk} group by toDate(A) order by toDate(A) desc label toDate(A) 'Dag', count(A) 'Keer geopend', count(F) 'Ingelogd'",0),"Nog geen bezoeken")`);
+  sh.getRange("C12:C200").setNumberFormat("d mmm yyyy, hh:mm");
+  sh.getRange("E12:E200").setNumberFormat("ddd d mmm");
+  sh.setColumnWidth(1, 300); sh.setColumnWidth(5, 140);
+}
 const stemTab_ = () => tab_("Stemmen", ["Tijdstempel", "Stemmer", "Kameel", "Ezel", "Wedstrijd", "Sluit"]);
 const sluitTab_ = () => tab_("Gesloten", ["Tijdstempel", "Wedstrijd", "Status"]);
 const pushTab_ = () => tab_("Push", ["Tijdstempel", "Endpoint", "Abonnement", "Naam"]);
@@ -237,6 +262,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents || "{}");
     /* Bezoek tellen (naam van wie is ingelogd + apparaatnummer), zonder slot zodat de rest van de app er niet op wacht */
     if (d.type === "bezoek") {
+      gebruikTab_();
       bezoekTab_().appendRow([new Date(), String(d.apparaat || "").slice(0, 40), String(d.soort || "").slice(0, 12), String(d.scherm || "").slice(0, 12), d.beheer ? "ja" : "", String(d.naam || "").slice(0, 40)]);
       return json_({ ok: true });
     }
@@ -312,22 +338,6 @@ function doPost(e) {
       const magBeheren = isBeheerder || (isCoach_(ik) && ["opstelling", "opstellingen", "notities", "notitie"].indexOf(d.type) >= 0);
       /* Opstellingen zijn alleen voor coaches en beheerders: niet in de openbare lijst, maar apart opvragen */
       /* Notities per wedstrijd: alleen voor coaches en beheerders */
-      /* Gebruik van de app: alleen met de beheercode (niet voor coaches), alleen totalen */
-      if (d.type === "bezoeken") {
-        if (!gelijk_(d.beheercode, BEHEERCODE)) return json_({ ok: false, fout: "geen rechten" });
-        const rijen = bezoekTab_().getDataRange().getValues().slice(1).filter(r => r[0] instanceof Date && r[4] !== "ja").map(r => { r[1] = r[5] ? "naam:" + r[5] : r[1]; return r; });
-        const tz = Session.getScriptTimeZone(), dag = t => Utilities.formatDate(t, tz, "yyyy-MM-dd"), nu = Date.now();
-        const perDag = {}; rijen.forEach(r => { const k = dag(r[0]); (perDag[k] = perDag[k] || { bezoeken: 0, app: new Set() }).bezoeken++; perDag[k].app.add(r[1]); });
-        const uniek = ms => new Set(rijen.filter(r => nu - r[0].getTime() < ms).map(r => r[1])).size;
-        const tel = (kol, waarde) => rijen.filter(r => r[kol] === waarde).length;
-        const uren = Array(24).fill(0); rijen.forEach(r => uren[Number(Utilities.formatDate(r[0], tz, "H"))]++);
-        return json_({ ok: true, sinds: rijen.length ? dag(rijen[0][0]) : null, totaal: rijen.length, uniekTotaal: new Set(rijen.map(r => r[1])).size,
-          uniek7: uniek(7 * 864e5), uniek30: uniek(30 * 864e5), bezoeken7: rijen.filter(r => nu - r[0].getTime() < 7 * 864e5).length,
-          app: tel(2, "app"), browser: tel(2, "browser"), telefoon: tel(3, "telefoon"), laptop: tel(3, "laptop"), uren,
-          personen: (() => { const p = {}; rijen.forEach(r => { const n = r[5] || "Onbekend (niet ingelogd)"; const x = p[n] = p[n] || { naam: n, totaal: 0, week: 0, laatst: 0, app: 0 }; x.totaal++; if (nu - r[0].getTime() < 7 * 864e5) x.week++; if (r[2] === "app") x.app++; x.laatst = Math.max(x.laatst, r[0].getTime()); });
-            return Object.keys(p).map(k => p[k]).sort((a, b) => b.week - a.week || b.totaal - a.totaal); })(),
-          dagen: Object.keys(perDag).sort().slice(-30).map(k => ({ datum: k, bezoeken: perDag[k].bezoeken, uniek: perDag[k].app.size })) });
-      }
       if (d.type === "afgelast") {
         if (!magBeheren) return json_({ ok: false, fout: "geen rechten" });
         const w = String(d.wedstrijd || "").slice(0, 120); if (!/^\d{4}-\d{2}-\d{2}\|/.test(w)) return json_({ ok: false, fout: "invoer" });

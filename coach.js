@@ -393,7 +393,7 @@
     const sel = volgende ? keuzeVan(volgende) : [];
     const openBonus = gespeeld.filter(m => bq[sleutel(m)] && !bq[sleutel(m)].antwoord);
     box.innerHTML = `
-      <nav class="spring cb-spring" aria-label="Naar onderdeel" data-geen-swipe>${[["cb-opst", "Opstelling"], ["cb-bonus-box", "Bonusvraag"], ["cb-notities", "Notities"], ["cb-afgelast", "Afgelast"], ["cb-app", "App"], ...(bcode() ? [["cb-gebruik", "Gebruik"]] : [])].map(([id, t]) => `<a href="#beheer" data-cb-spring="${id}">${t}</a>`).join("")}</nav>
+      <nav class="spring cb-spring" aria-label="Naar onderdeel" data-geen-swipe>${[["cb-opst", "Opstelling"], ["cb-bonus-box", "Bonusvraag"], ["cb-notities", "Notities"], ["cb-afgelast", "Afgelast"], ["cb-app", "App"]].map(([id, t]) => `<a href="#beheer" data-cb-spring="${id}">${t}</a>`).join("")}</nav>
       <section class="card" id="cb-opst"><h2 class="cb-h">Opstellingen</h2><p class="muted">Zet de spelers van de selectie op het veld of de bank. Alleen coaches en beheerders zien de opstelling, bij de wedstrijd en hier.</p>
         ${komend.map(m => `<div class="cb-rij"><span><b>${esc(isUs(m.thuis) ? "Kamelen" : kortTeam(m.thuis))} – ${esc(isUs(m.uit) ? "Kamelen" : kortTeam(m.uit))}</b><br><small>${fmtDay(m.datum, { weekday: "short", day: "numeric", month: "short" })} · ${selectieVan(m).length ? `${selectieVan(m).length} spelers` : "selectie nog niet bekend"}${ops[sleutel(m)] ? " · ✓ opstelling staat" : ""}</small></span>
           <button type="button" class="btn sm" data-coach-bewerk="${esc(sleutel(m))}">${ops[sleutel(m)] ? "Aanpassen" : "Maken"}</button></div>`).join("") || `<p class="muted">Geen komende wedstrijden.</p>`}
@@ -404,29 +404,11 @@
       <section class="card"><h2 class="cb-h">Snel naar</h2><div class="cb-links">
         <a class="btn sm ghost" href="#stemmen">Kameel &amp; ezel sluiten</a><a class="btn sm ghost" href="#liters">Liter-incassobureau</a><a class="btn sm ghost" href="#toto">Kamelen-Scorito</a><a class="btn sm ghost" href="#fotos">Foto's en quotes</a></div></section>
       <section class="card" id="cb-app"><h2 class="cb-h">App</h2><div class="cb-rij"><span><small>Ingelogd als ${esc((window.IK || {}).naam || "?")}${(window.IK || {}).rol === "coach" ? " (coach)" : ""}${bcode() ? " · beheercode op dit apparaat" : ""} · versie ${esc(VERSIE)}</small></span></div>
-        <div class="cb-links"><button type="button" class="btn sm ghost" data-cb="wis">Bewaarde gegevens wissen en opnieuw laden</button>${bcode() ? `<button type="button" class="btn sm ghost" data-cb="uit">Beheercode van dit apparaat halen</button>` : ""}</div></section>
-      ${bcode() ? `<section class="card" id="cb-gebruik"><h2 class="cb-h">Gebruik van de app</h2><div class="gb-laden"><div class="sk sk-regel" style="width:60%"></div><div class="sk sk-regel" style="width:40%"></div></div></section>` : ""}`;
-    tekenBonus(); tekenNotities(); tekenAfgelast(); tekenGebruik();
+        <div class="cb-links"><button type="button" class="btn sm ghost" data-cb="wis">Bewaarde gegevens wissen en opnieuw laden</button>${bcode() ? `<button type="button" class="btn sm ghost" data-cb="uit">Beheercode van dit apparaat halen</button>` : ""}</div></section>`;
+    tekenBonus(); tekenNotities(); tekenAfgelast();
   }
   window.renderBeheer = renderBeheer;
-  /* Gebruik: per persoon en totalen, alleen te zien met de beheercode */
-  async function tekenGebruik() {
-    const box = document.getElementById("cb-gebruik"); if (!box) return;
-    let r; try { r = await post({ type: "bezoeken" }); } catch { r = { ok: false }; }
-    if (!r || !r.ok) { box.innerHTML = `<h2 class="cb-h">Gebruik van de app</h2><p class="muted">${r && r.fout === "geen rechten" ? "Alleen te zien met de beheercode." : "Nog geen gegevens. Plak eerst het nieuwe script en rol een nieuwe versie uit; daarna telt de app vanzelf."}</p>`; return; }
-    if (!r.totaal) { box.innerHTML = `<h2 class="cb-h">Gebruik van de app</h2><p class="muted">Het tellen is gestart. Zodra iemand de app opent, verschijnen hier de cijfers.</p>`; return; }
-    const max = Math.max(1, ...r.dagen.map(x => x.bezoeken)), drukUur = r.uren.indexOf(Math.max(...r.uren));
-    const pct = (a, b) => a + b ? Math.round(a / (a + b) * 100) : 0;
-    const dagNaam = d => new Date(d + "T12:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
-    box.innerHTML = `<h2 class="cb-h">Gebruik van de app</h2><p class="muted">Sinds ${dagNaam(r.sinds)}. Geteld per persoon (wie is ingelogd); je eigen bezoeken als beheerder tellen niet mee. Alleen jij ziet dit.</p>
-      <div class="gb-cijfers"><div><b>${r.uniek7}</b><small>gebruikers deze week</small></div><div><b>${r.uniek30}</b><small>gebruikers deze maand</small></div><div><b>${r.bezoeken7}</b><small>keer geopend deze week</small></div><div><b>${r.totaal}</b><small>keer geopend in totaal</small></div></div>
-      <h3 class="sub-h">Per dag</h3>
-      <div class="gb-staaf" role="img" aria-label="Bezoeken per dag">${r.dagen.map(x => `<span title="${dagNaam(x.datum)}: ${x.bezoeken}× geopend door ${x.uniek} ${x.uniek === 1 ? "gebruiker" : "gebruikers"}"><i style="height:${Math.max(4, x.bezoeken / max * 100)}%"><em style="height:${x.uniek / x.bezoeken * 100}%"></em></i></span>`).join("")}</div>
-      <p class="gb-leg"><i class="a"></i> keer geopend <i class="b"></i> unieke gebruikers</p>
-      ${(r.personen || []).length ? `<h3 class="sub-h">Per persoon</h3><div class="gb-pers"><div class="gb-pk"><span>Naam</span><span>Week</span><span>Totaal</span><span>Laatst</span></div>${r.personen.map(p => { const m = Math.round((Date.now() - p.laatst) / 6e4), ago = m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} uur` : `${Math.round(m / 1440)} d`;
-        return `<div class="gb-p"><span>${esc(p.naam)}${p.app ? ` <small title="Gebruikt de app op het beginscherm">📱</small>` : ""}</span><span>${p.week}</span><span>${p.totaal}</span><span>${ago}</span></div>`; }).join("")}</div>` : ""}
-      <div class="gb-verdeling"><span>📱 Als app op het beginscherm <b>${pct(r.app, r.browser)}%</b></span><span>📞 Telefoon <b>${pct(r.telefoon, r.laptop)}%</b> · 💻 laptop <b>${100 - pct(r.telefoon, r.laptop)}%</b></span><span>⏰ Drukste uur: <b>${drukUur}:00–${drukUur + 1}:00</b></span></div>`;
-  }
+
   document.addEventListener("click", e => { const a = e.target.closest("[data-cb-spring]"); if (!a) return; e.preventDefault();
     document.getElementById(a.dataset.cbSpring)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
   /* ---------- Wedstrijd afgelast melden ---------- */
