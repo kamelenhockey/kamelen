@@ -12,6 +12,9 @@
   const bcode = () => { try { return localStorage.getItem("kamelen-beheer") || ""; } catch { return ""; } };
   const isBeheer = () => !!bcode() || (window.IK || {}).rol === "coach";
   window.kamelenIsBeheer = isBeheer;
+  /* Coach zonder beheercode: alleen opstellingen en notities, verder niets van beheer */
+  const alleenCoach = () => !bcode() && (window.IK || {}).rol === "coach";
+  window.kamelenAlleenCoach = alleenCoach;
   const onze = () => [...(DATA.uitslagen || []), ...(DATA.programma || [])].filter(m => isUs(m.thuis + m.uit))
     .sort((a, b) => toDate(a.datum, a.tijd || "12:00") - toDate(b.datum, b.tijd || "12:00"));
   const post = async body => {
@@ -366,7 +369,7 @@
   document.addEventListener("pointercancel", () => { if (sleep && sleep.spook) sleep.spook.remove(); sleep = null; });
 
   /* ---------- Beheerpaneel ---------- */
-  function zichtbaarheid() { document.querySelectorAll("[data-beheer-link]").forEach(a => { a.hidden = !isBeheer(); }); document.querySelectorAll("[data-beheer-login]").forEach(a => { a.hidden = isBeheer() || (window.IK || {}).rol === "gast"; }); }
+  function zichtbaarheid() { document.querySelectorAll("[data-beheer-link]").forEach(a => { a.hidden = !isBeheer(); if (!a.dataset.tekst) a.dataset.tekst = a.textContent; a.textContent = alleenCoach() ? "📋 Coach: opstelling en notities" : a.dataset.tekst; }); document.querySelectorAll("[data-beheer-login]").forEach(a => { a.hidden = isBeheer() || (window.IK || {}).rol === "gast"; }); }
   addEventListener("storage", zichtbaarheid); addEventListener("focus", zichtbaarheid);
   async function renderBeheer() {
     zichtbaarheid();
@@ -376,6 +379,16 @@
     const nu = Date.now(), alle = onze(), komend = alle.filter(m => toDate(m.datum, m.tijd || "23:00") > nu - 3 * 3600e3).slice(0, 6);
     const gespeeld = alle.filter(m => m.score).reverse();
     const bq = j.bonusvragen || {}, ops = await opstellingen();
+    if (alleenCoach()) {
+      box.innerHTML = `
+        <nav class="spring cb-spring" aria-label="Naar onderdeel" data-geen-swipe><a href="#beheer" data-cb-spring="cb-opst">Opstelling</a><a href="#beheer" data-cb-spring="cb-notities">Notities</a></nav>
+        <section class="card" id="cb-opst"><h2 class="cb-h">Opstellingen</h2><p class="muted">Zet de spelers van de selectie op het veld of de bank. Alleen coaches en de beheerder zien de opstelling.</p>
+          ${komend.map(m => `<div class="cb-rij"><span><b>${esc(isUs(m.thuis) ? "Kamelen" : kortTeam(m.thuis))} – ${esc(isUs(m.uit) ? "Kamelen" : kortTeam(m.uit))}</b><br><small>${fmtDay(m.datum, { weekday: "short", day: "numeric", month: "short" })}${ops[sleutel(m)] ? " · opstelling klaar" : ""}</small></span>
+            <button type="button" class="btn sm" data-coach-bewerk="${esc(sleutel(m))}">${ops[sleutel(m)] ? "Aanpassen" : "Maken"}</button></div>`).join("") || `<p class="muted">Geen komende wedstrijden.</p>`}
+        </section>
+        <section class="card" id="cb-notities"></section>`;
+      tekenNotities(); return;
+    }
     const volgende = komend[0];
     const sel = volgende ? keuzeVan(volgende) : [];
     const openBonus = gespeeld.filter(m => bq[sleutel(m)] && !bq[sleutel(m)].antwoord);

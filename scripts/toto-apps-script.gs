@@ -307,7 +307,9 @@ function doPost(e) {
       if (d.type === "login") { if (!ik) { Utilities.sleep(800); return json_({ ok: false, fout: "code" }); } return json_({ ok: true, naam: ik, rol: rol_(d.code) }); }
       if (!ik) return json_({ ok: false, fout: "code" });
       /* Coachfunctie en bonusvraag: alleen coaches of wie de beheercode heeft */
-      const magBeheren = gelijk_(d.beheercode, BEHEERCODE) || isCoach_(ik);
+      /* Beheerder (met beheercode) mag alles; coaches (met hun coachcode) alleen opstellingen en notities */
+      const isBeheerder = gelijk_(d.beheercode, BEHEERCODE);
+      const magBeheren = isBeheerder || (isCoach_(ik) && ["opstelling", "opstellingen", "notities", "notitie"].indexOf(d.type) >= 0);
       /* Opstellingen zijn alleen voor coaches en beheerders: niet in de openbare lijst, maar apart opvragen */
       /* Notities per wedstrijd: alleen voor coaches en beheerders */
       /* Gebruik van de app: alleen met de beheercode (niet voor coaches), alleen totalen */
