@@ -19,31 +19,33 @@
     return `<option value="">Kies je naam</option>${namen.map(n => `<option${n === gekozen ? " selected" : ""}>${esc(n)}</option>`).join("")}`;
   }
 
+  let OPEN_FORM = false;
+  /* Foto's gegroepeerd per maand (nieuwste eerst), met hun plek in FOTOS voor de grote weergave */
+  const perMaand = () => { const g = new Map(); FOTOS.forEach((f, i) => { const d = new Date(f.tijd), k = isNaN(d) ? "Eerder" : d.toLocaleDateString("nl-NL", { month: "long", year: "numeric" }); if (!g.has(k)) g.set(k, []); g.get(k).push([f, i]); }); return [...g.entries()]; };
   function render() {
     const e = eigen();
     const beheer = !!beheercode();
     box.innerHTML = `
-      <form class="card foto-form" id="foto-form">
-        <h2 class="sub-h">Foto's en video's toevoegen</h2>
+      <details class="card foto-toevoeg"${OPEN_FORM ? " open" : ""}><summary><span class="ft-plus" aria-hidden="true">＋</span><span><b>Foto's of video's toevoegen</b><small>Uit de wedstrijd, training of derde helft</small></span></summary><form class="foto-form" id="foto-form">
         <div class="foto-velden">
           <div class="tt-f"><span>Jouw naam</span><div class="tt-ik">${esc((window.IK || {}).naam || "")}</div><input type="hidden" id="foto-door" value="${esc((window.IK || {}).naam || "")}"></div>
           <label class="tt-f"><span>Bijschrift (mag leeg)</span><input id="foto-tekst" type="text" maxlength="200" placeholder="Bijvoorbeeld: derde helft na Daring"></label>
         </div>
         <label class="foto-kies"><input id="foto-bestand" type="file" accept="image/*,video/*" multiple hidden><span class="btn">Kies foto's of video's</span><span class="foto-gekozen" id="foto-gekozen">Nog niets gekozen</span></label>
         <div class="foto-acties"><button class="btn" type="submit" id="foto-knop" disabled>Uploaden</button><span class="tt-status" id="foto-status" role="status"></span></div>
-      </form>
-      ${FOTOS.length ? `<div class="foto-grid">${FOTOS.map((f, i) => `
-        <figure class="foto${f.soort === "video" ? " is-video" : ""}"><button type="button" class="foto-open" data-i="${i}" aria-label="${f.soort === "video" ? "Video afspelen" : "Foto openen"}${f.bijschrift ? `: ${esc(f.bijschrift)}` : ""}"><img src="${url(f.id, 700)}" alt="${esc(f.bijschrift || (f.soort === "video" ? "Video van de Kamelen" : "Foto van de Kamelen"))}" loading="lazy" referrerpolicy="no-referrer"${f.soort === "video" ? ` onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'video-leeg',textContent:'Video wordt nog verwerkt'}))"` : ""}>${f.soort === "video" ? `<span class="video-play" aria-hidden="true">▶</span>` : ""}</button>
+      </form></details>
+      ${FOTOS.length ? `<p class="foto-telling">${FOTOS.length} ${FOTOS.length === 1 ? "foto" : "foto's en video's"} · tik om te vergroten</p>${perMaand().map(([maand, lijst]) => `<h3 class="foto-maand">${esc(maand)}</h3><div class="foto-grid">${lijst.map(([f, i]) => `
+        <figure class="foto${f.soort === "video" ? " is-video" : ""}"><button type="button" class="foto-open" data-i="${i}" aria-label="${f.soort === "video" ? "Video afspelen" : "Foto openen"}${f.bijschrift ? `: ${esc(f.bijschrift)}` : ""}"><img src="${url(f.id, 700)}" alt="${esc(f.bijschrift || (f.soort === "video" ? "Video van de Kamelen" : "Foto van de Kamelen"))}" loading="lazy" referrerpolicy="no-referrer"${f.soort === "video" ? ` onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'video-leeg',textContent:'Video wordt nog verwerkt'}))"` : ""}>${f.soort === "video" ? `<span class="video-play" aria-hidden="true">▶</span>` : ""}${reactiesVan(f.id).length ? `<span class="foto-badge" aria-hidden="true">💬 ${reactiesVan(f.id).length}</span>` : ""}</button>
           ${f.bijschrift || f.door ? `<figcaption>${f.bijschrift ? esc(f.bijschrift) : ""}<small>${f.door ? `${esc(f.door)}, ` : ""}${datum(f.tijd)}${reactiesVan(f.id).length ? ` · 💬 ${reactiesVan(f.id).length}` : ""}</small></figcaption>` : ""}
           ${beheer ? `<button type="button" class="foto-weg" data-weg="${esc(f.id)}">Verwijderen</button>` : ""}
-        </figure>`).join("")}</div>` : `<div class="card empty">Nog geen foto's. Voeg de eerste toe!</div>`}`;
+        </figure>`).join("")}</div>`).join("")}` : `<div class="card empty">Nog geen foto's. Voeg de eerste toe!</div>`}`;
 
     const input = document.getElementById("foto-bestand");
     input.addEventListener("change", () => {
       const n = input.files.length;
       const v = [...input.files].filter(isVideo).length, f = n - v;
       document.getElementById("foto-gekozen").textContent = n ? [f ? `${f} ${f === 1 ? "foto" : "foto's"}` : "", v ? `${v} ${v === 1 ? "video" : "video's"}` : ""].filter(Boolean).join(" en ") + " gekozen" : "Nog niets gekozen";
-      document.getElementById("foto-knop").disabled = !n;
+      document.getElementById("foto-knop").disabled = !n; OPEN_FORM = !!n;
     });
     document.getElementById("foto-form").addEventListener("submit", upload);
   }
