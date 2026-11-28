@@ -84,6 +84,10 @@
   const isEersteGoal = q => /eerste doelpunt/i.test(String(q && q.vraag || ""));
   window.bonusPunten = (q, antwoord) => isEersteGoal(q) ? (LINIE_PUNT[linieVan(antwoord)] || 2) : (Number(q.punten) || 0);
   window.bonusPerLinie = isEersteGoal;
+  /* Linie van een antwoord, of null als het geen (bekende) speler is, zoals "Niemand" */
+  window.bonusLinie = antwoord => linieVan(antwoord);
+  /* Bij "eerste doelpunt" hoort altijd ook "Niemand" (2 punten) */
+  window.metNiemand = (q, opts) => isEersteGoal(q) && !opts.some(o => /^niemand$/i.test(String(o).trim())) ? [...opts, "Niemand"] : opts;
   window.selectieVan = selectieVan;
 
   /* ---------- Het veld ---------- */
@@ -487,7 +491,7 @@
         <div class="bq-toevoeg"><input id="bq-nieuw" maxlength="40" placeholder="Antwoord toevoegen"><button type="button" class="btn sm ghost" data-bq="voeg">Toevoegen</button><button type="button" class="btn sm ghost" data-bq="spelers">+ Spelers van de wedstrijd</button></div></div>
       ${isEersteGoal(concept) ? `<div class="cb-veld"><span>Punten voor een goed antwoord</span><p class="bq-nu">Hangt af van de linie van de doelpuntenmaker: aanvaller <b>1</b>, middenvelder <b>2</b>, verdediger of keeper <b>3</b>. Invallers: <b>2</b>.</p></div>` : `<div class="cb-veld"><span>Punten voor een goed antwoord</span><div class="bq-punten">${[1, 2, 3, 4, 5].map(p => `<button type="button" class="${p === concept.punten ? "aan" : ""}" data-bq-pt="${p}">${p}</button>`).join("")}</div></div>`}
       <div class="cb-rij"><button type="button" class="btn" data-bq="opslaan">${huidig ? "Bonusvraag bijwerken" : "Bonusvraag opslaan"}</button><span class="tt-status" id="bq-st" role="status"></span></div>` : `<p class="muted">Er zijn geen komende wedstrijden.</p>`}
-      ${gespeeld.length ? `<h3 class="sub-h bq-kop">Juiste antwoord invullen</h3>${gespeeld.map(x => { const q = bq[sleutel(x)], opts = q.opties.length ? bonusOpties(q.opties, x) : keuzeVan(x);
+      ${gespeeld.length ? `<h3 class="sub-h bq-kop">Juiste antwoord invullen</h3>${gespeeld.map(x => { const q = bq[sleutel(x)], opts = window.metNiemand(q, q.opties.length ? bonusOpties(q.opties, x) : keuzeVan(x));
         return `<div class="bq-uitslag${q.antwoord ? " klaar" : ""}" data-bq-key="${esc(sleutel(x))}"><p><b>${esc(q.vraag)}</b><small>${esc(naamWed(x))}${x.score ? `, ${esc(x.score)}` : ""} · ${q.antwoord ? `antwoord: <b>${esc(q.antwoord)}</b>` : "nog geen antwoord"}</small></p>
           ${(() => { const knop = o => `<button type="button" class="cv-chip${q.antwoord === o ? " aan" : ""}" data-bq-antw="${esc(o)}">${esc(o)}</button>`, [v, inv] = window.splitsInvallers(opts);
             return `<div class="bq-opties">${v.map(knop).join("")}</div>${inv.length ? `<div class="inv-vak"><span class="inv-k">Invallers</span><div class="bq-opties">${inv.map(knop).join("")}</div></div>` : ""}`; })()}<span class="tt-status" role="status"></span></div>`; }).join("")}` : ""}`;
