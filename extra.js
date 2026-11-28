@@ -219,3 +219,20 @@ document.addEventListener("click", e => {
       setTimeout(() => { location.hash = t.getAttribute("href"); t.classList.remove("gekozen"); k.classList.remove("rolt"); k.querySelector("b").textContent = "Weet je niet wat je wilt spelen?"; }, 1100); } };
   kies();
 });
+
+/* ---------- Gebruik tellen: anoniem, op de achtergrond, hooguit eens per half uur per apparaat ---------- */
+(() => {
+  if (!/github\.io$/.test(location.hostname)) return;   // niet tellen tijdens testen
+  const stuur = () => { try {
+    const api = window.TOTO_CONFIG && window.TOTO_CONFIG.api; if (!api) return;
+    const nu = Date.now(), laatst = Number(localStorage.getItem("kamelen-bezoek-t") || 0); if (nu - laatst < 30 * 60e3) return;
+    let id = localStorage.getItem("kamelen-apparaat"); if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem("kamelen-apparaat", id); }
+    localStorage.setItem("kamelen-bezoek-t", String(nu));
+    const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    fetch(api, { method: "POST", keepalive: true, body: JSON.stringify({ type: "bezoek", apparaat: id, soort: app ? "app" : "browser", scherm: innerWidth < 760 ? "telefoon" : "laptop", beheer: !!localStorage.getItem("kamelen-beheer") }) }).catch(() => {});
+  } catch {} };
+  /* Pas als de app rustig is, zodat het laden er niets van merkt */
+  const later = () => ("requestIdleCallback" in window ? requestIdleCallback(stuur, { timeout: 8000 }) : setTimeout(stuur, 5000));
+  if (document.readyState === "complete") setTimeout(later, 3000); else addEventListener("load", () => setTimeout(later, 3000));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(later, 3000); });
+})();

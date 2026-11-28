@@ -2068,6 +2068,17 @@ textarea,select,input{font-family:inherit}
 .tp-plek{font-family:var(--font-display);font-size:1.6rem;line-height:1}
 .tp-goals{font-weight:800;font-size:1.25rem;line-height:1;display:grid}.tp-goals small{font-size:.68rem;font-weight:600;opacity:.8}
 @media (prefers-reduced-motion:reduce){.ts-pod{animation:none}}
+/* Beheer: gebruik van de app */
+.gb-cijfers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 14px}
+@media (min-width:640px){.gb-cijfers{grid-template-columns:repeat(4,1fr)}}
+.gb-cijfers div{padding:12px;border-radius:12px;background:var(--sky-soft,#eaf2fb);display:grid}
+.gb-cijfers b{font-family:var(--font-display);font-size:1.9rem;line-height:1}.gb-cijfers small{color:var(--muted);font-size:.78rem}
+.gb-staaf{display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px 0;border-bottom:1px solid var(--line)}
+.gb-staaf span{flex:1;height:100%;display:flex;align-items:flex-end}
+.gb-staaf i{position:relative;display:block;width:100%;border-radius:4px 4px 0 0;background:#cfe0f2}
+.gb-staaf em{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 0 0;background:var(--ink)}
+.gb-leg{font-size:.76rem;color:var(--muted);display:flex;gap:10px;align-items:center}.gb-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#cfe0f2}.gb-leg i.b{background:var(--ink)}
+.gb-verdeling{display:grid;gap:4px;font-size:.86rem;margin-top:8px}
 </style>
 <script>/* Proefdesign "Kunstgras": alleen met ?design=nieuw (terug met ?design=oud) */
 (function(){try{var q=new URLSearchParams(location.search).get("design");if(q==="nieuw")localStorage.setItem("kamelen-design","nieuw");if(q==="oud")localStorage.removeItem("kamelen-design");if(localStorage.getItem("kamelen-design")==="nieuw"){document.documentElement.classList.add("nieuw");document.write('<link rel="stylesheet" href="nieuw.css?v=2">');}}catch(e){}})();</script>
@@ -4555,11 +4566,11 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796955300"></script>
-<script src="toto.js?v=1796955300"></script>
-<script src="pong.js?v=1796955300"></script>
-<script src="pongregels.js?v=1796955300"></script>
-<script src="beerpong.js?v=1796955300"></script>
+<script src="mex.js?v=1796955400"></script>
+<script src="toto.js?v=1796955400"></script>
+<script src="pong.js?v=1796955400"></script>
+<script src="pongregels.js?v=1796955400"></script>
+<script src="beerpong.js?v=1796955400"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4568,22 +4579,22 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796955300"></script>
-<script src="extra.js?v=1796955300"></script>
-<script src="coach.js?v=1796955300"></script>
-<script src="statistieken.js?v=1796955300"></script>
-<script src="wrapped.js?v=1796955300"></script>
-<script src="race.js?v=1796955300"></script>
-<script src="rad.js?v=1796955300"></script>
-<script src="fotos.js?v=1796955300"></script>
-<script src="quotes.js?v=1796955300"></script>
-<script src="ideeen.js?v=1796955300"></script>
-<script src="seizoen.js?v=1796955300"></script>
-<script src="zege.js?v=1796955300"></script>
-<script src="karavaan.js?v=1796955300"></script>
+<script src="stemmen.js?v=1796955400"></script>
+<script src="extra.js?v=1796955400"></script>
+<script src="coach.js?v=1796955400"></script>
+<script src="statistieken.js?v=1796955400"></script>
+<script src="wrapped.js?v=1796955400"></script>
+<script src="race.js?v=1796955400"></script>
+<script src="rad.js?v=1796955400"></script>
+<script src="fotos.js?v=1796955400"></script>
+<script src="quotes.js?v=1796955400"></script>
+<script src="ideeen.js?v=1796955400"></script>
+<script src="seizoen.js?v=1796955400"></script>
+<script src="zege.js?v=1796955400"></script>
+<script src="karavaan.js?v=1796955400"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
-<script src="design-proef.js?v=1796955300"></script>
-<script src="push.js?v=1796955300"></script>
+<script src="design-proef.js?v=1796955400"></script>
+<script src="push.js?v=1796955400"></script>
 </body>
 </html>

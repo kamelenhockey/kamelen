@@ -27,6 +27,7 @@ function tab_(naam, kop) {
   return sh;
 }
 const voorspTab_ = () => tab_("Voorspellingen", ["Tijdstempel", "Naam", "Doelpunten Kamelen", "Doelpunten tegenstander", "Wedstrijd", "Aftrap"]);
+const bezoekTab_ = () => tab_("Bezoeken", ["Tijdstempel", "Apparaat", "Soort", "Scherm", "Beheerder"]);
 const stemTab_ = () => tab_("Stemmen", ["Tijdstempel", "Stemmer", "Kameel", "Ezel", "Wedstrijd", "Sluit"]);
 const sluitTab_ = () => tab_("Gesloten", ["Tijdstempel", "Wedstrijd", "Status"]);
 const pushTab_ = () => tab_("Push", ["Tijdstempel", "Endpoint", "Abonnement", "Naam"]);
@@ -234,6 +235,11 @@ function doGet(e) {
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || "{}");
+    /* Bezoek tellen: anoniem (willekeurig apparaatnummer, geen naam), zonder slot zodat de rest van de app er niet op wacht */
+    if (d.type === "bezoek") {
+      bezoekTab_().appendRow([new Date(), String(d.apparaat || "").slice(0, 40), String(d.soort || "").slice(0, 12), String(d.scherm || "").slice(0, 12), d.beheer ? "ja" : ""]);
+      return json_({ ok: true });
+    }
     const lock = LockService.getScriptLock(); lock.waitLock(10000);
     try {
       /* Beheer: alleen met de beheercode */
@@ -304,6 +310,20 @@ function doPost(e) {
       const magBeheren = gelijk_(d.beheercode, BEHEERCODE) || isCoach_(ik);
       /* Opstellingen zijn alleen voor coaches en beheerders: niet in de openbare lijst, maar apart opvragen */
       /* Notities per wedstrijd: alleen voor coaches en beheerders */
+      /* Gebruik van de app: alleen met de beheercode (niet voor coaches), alleen totalen */
+      if (d.type === "bezoeken") {
+        if (!gelijk_(d.beheercode, BEHEERCODE)) return json_({ ok: false, fout: "geen rechten" });
+        const rijen = bezoekTab_().getDataRange().getValues().slice(1).filter(r => r[0] instanceof Date && r[4] !== "ja");
+        const tz = Session.getScriptTimeZone(), dag = t => Utilities.formatDate(t, tz, "yyyy-MM-dd"), nu = Date.now();
+        const perDag = {}; rijen.forEach(r => { const k = dag(r[0]); (perDag[k] = perDag[k] || { bezoeken: 0, app: new Set() }).bezoeken++; perDag[k].app.add(r[1]); });
+        const uniek = ms => new Set(rijen.filter(r => nu - r[0].getTime() < ms).map(r => r[1])).size;
+        const tel = (kol, waarde) => rijen.filter(r => r[kol] === waarde).length;
+        const uren = Array(24).fill(0); rijen.forEach(r => uren[Number(Utilities.formatDate(r[0], tz, "H"))]++);
+        return json_({ ok: true, sinds: rijen.length ? dag(rijen[0][0]) : null, totaal: rijen.length, uniekTotaal: new Set(rijen.map(r => r[1])).size,
+          uniek7: uniek(7 * 864e5), uniek30: uniek(30 * 864e5), bezoeken7: rijen.filter(r => nu - r[0].getTime() < 7 * 864e5).length,
+          app: tel(2, "app"), browser: tel(2, "browser"), telefoon: tel(3, "telefoon"), laptop: tel(3, "laptop"), uren,
+          dagen: Object.keys(perDag).sort().slice(-30).map(k => ({ datum: k, bezoeken: perDag[k].bezoeken, uniek: perDag[k].app.size })) });
+      }
       if (d.type === "afgelast") {
         if (!magBeheren) return json_({ ok: false, fout: "geen rechten" });
         const w = String(d.wedstrijd || "").slice(0, 120); if (!/^\d{4}-\d{2}-\d{2}\|/.test(w)) return json_({ ok: false, fout: "invoer" });
