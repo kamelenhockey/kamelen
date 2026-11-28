@@ -1,0 +1,140 @@
+/* =========================================================
+   PROEFDESIGN "Kunstgras" (alleen zichtbaar met ?design=nieuw)
+   Blauw hockeyveld met krijtlijnen, gele bal als accent,
+   scorebord-cijfers in Barlow Condensed, zwevende tabbalk,
+   op de laptop een zijbalk in plaats van een bovenbalk.
+   Alle functies blijven hetzelfde: dit bestand verandert alleen het uiterlijk.
+   ========================================================= */
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Light.woff) format("woff");font-weight:300;font-display:swap}
+
+html.nieuw{
+  --turf:#0c4c8a; --turf-d:#08355f; --nacht:#061d36; --krijt:#f6f8fb; --bal:#ffd21f; --roze:#ff6b8f;
+  --bg:#0c4c8a; --surface:#f6f8fb; --ink:#0b2238; --ink-2:#22405e; --muted:#5b6f84; --line:#dbe3ec;
+  --sky:#cfe0f2; --sky-soft:#eaf2fb;
+  --orange:#ffd21f; --orange-ink:#6b5200; --orange-soft:#fff5c7;
+  --font-display:"Barlow Condensed","DM Sans",Arial,sans-serif;
+  --r:8px; --r-sm:6px; --sh:none;
+  background:var(--nacht);
+}
+/* Het veld: krijtlijnen (middenlijn, middencirkel, cirkels bij de doelen) vast op de achtergrond */
+html.nieuw body{
+  background-color:var(--turf);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='white' stroke-opacity='.13' stroke-width='3'%3E%3Crect x='30' y='30' width='540' height='840'/%3E%3Cline x1='30' y1='450' x2='570' y2='450'/%3E%3Cline x1='30' y1='240' x2='570' y2='240' stroke-dasharray='14 12'/%3E%3Cline x1='30' y1='660' x2='570' y2='660' stroke-dasharray='14 12'/%3E%3Cpath d='M150 30a150 150 0 0 0 300 0'/%3E%3Cpath d='M150 870a150 150 0 0 1 300 0'/%3E%3Ccircle cx='300' cy='450' r='6' fill='white' fill-opacity='.13'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg,rgba(255,255,255,.05) 50%,transparent 50%);
+  background-size:cover,100% 140px;
+  background-attachment:fixed,fixed;
+  background-position:center,0 0;
+  color:var(--ink);
+}
+html.nieuw #laad{background:var(--turf)}
+html.nieuw h1,html.nieuw h2,html.nieuw h3,html.nieuw .sub-h{font-family:var(--font-display);font-weight:700;letter-spacing:.2px}
+html.nieuw h2{font-size:1.75rem;line-height:1.05}
+
+/* ---------- Kop: scorebord ---------- */
+html.nieuw .hero{background:linear-gradient(180deg,var(--nacht),var(--turf-d));border:0;color:#fff;box-shadow:inset 0 -4px 0 var(--bal)}
+html.nieuw .hero .hero-foto{display:none!important}
+html.nieuw .hero .wrap{padding-top:22px;padding-bottom:22px;gap:18px;align-items:center}
+html.nieuw .hero .wrap > img{width:84px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+html.nieuw .hero .eyebrow{color:var(--bal);font-family:var(--font-display);font-weight:500;font-size:1.05rem;letter-spacing:.5px}
+html.nieuw .hero .wordmark{font-family:var(--font-display)!important;font-weight:900!important;font-size:clamp(3rem,9vw,4.6rem)!important;line-height:.9;color:#fff!important;letter-spacing:-.5px}
+html.nieuw .hero .league{color:rgba(255,255,255,.7)}
+html.nieuw .statbar{background:#04152a!important;border:2px solid #23415f;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.6)}
+html.nieuw .statbar > div + div{border-left:1px dashed #23415f}
+html.nieuw .statbar .k{color:rgba(255,255,255,.55);font-weight:600}
+html.nieuw .statbar .v{font-family:var(--font-display);font-weight:700;font-size:2rem;color:var(--bal);text-shadow:0 0 12px rgba(255,210,31,.45);font-variant-numeric:tabular-nums}
+html.nieuw .hero-acties .ik-chip,html.nieuw .hero-acties .ververs-knop{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff}
+html.nieuw .hero-acties .ik-chip:hover,html.nieuw .hero-acties .ververs-knop:hover{background:rgba(255,255,255,.18)!important}
+html.nieuw .hero .bijgewerkt{color:rgba(255,255,255,.6)}
+
+/* ---------- Volgende wedstrijd: als een wedstrijdbord ---------- */
+html.nieuw .matchday{background:transparent!important;border:0}
+html.nieuw .matchday .wrap{background:var(--nacht)!important;border:2px solid rgba(255,255,255,.14);border-radius:10px!important;box-shadow:0 18px 40px -24px rgba(0,0,0,.7)!important;margin-top:18px!important}
+html.nieuw .md-label{color:var(--bal);font-family:var(--font-display);font-size:1rem;font-weight:500}
+html.nieuw .md-team{font-family:var(--font-display);font-weight:800}
+html.nieuw .md-team.ours{color:var(--bal)}
+
+/* ---------- Kaarten: krijtwit, hoekig, met een geel balkje onder de titel ---------- */
+html.nieuw .card,html.nieuw .tile,html.nieuw .sk-kaart{background:var(--krijt);border:0;border-radius:var(--r);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+html.nieuw .card > h2:first-child::after,html.nieuw .card > header h2::after,html.nieuw .card .sec-h h2::after{content:"";display:block;width:34px;height:4px;margin-top:6px;border-radius:2px;background:var(--bal)}
+html.nieuw .tile:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+html.nieuw body.design-proef[data-page="home"] .home-banners,html.nieuw body.design-proef[data-page="home"] .matchday,html.nieuw body.design-proef[data-page="home"] #view-home{background:transparent!important}
+html.nieuw body.design-proef[data-page="home"] .card,html.nieuw body.design-proef[data-page="home"] .tile{background:var(--krijt);border:0;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+
+/* Knoppen: geel met donkere tekst, rechthoekig */
+html.nieuw .btn{border-radius:6px;font-family:var(--font-display);font-weight:700;font-size:.98rem;letter-spacing:.3px}
+html.nieuw .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* Tekst die direct op het veld staat */
+html.nieuw #foot,html.nieuw #foot a{color:rgba(255,255,255,.72)}
+html.nieuw .foto-telling{color:rgba(255,255,255,.75)}
+html.nieuw .foto-maand{color:#fff;font-family:var(--font-display);font-weight:700}
+html.nieuw .view > h2,html.nieuw .view > .sec-h h2,html.nieuw .view > p.muted{color:#fff}
+
+/* Tabellen en rijen iets strakker */
+html.nieuw table th{font-family:var(--font-display);font-weight:700;font-size:.95rem;letter-spacing:.3px}
+html.nieuw tr.us td,html.nieuw .ts-row.lead{background:var(--orange-soft)}
+
+/* ---------- Telefoon: zwevende tabbalk en compacte kop ---------- */
+@media (max-width:760px){
+  html.nieuw .hero .wrap{grid-template-columns:auto 1fr;padding-top:64px;padding-bottom:18px}
+  html.nieuw .hero .wrap > img{width:62px}
+  html.nieuw .statbar{grid-column:1/-1}
+  html.nieuw body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  html.nieuw .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:20px;background:rgba(6,29,54,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 30px -10px rgba(0,0,0,.65);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  html.nieuw .tabbar a,html.nieuw .tabbar button{border-radius:14px;padding:6px 0;color:rgba(255,255,255,.62);font-family:var(--font-display);font-size:.78rem;font-weight:500;letter-spacing:.3px}
+  html.nieuw .tabbar [aria-current="page"],html.nieuw .tabbar button[aria-expanded="true"]{background:var(--bal);color:var(--ink)}
+  html.nieuw .dp-tabkameel{display:none!important}
+  html.nieuw .more-sheet{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:14px;border:0;background:var(--krijt)}
+  html.nieuw .dp-mini{background:var(--nacht);box-shadow:inset 0 -3px 0 var(--bal)}
+  html.nieuw .dp-mini b{font-family:var(--font-display);font-weight:900;font-size:1.4rem}
+}
+
+/* ---------- Laptop: zijbalk links in plaats van een balk bovenin ---------- */
+@media (min-width:1000px){
+  html.nieuw body{padding-left:236px}
+  html.nieuw nav.bar{position:fixed;top:0;bottom:0;left:0;width:236px;background:var(--nacht);z-index:40;overflow-y:auto;box-shadow:inset -4px 0 0 var(--bal)}
+  html.nieuw nav.bar ul{flex-direction:column;align-items:stretch;max-width:none;padding:20px 14px 30px;gap:2px;overflow:visible}
+  html.nieuw nav.bar li{list-style:none}
+  html.nieuw nav.bar a,html.nieuw nav.bar li > button{display:flex;align-items:center;width:100%;box-sizing:border-box;padding:9px 12px;border:0!important;border-radius:8px;color:rgba(255,255,255,.78);font-family:var(--font-display);font-weight:500;font-size:1.12rem;letter-spacing:.3px;background:none;text-align:left}
+  html.nieuw nav.bar a:hover{background:rgba(255,255,255,.08);color:#fff}
+  html.nieuw nav.bar a[aria-current="page"]{background:var(--bal)!important;color:var(--ink)!important}
+  html.nieuw nav.bar .nav-merk a{padding:6px 8px 18px;font-size:2rem;font-weight:900;color:#fff;gap:10px}
+  html.nieuw nav.bar .nav-merk img{width:46px;height:auto}
+  /* Groepen staan altijd open in de zijbalk */
+  html.nieuw nav.bar .nav-dd > button{pointer-events:none;color:var(--bal);font-size:.95rem;font-weight:700;margin-top:14px;padding-bottom:4px}
+  html.nieuw nav.bar .nav-dd > button .pijl{display:none}
+  html.nieuw nav.bar .nav-dd .nav-more-menu{display:block!important;position:static!important;box-shadow:none!important;background:none!important;border:0!important;padding:0!important;min-width:0!important;transform:none!important;opacity:1!important}
+  html.nieuw nav.bar .nav-dd .nav-more-menu a{color:rgba(255,255,255,.78);padding:7px 12px 7px 20px;font-size:1.05rem}
+  html.nieuw nav.bar .nav-dd .nav-more-menu a:hover{background:rgba(255,255,255,.08);color:#fff}
+  html.nieuw nav.bar .nav-dd .nav-more-menu a[hidden]{display:none!important}
+  html.nieuw nav.bar .nm-lijn{height:1px;background:rgba(255,255,255,.12);margin:8px 12px}
+  html.nieuw nav.bar .nav-rechts{margin:10px 0 0}
+  html.nieuw nav.bar .nav-zoek{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-family:var(--font-display);font-size:1.05rem}
+  html.nieuw .hero-acties{right:24px}
+  html.nieuw .spring{top:0!important}
+  html.nieuw .dp-mini{display:none!important}
+}
+
+/* Kleine wissel-knop om terug te gaan naar het gewone design */
+.nieuw-wissel{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:99px;background:var(--bal);color:var(--ink);font:700 .8rem/1 "DM Sans",sans-serif;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+.nieuw-wissel button{border:0;border-radius:99px;padding:5px 9px;background:var(--ink);color:#fff;font:inherit;cursor:pointer}
+@media (min-width:761px){.nieuw-wissel{bottom:18px;left:auto;right:18px;transform:none}}
+
+/* Paginakoppen staan direct op het veld: wit met gele accentregel */
+html.nieuw .page-head h1{color:#fff;font-family:var(--font-display);font-weight:900;font-size:clamp(2.4rem,7vw,3.4rem);line-height:.95}
+html.nieuw .page-head p{color:rgba(255,255,255,.78)}
+html.nieuw .page-head .eyebrow{color:var(--bal);font-family:var(--font-display);font-weight:500;font-size:1.05rem}
+/* Wedstrijdbord: tabjes en vakjes in de stijl van het bord */
+html.nieuw .md-tabs button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);border-radius:6px}
+html.nieuw .md-tabs button[aria-selected="true"]{background:var(--bal);border-color:var(--bal);color:var(--ink)}
+@media (max-width:760px){html.nieuw .nieuw-wissel{position:absolute;top:calc(14px + env(safe-area-inset-top));bottom:auto;left:16px;transform:none;font-size:.72rem}}
+html.nieuw .card .empty,html.nieuw .empty{background:var(--sky-soft);border-color:#b9cce0;color:var(--muted)}
+html.nieuw .card .empty strong{color:var(--ink)}
+@media (min-width:761px){html.nieuw .hero .wrap{padding-top:64px}}
+.nieuw-wissel span{white-space:nowrap}
+@media (max-width:760px){html.nieuw .nieuw-wissel span{display:none}html.nieuw .nieuw-wissel{padding:4px}html.nieuw .nieuw-wissel button{padding:6px 10px}}
+html.nieuw .stats > .stat-h,html.nieuw .stats > section > .stat-h:first-child,html.nieuw #statistieken-box > h2{color:#fff}
+html.nieuw .stat-h{font-family:var(--font-display);font-weight:900;color:#fff;font-size:1.9rem}
