@@ -1971,6 +1971,13 @@ i.lg-gedaan{background:var(--ink)}i.lg-open{background:var(--orange)}
 .arch-item:hover{border-color:var(--ink)}.arch-item.aan{border-color:var(--orange);background:var(--orange-soft)}
 .arch-item b{font-size:1.05rem}.arch-item small{display:block;color:var(--muted);font-size:.78rem}
 .arch-plek{margin-left:auto;display:grid;place-items:center;min-width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:.95rem}
+.bl-uitleg{margin:4px 0 10px;font-size:.84rem;color:var(--ink-2)}
+.bl-groep{margin-top:8px;padding:8px 10px 10px;border-radius:12px;border:1.5px solid var(--line)}
+.bl-groep.bl-1{background:#fff7ec}.bl-groep.bl-2{background:#fdeedd}.bl-groep.bl-3{background:#fbe0c4;border-color:var(--orange)}
+.bl-kop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.82rem;font-weight:700}
+.bl-kop b{padding:2px 9px;border-radius:99px;background:var(--ink);color:#fff;font-size:.74rem}
+.bl-groep .opties{margin:0}
+textarea,select,input{font-family:inherit}
 </style>
 </head>
 <body>
@@ -3522,6 +3529,9 @@ function standTrend(team, nu){
   } catch { return ""; }
 }
 /* ---------- Seizoensverloop ---------- */
+/* Opnieuw tekenen als de grafiek zichtbaar wordt of het scherm draait, zodat de breedte klopt */
+{ let t, laatst = 0; const opnieuw = () => { clearTimeout(t); t = setTimeout(() => { const s = document.getElementById("chart"), w = s && Math.round(s.getBoundingClientRect().width); if (w && Math.abs(w - laatst) > 20 && typeof DATA !== "undefined" && DATA.uitslagen) { laatst = w; try { renderSeason(); } catch {} } }, 150); };
+  addEventListener("resize", opnieuw); addEventListener("hashchange", () => setTimeout(opnieuw, 60)); }
 const C_US = "#d06a00", C_CMP = "#1f6fb2";
 function seasonPositions(){
   const res = [...(DATA.uitslagen || [])].sort((a,b) => a.datum.localeCompare(b.datum));
@@ -3562,12 +3572,13 @@ function renderSeason(){
     sel.addEventListener("change", renderSeason);
   }
   const cmp = sel.value;
-  const N = teams.length, W = 760, H = 320, L = 34, R = 56, T = 12, B = 30;
+  /* Breedte volgt het scherm, zodat de tekst op een telefoon even groot blijft als op een laptop */
+  const N = teams.length, W = Math.max(330, Math.min(760, Math.round(svg.getBoundingClientRect().width) || 760)), H = W < 500 ? 280 : 320, L = 30, R = 44, T = 12, B = 30;
   const x = i => L + i * (W - L - R) / (rounds.length - 1);
   const y = p => T + (p - 1) * (H - T - B) / (N - 1);
   const path = t => rounds.map((r,i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r.pos[t]).toFixed(1)}`).join("");
   const fmtD = d => toDate(d).toLocaleDateString("nl-NL", {day:"numeric", month:"short"});
-  const step = Math.ceil(rounds.length / 8);
+  const step = Math.ceil(rounds.length / (W < 500 ? 4 : 8));
   let g = "";
   for (let p = 1; p <= N; p++) g += `<line class="grid" x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}"/>` + ((p === 1 || p % 2 === 0 || p === N) ? `<text class="axis" x="${L-10}" y="${y(p)+4}" text-anchor="end">${p}</text>` : "");
   rounds.forEach((r,i) => { if (i % step === 0 || i === rounds.length - 1) g += `<text class="axis" x="${x(i)}" y="${H-8}" text-anchor="middle">${fmtD(r.datum)}</text>`; });
@@ -4419,11 +4430,11 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796954700"></script>
-<script src="toto.js?v=1796954700"></script>
-<script src="pong.js?v=1796954700"></script>
-<script src="pongregels.js?v=1796954700"></script>
-<script src="beerpong.js?v=1796954700"></script>
+<script src="mex.js?v=1796954800"></script>
+<script src="toto.js?v=1796954800"></script>
+<script src="pong.js?v=1796954800"></script>
+<script src="pongregels.js?v=1796954800"></script>
+<script src="beerpong.js?v=1796954800"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4432,20 +4443,20 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796954700"></script>
-<script src="extra.js?v=1796954700"></script>
-<script src="coach.js?v=1796954700"></script>
-<script src="statistieken.js?v=1796954700"></script>
-<script src="wrapped.js?v=1796954700"></script>
-<script src="race.js?v=1796954700"></script>
-<script src="rad.js?v=1796954700"></script>
-<script src="fotos.js?v=1796954700"></script>
-<script src="quotes.js?v=1796954700"></script>
-<script src="ideeen.js?v=1796954700"></script>
-<script src="seizoen.js?v=1796954700"></script>
-<script src="zege.js?v=1796954700"></script>
-<script src="karavaan.js?v=1796954700"></script>
-<script src="design-proef.js?v=1796954700"></script>
-<script src="push.js?v=1796954700"></script>
+<script src="stemmen.js?v=1796954800"></script>
+<script src="extra.js?v=1796954800"></script>
+<script src="coach.js?v=1796954800"></script>
+<script src="statistieken.js?v=1796954800"></script>
+<script src="wrapped.js?v=1796954800"></script>
+<script src="race.js?v=1796954800"></script>
+<script src="rad.js?v=1796954800"></script>
+<script src="fotos.js?v=1796954800"></script>
+<script src="quotes.js?v=1796954800"></script>
+<script src="ideeen.js?v=1796954800"></script>
+<script src="seizoen.js?v=1796954800"></script>
+<script src="zege.js?v=1796954800"></script>
+<script src="karavaan.js?v=1796954800"></script>
+<script src="design-proef.js?v=1796954800"></script>
+<script src="push.js?v=1796954800"></script>
 </body>
 </html>

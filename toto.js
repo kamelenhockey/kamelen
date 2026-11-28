@@ -197,8 +197,16 @@
     const q = ((window._bonus || {}).vragen || {})[sleutel(m)]; if (!q || !q.vraag) return "";
     const mijn = mijnBonus()[sleutel(m)], opties = q.opties && q.opties.length ? (window.bonusOpties ? window.bonusOpties(q.opties, m) : q.opties.filter(o => o !== "@selectie")) : (window.keuzeVan ? window.keuzeVan(m) : []);
     return `<div class="tt-bonus" data-bonus="${esc(sleutel(m))}"><h3>⭐ Bonusvraag · ${window.bonusPerLinie && window.bonusPerLinie(q) ? "1 tot 3 punten" : `${q.punten} ${q.punten == 1 ? "punt" : "punten"}`}</h3><p>${esc(q.vraag)}</p>
-      ${(() => { const knop = o => `<button type="button" class="cv-chip${mijn === o ? " aan" : ""}" data-bonus-optie="${esc(o)}">${esc(o)}${window.bonusPerLinie && window.bonusPerLinie(q) ? ` <small class="tt-bpt">${window.bonusPunten(q, o)}</small>` : ""}</button>`;
+      ${(() => { const knop = o => `<button type="button" class="cv-chip${mijn === o ? " aan" : ""}" data-bonus-optie="${esc(o)}">${esc(o)}</button>`;
         const [v, inv] = window.splitsInvallers ? window.splitsInvallers(opties) : [opties, []];
+        const perLinie = window.bonusPerLinie && window.bonusPerLinie(q);
+        if (perLinie && v.length) {
+          /* Eerste doelpunt: per linie gegroepeerd, zodat meteen duidelijk is hoeveel punten een goed antwoord oplevert */
+          const groep = [[1, "Aanvallers", "⚔️"], [2, "Middenvelders", "🔄"], [3, "Verdedigers en keeper", "🛡️"]];
+          const blokken = groep.map(([pt, naam, ico]) => { const l = v.filter(o => window.bonusPunten(q, o) === pt); return l.length ? `<div class="bl-groep bl-${pt}"><div class="bl-kop"><span>${ico} ${naam}</span><b>${pt} ${pt === 1 ? "punt" : "punten"}</b></div><div class="opties">${l.map(knop).join("")}</div></div>` : ""; }).join("");
+          const rest = v.filter(o => ![1, 2, 3].includes(window.bonusPunten(q, o)));
+          return `<p class="bl-uitleg">Hoe verder naar achteren de scorer staat, hoe meer punten: een aanvaller levert <b>1</b> punt op, een middenvelder <b>2</b>, een verdediger of de keeper <b>3</b> en een invaller <b>2</b>.</p>${blokken}${rest.length ? `<div class="opties">${rest.map(knop).join("")}</div>` : ""}${inv.length ? `<div class="inv-vak"><span class="inv-k">Invallers · 2 punten</span><div class="opties">${inv.map(knop).join("")}</div></div>` : ""}`;
+        }
         return `<div class="opties">${v.map(knop).join("") || (inv.length ? "" : `<span class="muted">De antwoorden komen zodra de selectie bekend is.</span>`)}</div>${inv.length ? `<div class="inv-vak"><span class="inv-k">Invallers</span><div class="opties">${inv.map(knop).join("")}</div></div>` : ""}`; })()}
       <span class="tt-status" role="status">${mijn ? `Jouw antwoord: <b>${esc(mijn)}</b>. Aanpassen kan tot de aftrap.` : ""}</span></div>`;
   }
