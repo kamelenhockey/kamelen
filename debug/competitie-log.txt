@@ -1,4 +1,4 @@
-2026-11-19T17:16:56.291Z
+2026-11-28T14:59:54.615Z
 FOUT: page.waitForFunction: Timeout 60000ms exceeded.
     at leesTekstEenmaal (/home/runner/work/kamelen/kamelen/scripts/update-competitie.mjs:20:14)
     at async leesTekst (/home/runner/work/kamelen/kamelen/scripts/update-competitie.mjs:12:18)
@@ -18,7 +18,7 @@ ERROR 504
 Gateway Timeout
 We could not establish a connection to www.hockey.nl
 You
-IP: 52.173.181.25
+IP: 172.212.230.118
 bunny.net
 Edge Network
 www.hockey.nl
