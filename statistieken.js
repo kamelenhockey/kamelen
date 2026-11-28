@@ -389,7 +389,7 @@
     }
 
     /* Badges van het hele team */
-    let bHtml = `<div class="card empty">Badges laden…</div>`;
+    let bHtml = `<div class="sk-kaart" aria-busy="true" aria-label="Badges laden"><div class="sk-raster" style="grid-template-columns:repeat(4,1fr)">${'<div class="sk" style="border-radius:50%"></div>'.repeat(8)}</div></div>`;
     try {
       const spelers = playerData().filter(p => !p.invaller);
       const per = spelers.map(p => { const l = badgeLijst(p); return { naam: p.naam, l, t: badgeTelling(l) }; });
@@ -481,7 +481,7 @@
 
   window.renderStatistieken = async function () {
     if (!CFG.wedstrijden || !CFG.trainingen) { box.innerHTML = `<div class="empty">Statistieken zijn nog niet ingesteld.</div>`; return; }
-    box.innerHTML = `<div class="empty">Statistieken laden…</div>`;
+    if (!box.querySelector(".sk-wrap, .stat-strip")) box.innerHTML = `<div class="sk-wrap" aria-busy="true" aria-label="Statistieken laden"><div class="sk" style="height:150px;border-radius:18px"></div><div class="sk-kaart"><div class="sk sk-regel" style="width:30%"></div><div class="sk sk-regel" style="width:70%"></div></div></div>`;
     const lees = (u, don) => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => leesAfwezigheid(parseCsv(t), don)).catch(() => ({ sessies: [], invallers: [] }));
     const [wed, tr] = await Promise.all([lees(CFG.wedstrijden, false), lees(CFG.trainingen, true)]);
     /* Alleen speeldagen waarop de Kamelen echt speelden (geen vrije speelronde) */

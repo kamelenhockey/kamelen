@@ -2038,6 +2038,35 @@ textarea,select,input{font-family:inherit}
 /* Onder de donkere mini-balk blijven die verschijnt bij scrollen */
 @media (max-width:760px){.spring{transition:top .2s}body:has(.dp-mini.zicht) .spring{top:calc(42px + env(safe-area-inset-top))}}
 #view-spellen .spel-tegel .st-go{color:#fff}#view-spellen .st-mex .st-go{color:var(--ink)}#view-spellen .st-pong .st-go{color:#b3261e}
+/* Laadvormen: grijze blokken in de vorm van wat er komt */
+.sk-wrap{display:grid;gap:12px}
+.sk{background:#e4dccb;border-radius:8px;position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:skGlans 1.3s ease-in-out infinite}
+@keyframes skGlans{to{transform:translateX(100%)}}
+.sk-regel{height:13px;margin:6px 0}
+.sk-kaart{background:var(--surface,#fff);border-radius:16px;padding:18px;box-shadow:var(--sh)}
+.sk-kaart .sk,.sk-in .sk{background:#ece7dd}
+.sk-raster{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.sk-raster .sk{aspect-ratio:1;border-radius:6px}
+@media (min-width:700px){.sk-raster{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}}
+.sk-rij{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sk-rond{width:36px;height:36px;border-radius:50%;flex:none}
+@media (prefers-reduced-motion:reduce){.sk::after{animation:none}}
+/* Topscorers-podium */
+.ts-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:6px 0 18px}
+.ts-pod{display:grid;justify-items:center;gap:4px;text-align:center;animation:tpOp .6s cubic-bezier(.2,1.3,.4,1) var(--d) both}
+@keyframes tpOp{from{opacity:0;transform:translateY(24px)}}
+.tp-foto{position:relative}.tp-foto .avatar{width:56px;height:56px;font-size:1.3rem}
+.tp1 .tp-foto .avatar{width:68px;height:68px}
+.tp-kroon{position:absolute;top:-16px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:1.2rem}
+.tp-naam{font-size:.95rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-pod .balls{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;min-height:10px}
+.tp-blok{width:100%;display:grid;align-content:start;justify-items:center;gap:2px;padding:10px 4px;border-radius:14px 14px 4px 4px;color:#fff;background:linear-gradient(#3a6a8c,var(--ink))}
+.tp1 .tp-blok{min-height:120px;background:linear-gradient(#ffcf6e,#e39a17);color:var(--ink)}
+.tp2 .tp-blok{min-height:92px;background:linear-gradient(#e4e9ee,#a9b6c1);color:var(--ink)}
+.tp3 .tp-blok{min-height:70px;background:linear-gradient(#e9b48a,#b5703f)}
+.tp-plek{font-family:var(--font-display);font-size:1.6rem;line-height:1}
+.tp-goals{font-weight:800;font-size:1.25rem;line-height:1;display:grid}.tp-goals small{font-size:.68rem;font-weight:600;opacity:.8}
+@media (prefers-reduced-motion:reduce){.ts-pod{animation:none}}
 </style>
 </head>
 <body>
@@ -2212,7 +2241,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <h1>Kamelen-Scorito</h1>
       <p>Voorspel vóór elke wedstrijd de uitslag. Precies goed levert 3 punten op, de juiste winnaar of een gelijkspel 1 punt.</p>
     </header>
-    <section class="card"><div id="toto"></div></section>
+    <section class="card"><div id="toto"><div class="sk-wrap sk-in" aria-busy="true" aria-label="Scorito laden"><div class="sk" style="height:110px;border-radius:16px"></div><div class="sk" style="height:120px;border-radius:16px"></div><div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div></div></div></div></section>
   </div>
 </div>
 
@@ -2225,7 +2254,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <p>Alles wat je wilt weten over de Kamelen: resultaten, opkomst, doelpunten en liters. Wordt vanzelf bijgewerkt.</p>
     </header>
     <nav class="spring" id="stat-spring" aria-label="Naar onderdeel" data-geen-swipe></nav>
-    <div id="statistieken-box" class="stats"></div>
+    <div id="statistieken-box" class="stats"><div class="sk-wrap" aria-busy="true" aria-label="Statistieken laden"><div class="sk" style="height:150px;border-radius:18px"></div><div class="sk-kaart"><div class="sk sk-regel" style="width:30%;height:10px"></div><div class="sk sk-regel" style="width:20%;height:30px;margin-top:10px"></div><div class="sk sk-regel" style="width:70%"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:30%;height:10px"></div><div class="sk sk-regel" style="width:20%;height:30px;margin-top:10px"></div><div class="sk sk-regel" style="width:70%"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:30%;height:10px"></div><div class="sk sk-regel" style="width:20%;height:30px;margin-top:10px"></div><div class="sk sk-regel" style="width:70%"></div></div></div></div>
   </div>
 </div>
 
@@ -2237,7 +2266,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <h1>Kameel &amp; ezel van de dag</h1>
       <p>Stem na de wedstrijd op de kameel van de dag en de ezel van de dag. Kijk daarbij naar wie het best en wie het slechtst speelde <b>vergeleken met zijn eigen gebruikelijke niveau</b>: een sterke speler met een matige dag kan dus ezel worden, en iemand die boven zichzelf uitstijgt kameel. De ezel moet een liter trekken. Wie aan het einde van het seizoen het vaakst kameel van de dag was, wint een prijs.</p>
     </header>
-    <section class="card"><div id="stemmen"></div></section>
+    <section class="card"><div id="stemmen"><div class="sk-wrap sk-in" aria-busy="true" aria-label="Stemmen laden"><div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div></div></div></div></section>
   </div>
 </div>
 
@@ -2270,7 +2299,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <h1>Foto's</h1>
       <p>Wedstrijden, trainingen en derde helften. Iedereen kan foto's toevoegen. Let op: de site is openbaar, dus zet er alleen foto's op waar iedereen mee akkoord is.</p>
     </header>
-    <div id="fotos"><div class="card empty">Foto's laden…</div></div>
+    <div id="fotos"><div class="sk-wrap" aria-busy="true" aria-label="Foto's laden"><div class="sk sk-balk" style="height:68px;border-radius:18px"></div><div class="sk sk-regel" style="width:40%;margin-top:18px"></div><div class="sk-raster"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></div>
   </div>
 </div>
 
@@ -2297,7 +2326,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <h1>Beheer</h1>
       <p>Opstellingen, de Scorito-bonusvraag en snelle links. Alleen zichtbaar voor coaches en beheerders.</p>
     </header>
-    <div id="beheer"><div class="card empty">Laden…</div></div>
+    <div id="beheer"><div class="sk-wrap" aria-busy="true" aria-label="Beheer laden"><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div></div></div>
   </div>
 </div>
 <div id="view-ideeen" class="view" hidden>
@@ -2306,7 +2335,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <h1>Ideeënbox</h1>
       <p>Iets voor de app, het team of de derde helft? Stuur je idee in en stem op de ideeën van anderen. De populairste komen bovenaan.</p>
     </header>
-    <div id="ideeen"><div class="card empty">Ideeën laden…</div></div>
+    <div id="ideeen"><div class="sk-wrap" aria-busy="true" aria-label="Ideeën laden"><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div></div></div>
   </div>
 </div>
 <div id="view-quotes" class="view" hidden>
@@ -2315,7 +2344,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <h1>Quotes</h1>
       <p>De mooiste, domste en meest legendarische uitspraken van de Kamelen.</p>
     </header>
-    <div id="quotes"><div class="card empty">Quotes laden…</div></div>
+    <div id="quotes"><div class="sk-wrap" aria-busy="true" aria-label="Quotes laden"><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div><div class="sk-kaart"><div class="sk sk-regel" style="width:85%;height:20px"></div><div class="sk sk-regel" style="width:60%;height:20px"></div><div class="sk sk-regel" style="width:35%;margin-top:14px"></div></div></div></div>
   </div>
 </div>
 
@@ -3171,7 +3200,7 @@ function openMatch(sleutel){
   if (!gespeeld && ons && window.maakPoster && beheercodeOpgeslagen()) html += `<div class="dlg-sec"><h3 class="sub-h">Wedstrijdposter</h3><div id="wm-poster"><button type="button" class="btn" onclick="toonPoster()">🎨 Maak de poster</button></div></div>`;
   window._posterMatch = m;
   if (gespeeld && ons && window.maakPoster && beheercodeOpgeslagen()) html += `<div class="dlg-sec"><h3 class="sub-h">Uitslagkaart</h3><div id="wm-uitslagkaart"><button type="button" class="btn" onclick="toonUitslagkaart()">📸 Maak de uitslagkaart</button></div></div>`;
-  if (gespeeld && ons) html += `<div class="dlg-sec" id="wm-selectie"><h3 class="sub-h">Selectie</h3><p class="muted">Selectie laden…</p></div>`;
+  if (gespeeld && ons) html += `<div class="dlg-sec" id="wm-selectie"><h3 class="sub-h">Selectie</h3><div class="sk-wrap" aria-busy="true" aria-label="Selectie laden"><div class="sk sk-regel" style="width:90%"></div><div class="sk sk-regel" style="width:75%"></div><div class="sk sk-regel" style="width:50%"></div></div></div>`;
   if (!v) html += `<div class="empty">Er zijn nog te weinig uitslagen om deze wedstrijd te voorspellen.</div>`;
   else {
     /* kansen vanuit de thuisploeg; bij onze wedstrijden in groen (wij winnen) en rood (wij verliezen) */
@@ -3385,8 +3414,18 @@ function renderTopscorers(){
   const rank = [...spelers.values()].sort((a,b) => b.totaal - a.totaal || b.veld - a.veld || a.naam.localeCompare(b.naam));
   let pos = 0, prev = null;
   const soloLeader = rank.length === 1 || rank[0].totaal > rank[1].totaal;
-  rankBox.innerHTML = rank.map((p,i) => {
+  /* Podium voor de top 3 (gedeelde plekken staan even hoog); daaronder de rest */
+  const posVan = []; rank.forEach((p, i) => posVan.push(i && p.totaal === rank[i-1].totaal ? posVan[i-1] : i + 1));
+  const top = rank.slice(0, Math.min(3, rank.length));
+  const podVolg = top.length === 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0];
+  const fotoVan = n => { try { return avatarHtml((typeof playerData === "function" ? playerData() : []).find(x => x.naam === n) || { naam: n }); } catch { return ""; } };
+  const podium = rank.length >= 2 ? `<div class="ts-podium">${podVolg.map(i => { const p = top[i], ps = posVan[i];
+    return `<div class="ts-pod tp${ps}" style="--d:${i * .12}s"><div class="tp-foto">${fotoVan(p.naam)}${ps === 1 ? `<span class="tp-kroon" aria-hidden="true">👑</span>` : ""}</div><b class="tp-naam">${esc(p.naam)}</b>
+      <span class="balls" aria-hidden="true">${p.goals.map(s => `<span class="ball ${ballCls(s)}"></span>`).join("")}</span>
+      <div class="tp-blok"><span class="tp-plek">${ps}</span><span class="tp-goals">${p.totaal}<small>${p.totaal === 1 ? "goal" : "goals"}</small></span></div></div>`; }).join("")}</div>` : "";
+  rankBox.innerHTML = podium + rank.map((p,i) => {
     if (p.totaal !== prev) pos = i + 1; prev = p.totaal;
+    if (podium && i < top.length) return "";
     const det = [p.veld?`${p.veld} veld`:"", p.sc?`${p.sc} strafcorner`:"", p.sb?`${p.sb} strafbal`:""].filter(Boolean).join(" · ");
     return `<div class="ts-row ${i===0 && soloLeader?"lead":""}"><span class="pos">${pos}</span>
       <span><span class="nm">${esc(p.naam)}</span> <span class="balls" aria-hidden="true">${p.goals.map(s => `<span class="ball ${ballCls(s)}"></span>`).join("")}</span><div class="det">${det}</div></span>
@@ -4487,17 +4526,36 @@ window.TOTO_CONFIG = {
 };
 /* Eén keer ophalen uit de opslag, gedeeld door toto en stemmen */
 let _api = null;
+/* Scorito, stemmen, foto's, quotes: het Google-script doet er bij de eerste keer seconden over (opstarten).
+   Daarom: meteen het laatst bewaarde antwoord tonen en op de achtergrond verversen. Is er iets veranderd,
+   dan tekenen de open onderdelen zichzelf opnieuw. */
+const API_LS = "kamelen-api-cache";
+const apiBewaar = j => { try { if (j && j.ok !== false && Object.keys(j).length > 1) localStorage.setItem(API_LS, JSON.stringify({ t: Date.now(), j })); } catch {} };
+const apiUitCache = () => { try { const c = JSON.parse(localStorage.getItem(API_LS) || "null"); return c && Date.now() - c.t < 14 * 864e5 ? c.j : null; } catch { return null; } };
+const apiHaal = vers => fetch(window.TOTO_CONFIG.api + (vers ? "?t=" + Date.now() : ""), { cache: "no-store" }).then(r => r.json()).then(j => { apiBewaar(j); return j; });
+let _apiAchtergrond = null;
 window.kamelenApi = (vers) => {
   if (!window.TOTO_CONFIG?.api) return Promise.resolve({});
-  if (!_api || vers) _api = fetch(window.TOTO_CONFIG.api + (vers ? "?t=" + Date.now() : ""), { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
+  if (vers) { _api = apiHaal(true).catch(() => apiUitCache() || {}); return _api; }
+  if (_api) return _api;
+  const oud = apiUitCache();
+  if (!oud) { _api = apiHaal(false).catch(() => ({})); return _api; }
+  _api = Promise.resolve(oud);
+  if (!_apiAchtergrond) _apiAchtergrond = apiHaal(false).then(nieuw => {
+    if (JSON.stringify(nieuw) === JSON.stringify(oud)) return;
+    _api = Promise.resolve(nieuw);
+    /* Open onderdelen opnieuw tekenen met de verse gegevens */
+    [window.renderToto, window.renderStemmen, window.renderFotos, window.renderQuotes, window.renderIdeeen].forEach(f => { try { f && f(); } catch {} });
+    if (nieuw.profielfotos && window.zetProfielfotos) try { window.zetProfielfotos(nieuw.profielfotos); } catch {}
+  }).catch(() => {});
   return _api;
 };
 </script>
-<script src="mex.js?v=1796954900"></script>
-<script src="toto.js?v=1796954900"></script>
-<script src="pong.js?v=1796954900"></script>
-<script src="pongregels.js?v=1796954900"></script>
-<script src="beerpong.js?v=1796954900"></script>
+<script src="mex.js?v=1796955000"></script>
+<script src="toto.js?v=1796955000"></script>
+<script src="pong.js?v=1796955000"></script>
+<script src="pongregels.js?v=1796955000"></script>
+<script src="beerpong.js?v=1796955000"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4506,20 +4564,20 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796954900"></script>
-<script src="extra.js?v=1796954900"></script>
-<script src="coach.js?v=1796954900"></script>
-<script src="statistieken.js?v=1796954900"></script>
-<script src="wrapped.js?v=1796954900"></script>
-<script src="race.js?v=1796954900"></script>
-<script src="rad.js?v=1796954900"></script>
-<script src="fotos.js?v=1796954900"></script>
-<script src="quotes.js?v=1796954900"></script>
-<script src="ideeen.js?v=1796954900"></script>
-<script src="seizoen.js?v=1796954900"></script>
-<script src="zege.js?v=1796954900"></script>
-<script src="karavaan.js?v=1796954900"></script>
-<script src="design-proef.js?v=1796954900"></script>
-<script src="push.js?v=1796954900"></script>
+<script src="stemmen.js?v=1796955000"></script>
+<script src="extra.js?v=1796955000"></script>
+<script src="coach.js?v=1796955000"></script>
+<script src="statistieken.js?v=1796955000"></script>
+<script src="wrapped.js?v=1796955000"></script>
+<script src="race.js?v=1796955000"></script>
+<script src="rad.js?v=1796955000"></script>
+<script src="fotos.js?v=1796955000"></script>
+<script src="quotes.js?v=1796955000"></script>
+<script src="ideeen.js?v=1796955000"></script>
+<script src="seizoen.js?v=1796955000"></script>
+<script src="zege.js?v=1796955000"></script>
+<script src="karavaan.js?v=1796955000"></script>
+<script src="design-proef.js?v=1796955000"></script>
+<script src="push.js?v=1796955000"></script>
 </body>
 </html>
