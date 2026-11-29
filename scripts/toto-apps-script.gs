@@ -93,9 +93,6 @@ function gebruikBijwerken_() {
   const act = [["Scorito-voorspellingen", ...aantal("Voorspellingen", 1)], ["Bonusvraag-antwoorden", ...aantal("Bonusantwoorden", 1)], ["Stemmen kameel & ezel", aantal("Stemmen", null)[0], "anoniem"],
     ["Foto's en video's", ...aantal("Fotos", 3)], ["Reacties op foto's", ...aantal("Reacties", 3)], ["Quotes", ...aantal("Quotes", 5)], ["Ideeën", ...aantal("Ideeen", 2)], ["Meldingen aan (push)", aantal("Push", null)[0], "–"]];
   blok("Activiteit in de app", ["Wat", "Aantal", "Door hoeveel mensen"], act, "Telt alles wat ooit is ingevuld");
-  // Proefdesign
-  const des = {}; ses.forEach(r => { const k = r[7] || "gewoon"; des[k] = (des[k] || 0) + 1; });
-  blok("Welk design", ["Design", "Sessies"], Object.keys(des).map(k => [k, des[k]]));
   sh.setColumnWidth(1, 290); sh.setColumnWidths(2, 4, 150); sh.setColumnWidth(6, 120);
   PropertiesService.getScriptProperties().setProperty("gebruikBijgewerkt", String(nu));
 }
