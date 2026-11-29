@@ -5,12 +5,6 @@
  "programma": [
   {
    "datum": "2026-11-29",
-   "thuis": "GHBS H14",
-   "tijd": "10:45",
-   "uit": "GHBS H11"
-  },
-  {
-   "datum": "2026-11-29",
    "thuis": "GHBS H12",
    "tijd": "12:45",
    "uit": "Gron.Studs H7"
@@ -891,7 +885,7 @@
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-11-23T13:26:18.160Z",
+ "competitieBijgewerkt": "2026-11-29T09:58:36.847Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
