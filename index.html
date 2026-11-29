@@ -2140,9 +2140,9 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
   <ul>
     <li class="nav-merk"><a href="#home" data-view-link="home" aria-label="Home"><img src="logo.png" alt="" width="30" height="24"><span>Kamelen</span></a></li>
     <li class="nav-more nav-dd"><button type="button" aria-expanded="false">Competitie <span class="pijl" aria-hidden="true">▾</span></button>
-      <div class="nav-more-menu links" hidden><a href="#wedstrijden" data-view-link="wedstrijden">Wedstrijden</a><a href="#stand" data-view-link="stand">Stand</a><a href="#topscorers" data-view-link="topscorers">Topscorers</a><a href="#statistieken" data-view-link="statistieken">Statistieken</a><a href="#voorspeller" data-view-link="voorspeller">Voorspeller</a></div></li>
+      <div class="nav-more-menu links" hidden><a href="#wedstrijden" data-view-link="wedstrijden">Wedstrijden</a><a href="#stand" data-view-link="stand">Stand</a><a href="#voorspeller" data-view-link="voorspeller">Voorspeller</a></div></li>
     <li class="nav-more nav-dd"><button type="button" aria-expanded="false">Team <span class="pijl" aria-hidden="true">▾</span></button>
-      <div class="nav-more-menu links" hidden><a href="#spelers" data-view-link="spelers">Spelers</a><a href="#fotos" data-view-link="fotos">Foto's</a><a href="#quotes" data-view-link="quotes">Quotes</a><a href="#regels" data-view-link="regels">Kamelen-regels</a></div></li>
+      <div class="nav-more-menu links" hidden><a href="#spelers" data-view-link="spelers">Spelers</a><a href="#topscorers" data-view-link="topscorers">Topscorers</a><a href="#statistieken" data-view-link="statistieken">Statistieken</a><a href="#fotos" data-view-link="fotos">Foto's</a><a href="#quotes" data-view-link="quotes">Quotes</a><a href="#regels" data-view-link="regels">Kamelen-regels</a></div></li>
     <li><a href="#liters" data-view-link="liters">Liters</a></li>
     <li><a href="#toto" data-view-link="toto">Scorito</a></li>
     <li><a href="#stemmen" data-view-link="stemmen">Kameel &amp; ezel</a></li>
@@ -2647,12 +2647,12 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
 <div class="more-sheet" id="more-sheet" hidden>
   <a href="#" class="ms-zoek" data-zoek-open>🔍 Zoeken in de app</a>
   <div class="ms-h">Competitie</div>
-  <a href="#topscorers" data-view-link="topscorers">Topscorers</a>
-  <a href="#liters" data-view-link="liters">Liter-incassobureau</a>
-  <a href="#statistieken" data-view-link="statistieken">Statistieken</a>
   <a href="#voorspeller" data-view-link="voorspeller">Voorspeller</a>
+  <a href="#liters" data-view-link="liters">Liter-incassobureau</a>
   <div class="ms-h">Team</div>
   <a href="#spelers" data-view-link="spelers">Spelers</a>
+  <a href="#topscorers" data-view-link="topscorers">Topscorers</a>
+  <a href="#statistieken" data-view-link="statistieken">Statistieken</a>
   <a href="#fotos" data-view-link="fotos">Foto's</a>
   <a href="#quotes" data-view-link="quotes">Quotes</a>
   <a href="#regels" data-view-link="regels">Kamelen-regels</a>
@@ -4567,11 +4567,11 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796955800"></script>
-<script src="toto.js?v=1796955800"></script>
-<script src="pong.js?v=1796955800"></script>
-<script src="pongregels.js?v=1796955800"></script>
-<script src="beerpong.js?v=1796955800"></script>
+<script src="mex.js?v=1796955900"></script>
+<script src="toto.js?v=1796955900"></script>
+<script src="pong.js?v=1796955900"></script>
+<script src="pongregels.js?v=1796955900"></script>
+<script src="beerpong.js?v=1796955900"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4580,22 +4580,22 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796955800"></script>
-<script src="extra.js?v=1796955800"></script>
-<script src="coach.js?v=1796955800"></script>
-<script src="statistieken.js?v=1796955800"></script>
-<script src="wrapped.js?v=1796955800"></script>
-<script src="race.js?v=1796955800"></script>
-<script src="rad.js?v=1796955800"></script>
-<script src="fotos.js?v=1796955800"></script>
-<script src="quotes.js?v=1796955800"></script>
-<script src="ideeen.js?v=1796955800"></script>
-<script src="seizoen.js?v=1796955800"></script>
-<script src="zege.js?v=1796955800"></script>
-<script src="karavaan.js?v=1796955800"></script>
+<script src="stemmen.js?v=1796955900"></script>
+<script src="extra.js?v=1796955900"></script>
+<script src="coach.js?v=1796955900"></script>
+<script src="statistieken.js?v=1796955900"></script>
+<script src="wrapped.js?v=1796955900"></script>
+<script src="race.js?v=1796955900"></script>
+<script src="rad.js?v=1796955900"></script>
+<script src="fotos.js?v=1796955900"></script>
+<script src="quotes.js?v=1796955900"></script>
+<script src="ideeen.js?v=1796955900"></script>
+<script src="seizoen.js?v=1796955900"></script>
+<script src="zege.js?v=1796955900"></script>
+<script src="karavaan.js?v=1796955900"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
-<script src="design-proef.js?v=1796955800"></script>
-<script src="push.js?v=1796955800"></script>
+<script src="design-proef.js?v=1796955900"></script>
+<script src="push.js?v=1796955900"></script>
 </body>
 </html>
