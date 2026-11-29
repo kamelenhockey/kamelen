@@ -31,6 +31,7 @@ const bezoekTab_ = () => tab_("Bezoeken", ["Tijdstempel", "Apparaat", "Soort", "
 /* Overzicht van het gebruik, alleen in de spreadsheet (tabblad "Gebruik").
    Het script rekent zelf uit en schrijft gewone waarden (geen formules, dus geen problemen met de taal van de spreadsheet).
    Wordt bijgewerkt als je de spreadsheet opent en hooguit eens per 10 minuten na een bezoek. Eigen bezoeken als beheerder tellen niet mee. */
+const sessieTab_ = () => tab_("Sessies", ["Tijdstempel", "Naam", "Apparaat", "Duur (sec)", "Onderdelen", "Soort", "Scherm", "Design", "Beheerder"]);
 function gebruikBijwerken_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const bz = ss.getSheetByName("Bezoeken"); if (!bz) return;
@@ -59,7 +60,43 @@ function gebruikBijwerken_() {
   sh.getRange("F11").setValue("Per dag").setFontWeight("bold").setFontSize(12);
   const dk = [["Dag", "Keer geopend", "Unieke gebruikers"]].concat(dagen.length ? dagen : [["Nog geen bezoeken", "", ""]]);
   sh.getRange(12, 6, dk.length, 3).setValues(dk); sh.getRange(12, 6, 1, 3).setFontWeight("bold").setBackground("#eef2f6");
-  sh.setColumnWidth(1, 290); sh.setColumnWidths(2, 3, 130); sh.setColumnWidth(6, 120);
+  /* ---- Extra: sessies (tijd in de app, onderdelen), momenten, en activiteit in de app ---- */
+  const NAAM = { home: "Home", wedstrijden: "Wedstrijden", stand: "Stand", topscorers: "Topscorers", liters: "Liters", statistieken: "Statistieken", voorspeller: "Voorspeller",
+    spelers: "Spelers", fotos: "Foto's", quotes: "Quotes", regels: "Regels", toto: "Scorito", stemmen: "Kameel & ezel", spellen: "Spellen", rad: "Rad", race: "Racen",
+    mex: "Mex", pong: "Pongen", beheer: "Beheer", ideeen: "Ideeënbus" };
+  const ss2 = ss.getSheetByName("Sessies");
+  const ses = ss2 ? ss2.getDataRange().getValues().slice(1).filter(r => r[0] instanceof Date && r[8] !== "ja") : [];
+  const min = s => Math.round(s / 6) / 10;   // seconden → minuten met 1 decimaal
+  let rij = 6 + Math.max(personen.length, dagen.length) + 12;   // onder de twee tabellen
+  const blok = (titel, kop, data, uitleg) => {
+    sh.getRange(rij, 1).setValue(titel).setFontWeight("bold").setFontSize(12);
+    if (uitleg) sh.getRange(rij, 2).setValue(uitleg).setFontColor("#666666");
+    const t = [kop].concat(data.length ? data : [kop.map((_, i) => i ? "" : "Nog geen gegevens")]);
+    sh.getRange(rij + 1, 1, t.length, kop.length).setValues(t);
+    sh.getRange(rij + 1, 1, 1, kop.length).setFontWeight("bold").setBackground("#eef2f6");
+    rij += t.length + 3;
+  };
+  // Populairste onderdelen
+  const ond = {}; ses.forEach(r => String(r[4]).split(" ").forEach(x => { const [p, n] = x.split(":"); if (!p) return; const o = ond[p] = ond[p] || [NAAM[p] || p, 0, 0, new Set()]; o[1] += Number(n) || 1; if (binnen(r, 7)) o[2] += Number(n) || 1; o[3].add(r[1] || r[2]); }));
+  blok("Populairste onderdelen", ["Onderdeel", "Keer bekeken", "Afgelopen 7 dagen", "Door hoeveel mensen"], Object.keys(ond).map(k => [ond[k][0], ond[k][1], ond[k][2], ond[k][3].size]).sort((a, b) => b[1] - a[1]), "Uit de sessies: elke keer dat iemand een onderdeel opent");
+  // Tijd in de app per persoon
+  const tp = {}; ses.forEach(r => { const n = r[1] || "Niet ingelogd"; const x = tp[n] = tp[n] || { n, s: 0, k: 0, w: 0, fav: {} }; x.s += Number(r[3]) || 0; x.k++; if (binnen(r, 7)) x.w += Number(r[3]) || 0; String(r[4]).split(" ").forEach(y => { const [p, c] = y.split(":"); if (p && p !== "home") x.fav[p] = (x.fav[p] || 0) + (Number(c) || 1); }); });
+  blok("Tijd in de app per persoon", ["Naam", "Minuten totaal", "Minuten afgelopen 7 dagen", "Gemiddeld per keer (min)", "Favoriete onderdeel"],
+    Object.keys(tp).map(k => tp[k]).sort((a, b) => b.s - a.s).map(x => { const f = Object.keys(x.fav).sort((a, b) => x.fav[b] - x.fav[a])[0]; return [x.n, min(x.s), min(x.w), min(x.s / x.k), f ? (NAAM[f] || f) : "–"]; }));
+  // Drukste momenten
+  const wd = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"], perWd = [0, 0, 0, 0, 0, 0, 0], perU = {};
+  rijen.forEach(r => { perWd[Number(Utilities.formatDate(r[0], tz, "u")) % 7]++; const u = Number(Utilities.formatDate(r[0], tz, "H")); perU[u] = (perU[u] || 0) + 1; });
+  blok("Drukste dagen", ["Dag", "Keer geopend"], [1, 2, 3, 4, 5, 6, 0].map(i => [wd[i], perWd[i]]));
+  blok("Drukste uren", ["Uur", "Keer geopend"], Object.keys(perU).map(Number).sort((a, b) => a - b).map(u => [u + ":00 – " + (u + 1) + ":00", perU[u]]));
+  // Activiteit in de app (uit de andere tabbladen)
+  const aantal = (naam, kol) => { const t = ss.getSheetByName(naam); if (!t) return ["–", "–"]; const v = t.getDataRange().getValues().slice(1).filter(r => r[0] !== ""); return [v.length, kol == null ? "–" : new Set(v.map(r => r[kol]).filter(String)).size]; };
+  const act = [["Scorito-voorspellingen", ...aantal("Voorspellingen", 1)], ["Bonusvraag-antwoorden", ...aantal("Bonusantwoorden", 1)], ["Stemmen kameel & ezel", aantal("Stemmen", null)[0], "anoniem"],
+    ["Foto's en video's", ...aantal("Fotos", 3)], ["Reacties op foto's", ...aantal("Reacties", 3)], ["Quotes", ...aantal("Quotes", 5)], ["Ideeën", ...aantal("Ideeen", 2)], ["Meldingen aan (push)", aantal("Push", null)[0], "–"]];
+  blok("Activiteit in de app", ["Wat", "Aantal", "Door hoeveel mensen"], act, "Telt alles wat ooit is ingevuld");
+  // Proefdesign
+  const des = {}; ses.forEach(r => { const k = r[7] || "gewoon"; des[k] = (des[k] || 0) + 1; });
+  blok("Welk design", ["Design", "Sessies"], Object.keys(des).map(k => [k, des[k]]));
+  sh.setColumnWidth(1, 290); sh.setColumnWidths(2, 4, 150); sh.setColumnWidth(6, 120);
   PropertiesService.getScriptProperties().setProperty("gebruikBijgewerkt", String(nu));
 }
 function gebruikMisschienBijwerken_() {
@@ -282,6 +319,13 @@ function doPost(e) {
     /* Bezoek tellen (naam van wie is ingelogd + apparaatnummer), zonder slot zodat de rest van de app er niet op wacht */
     if (d.type === "bezoek") {
       bezoekTab_().appendRow([new Date(), String(d.apparaat || "").slice(0, 40), String(d.soort || "").slice(0, 12), String(d.scherm || "").slice(0, 12), d.beheer ? "ja" : "", String(d.naam || "").slice(0, 40)]);
+      gebruikMisschienBijwerken_();
+      return json_({ ok: true });
+    }
+    /* Sessie: hoe lang de app open stond en welke onderdelen zijn bekeken */
+    if (d.type === "sessie") {
+      sessieTab_().appendRow([new Date(), String(d.naam || "").slice(0, 40), String(d.apparaat || "").slice(0, 40), Math.min(Number(d.duur) || 0, 6 * 3600),
+        String(d.schermen || "").slice(0, 400), String(d.soort || "").slice(0, 12), String(d.scherm || "").slice(0, 12), String(d.design || "").slice(0, 12), d.beheer ? "ja" : ""]);
       gebruikMisschienBijwerken_();
       return json_({ ok: true });
     }

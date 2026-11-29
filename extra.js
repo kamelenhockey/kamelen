@@ -231,6 +231,26 @@ document.addEventListener("click", e => {
     const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     fetch(api, { method: "POST", keepalive: true, body: JSON.stringify({ type: "bezoek", apparaat: id, soort: app ? "app" : "browser", scherm: innerWidth < 760 ? "telefoon" : "laptop", beheer: !!localStorage.getItem("kamelen-beheer"), naam: (window.IK || {}).naam || "" }) }).catch(() => {});
   } catch {} };
+  /* Sessie: welke onderdelen iemand bekijkt en hoe lang de app open staat (alleen als hij zichtbaar is).
+     Wordt verstuurd als je de app wegklikt; kost tijdens het gebruik niets. */
+  let start = Date.now(), actief = 0, schermen = {}, laatstePagina = "";
+  const tel = () => { const p = document.body.dataset.page || "home"; if (p !== laatstePagina) { schermen[p] = (schermen[p] || 0) + 1; laatstePagina = p; } };
+  const zichtbaar = () => document.visibilityState === "visible";
+  new MutationObserver(tel).observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
+  addEventListener("load", tel);
+  const verstuurSessie = () => { try {
+    const duur = Math.round((actief + 0) / 1000); actief = 0;
+    const lijst = Object.entries(schermen); schermen = {}; laatstePagina = "";
+    if (duur < 3 || !lijst.length) return;
+    const api = window.TOTO_CONFIG && window.TOTO_CONFIG.api; if (!api) return;
+    const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    fetch(api, { method: "POST", keepalive: true, body: JSON.stringify({ type: "sessie", naam: (window.IK || {}).naam || "", apparaat: localStorage.getItem("kamelen-apparaat") || "", duur,
+      schermen: lijst.map(([p, n]) => p + ":" + n).join(" "), soort: app ? "app" : "browser", scherm: innerWidth < 760 ? "telefoon" : "laptop",
+      design: document.documentElement.classList.contains("nieuw") ? "proef" : "gewoon", beheer: !!localStorage.getItem("kamelen-beheer") }) }).catch(() => {});
+  } catch {} };
+  document.addEventListener("visibilitychange", () => { if (zichtbaar()) { start = Date.now(); tel(); } else { actief += Date.now() - start; verstuurSessie(); } });
+  addEventListener("pagehide", () => { if (zichtbaar()) { actief += Date.now() - start; start = Date.now(); verstuurSessie(); } });
+
   /* Pas als de app rustig is, zodat het laden er niets van merkt */
   const later = () => ("requestIdleCallback" in window ? requestIdleCallback(stuur, { timeout: 8000 }) : setTimeout(stuur, 5000));
   if (document.readyState === "complete") setTimeout(later, 3000); else addEventListener("load", () => setTimeout(later, 3000));
