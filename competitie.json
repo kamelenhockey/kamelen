@@ -5,9 +5,9 @@
  "programma": [
   {
    "datum": "2026-11-29",
-   "thuis": "Emmen H1",
-   "tijd": "14:45",
-   "uit": "HCSO H1"
+   "thuis": "Sneek H1",
+   "tijd": "14:00",
+   "uit": "GHBS H13"
   },
   {
    "datum": "2027-02-28",
@@ -867,7 +867,7 @@
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-11-29T13:05:29.175Z",
+ "competitieBijgewerkt": "2026-11-29T14:12:22.996Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
