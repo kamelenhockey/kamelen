@@ -5,12 +5,6 @@
  "programma": [
   {
    "datum": "2026-11-29",
-   "thuis": "GHBS H12",
-   "tijd": "12:45",
-   "uit": "Gron.Studs H7"
-  },
-  {
-   "datum": "2026-11-29",
    "thuis": "Daring H1",
    "tijd": "13:00",
    "uit": "Eemsmond H1"
@@ -885,7 +879,7 @@
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-11-29T09:58:36.847Z",
+ "competitieBijgewerkt": "2026-11-29T11:55:25.053Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
