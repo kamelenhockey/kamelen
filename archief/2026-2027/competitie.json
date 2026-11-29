@@ -4,12 +4,6 @@
  "hockeyNlUrl": "https://www.hockey.nl/match-center#/team/21368|182976/program",
  "programma": [
   {
-   "datum": "2026-11-29",
-   "thuis": "Sneek H1",
-   "tijd": "14:00",
-   "uit": "GHBS H13"
-  },
-  {
    "datum": "2027-02-28",
    "thuis": "Daring H1",
    "tijd": null,
@@ -75,7 +69,11 @@
    "datum": "2027-03-14",
    "thuis": "HCSO H1",
    "tijd": null,
-   "uit": "GCHC H13"
+   "uit": "GCHC H13",
+   "wedstrijdId": "2105988",
+   "veld": null,
+   "accommodatie": "Sportpark 'Het Pagedal'",
+   "adres": "Manegelaan 3 9502CB Stadskanaal"
   },
   {
    "datum": "2027-03-14",
@@ -427,6 +425,13 @@
   }
  ],
  "uitslagen": [
+  {
+   "datum": "2026-11-29",
+   "thuis": "Sneek H1",
+   "score": "1-2",
+   "uit": "GHBS H13",
+   "tijd": "14:00"
+  },
   {
    "datum": "2026-11-22",
    "thuis": "Leeuwarden H2-O",
@@ -781,9 +786,9 @@
   {
    "positie": 1,
    "team": "Sneek H1",
-   "gespeeld": 10,
+   "gespeeld": 11,
    "punten": 25,
-   "doelsaldo": 16
+   "doelsaldo": 15
   },
   {
    "positie": 2,
@@ -822,24 +827,24 @@
   },
   {
    "positie": 7,
+   "team": "GHBS H13",
+   "gespeeld": 10,
+   "punten": 16,
+   "doelsaldo": -1
+  },
+  {
+   "positie": 8,
    "team": "GHBS H12",
    "gespeeld": 10,
    "punten": 13,
    "doelsaldo": 3
   },
   {
-   "positie": 8,
+   "positie": 9,
    "team": "Emmen H1",
    "gespeeld": 10,
    "punten": 13,
    "doelsaldo": 1
-  },
-  {
-   "positie": 9,
-   "team": "GHBS H13",
-   "gespeeld": 9,
-   "punten": 13,
-   "doelsaldo": -2
   },
   {
    "positie": 10,
@@ -863,11 +868,11 @@
    "doelsaldo": -37
   }
  ],
- "standPer": "22-11-2026",
+ "standPer": "29-11-2026",
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-11-29T14:12:22.996Z",
+ "competitieBijgewerkt": "2026-11-29T14:57:47.407Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
