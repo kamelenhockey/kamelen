@@ -28,31 +28,50 @@ function tab_(naam, kop) {
 }
 const voorspTab_ = () => tab_("Voorspellingen", ["Tijdstempel", "Naam", "Doelpunten Kamelen", "Doelpunten tegenstander", "Wedstrijd", "Aftrap"]);
 const bezoekTab_ = () => tab_("Bezoeken", ["Tijdstempel", "Apparaat", "Soort", "Scherm", "Beheerder", "Naam"]);
-/* Overzicht van het gebruik, alleen in de spreadsheet: formules die zichzelf bijwerken (eigen bezoeken als beheerder tellen niet mee) */
-function gebruikTab_() {
+/* Overzicht van het gebruik, alleen in de spreadsheet (tabblad "Gebruik").
+   Het script rekent zelf uit en schrijft gewone waarden (geen formules, dus geen problemen met de taal van de spreadsheet).
+   Wordt bijgewerkt als je de spreadsheet opent en hooguit eens per 10 minuten na een bezoek. Eigen bezoeken als beheerder tellen niet mee. */
+function gebruikBijwerken_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (ss.getSheetByName("Gebruik")) return;
-  const sh = ss.insertSheet("Gebruik");
-  const nietIk = "(E is null or E <> 'ja')";
+  const bz = ss.getSheetByName("Bezoeken"); if (!bz) return;
+  const sh = ss.getSheetByName("Gebruik") || ss.insertSheet("Gebruik");
+  const tz = Session.getScriptTimeZone(), nu = Date.now(), dag = 864e5;
+  const rijen = bz.getDataRange().getValues().slice(1).filter(r => r[0] instanceof Date && r[4] !== "ja");
+  const wie = r => r[5] ? String(r[5]) : "Niet ingelogd (" + r[1] + ")";
+  const binnen = (r, n) => nu - r[0].getTime() < n * dag;
+  const uniek = n => new Set(rijen.filter(r => binnen(r, n)).map(wie)).size;
+  const pct = n => rijen.length ? Math.round(n / rijen.length * 100) + "%" : "–";
+  const p = {}; rijen.forEach(r => { const n = wie(r), x = p[n] = p[n] || [n, 0, 0, null]; x[1]++; if (binnen(r, 7)) x[2]++; if (!x[3] || r[0] > x[3]) x[3] = r[0]; });
+  const personen = Object.keys(p).map(k => p[k]).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
+  const d = {}; rijen.forEach(r => { const k = Utilities.formatDate(r[0], tz, "yyyy-MM-dd"); const x = d[k] = d[k] || [r[0], 0, new Set()]; x[1]++; x[2].add(wie(r)); });
+  const dagen = Object.keys(d).sort().reverse().slice(0, 60).map(k => [Utilities.formatDate(d[k][0], tz, "EEE d MMM"), d[k][1], d[k][2].size]);
+  sh.clear();
   sh.getRange("A1").setValue("Gebruik van de app").setFontWeight("bold").setFontSize(14);
-  sh.getRange("A2").setValue("Werkt zichzelf bij uit het tabblad Bezoeken. Je eigen bezoeken als beheerder tellen niet mee.").setFontColor("#666666");
-  sh.getRange("A4:B9").setValues([
-    ["Unieke gebruikers, afgelopen 7 dagen", '=IFERROR(COUNTUNIQUE(FILTER(Bezoeken!F2:F, Bezoeken!A2:A>=NOW()-7, Bezoeken!E2:E<>"ja", Bezoeken!F2:F<>"")),0)'],
-    ["Unieke gebruikers, afgelopen 30 dagen", '=IFERROR(COUNTUNIQUE(FILTER(Bezoeken!F2:F, Bezoeken!A2:A>=NOW()-30, Bezoeken!E2:E<>"ja", Bezoeken!F2:F<>"")),0)'],
-    ["Keer geopend, afgelopen 7 dagen", '=COUNTIFS(Bezoeken!A2:A,">="&(NOW()-7),Bezoeken!E2:E,"<>ja")'],
-    ["Keer geopend, totaal", '=COUNTIFS(Bezoeken!A2:A,"<>",Bezoeken!E2:E,"<>ja")'],
-    ["Als app op het beginscherm", '=IFERROR(COUNTIFS(Bezoeken!C2:C,"app",Bezoeken!E2:E,"<>ja")/COUNTIFS(Bezoeken!A2:A,"<>",Bezoeken!E2:E,"<>ja"),0)'],
-    ["Op een telefoon", '=IFERROR(COUNTIFS(Bezoeken!D2:D,"telefoon",Bezoeken!E2:E,"<>ja")/COUNTIFS(Bezoeken!A2:A,"<>",Bezoeken!E2:E,"<>ja"),0)']]);
-  sh.getRange("B8:B9").setNumberFormat("0%");
-  sh.getRange("A4:A9").setFontWeight("bold");
+  sh.getRange("A2").setValue("Bijgewerkt " + Utilities.formatDate(new Date(), tz, "d MMM yyyy HH:mm") + ". Werkt zichzelf bij als je de spreadsheet opent. Je eigen bezoeken als beheerder tellen niet mee.").setFontColor("#666666");
+  const kern = [["Unieke gebruikers, afgelopen 7 dagen", uniek(7)], ["Unieke gebruikers, afgelopen 30 dagen", uniek(30)],
+    ["Keer geopend, afgelopen 7 dagen", rijen.filter(r => binnen(r, 7)).length], ["Keer geopend, totaal", rijen.length],
+    ["Als app op het beginscherm", pct(rijen.filter(r => r[2] === "app").length)], ["Op een telefoon", pct(rijen.filter(r => r[3] === "telefoon").length)]];
+  sh.getRange(4, 1, kern.length, 2).setValues(kern); sh.getRange(4, 1, kern.length, 1).setFontWeight("bold");
   sh.getRange("A11").setValue("Per persoon").setFontWeight("bold").setFontSize(12);
-  sh.getRange("A12").setFormula(`=IFERROR(QUERY(Bezoeken!A2:F,"select F, count(A), max(A) where F is not null and ${nietIk} group by F order by count(A) desc label F 'Naam', count(A) 'Keer geopend', max(A) 'Laatst geopend'",0),"Nog geen bezoeken")`);
-  sh.getRange("E11").setValue("Per dag").setFontWeight("bold").setFontSize(12);
-  sh.getRange("E12").setFormula(`=IFERROR(QUERY(Bezoeken!A2:F,"select toDate(A), count(A), count(F) where A is not null and ${nietIk} group by toDate(A) order by toDate(A) desc label toDate(A) 'Dag', count(A) 'Keer geopend', count(F) 'Ingelogd'",0),"Nog geen bezoeken")`);
-  sh.getRange("C12:C200").setNumberFormat("d mmm yyyy, hh:mm");
-  sh.getRange("E12:E200").setNumberFormat("ddd d mmm");
-  sh.setColumnWidth(1, 300); sh.setColumnWidth(5, 140);
+  const pk = [["Naam", "Keer geopend", "Afgelopen 7 dagen", "Laatst geopend"]].concat(personen.length ? personen : [["Nog geen bezoeken", "", "", ""]]);
+  sh.getRange(12, 1, pk.length, 4).setValues(pk); sh.getRange(12, 1, 1, 4).setFontWeight("bold").setBackground("#eef2f6");
+  if (personen.length) sh.getRange(13, 4, personen.length, 1).setNumberFormat("d mmm yyyy, hh:mm");
+  sh.getRange("F11").setValue("Per dag").setFontWeight("bold").setFontSize(12);
+  const dk = [["Dag", "Keer geopend", "Unieke gebruikers"]].concat(dagen.length ? dagen : [["Nog geen bezoeken", "", ""]]);
+  sh.getRange(12, 6, dk.length, 3).setValues(dk); sh.getRange(12, 6, 1, 3).setFontWeight("bold").setBackground("#eef2f6");
+  sh.setColumnWidth(1, 290); sh.setColumnWidths(2, 3, 130); sh.setColumnWidth(6, 120);
+  PropertiesService.getScriptProperties().setProperty("gebruikBijgewerkt", String(nu));
 }
+function gebruikMisschienBijwerken_() {
+  const laatst = Number(PropertiesService.getScriptProperties().getProperty("gebruikBijgewerkt") || 0);
+  if (Date.now() - laatst > 10 * 60e3) try { gebruikBijwerken_(); } catch (e) {}
+}
+/* Bij het openen van de spreadsheet: overzicht bijwerken en een menu om het met de hand te doen */
+function onOpen() {
+  try { SpreadsheetApp.getUi().createMenu("Kamelen").addItem("Gebruik bijwerken", "gebruikBijwerkenMenu").addToUi(); } catch (e) {}
+  try { gebruikBijwerken_(); } catch (e) {}
+}
+function gebruikBijwerkenMenu() { gebruikBijwerken_(); }
 const stemTab_ = () => tab_("Stemmen", ["Tijdstempel", "Stemmer", "Kameel", "Ezel", "Wedstrijd", "Sluit"]);
 const sluitTab_ = () => tab_("Gesloten", ["Tijdstempel", "Wedstrijd", "Status"]);
 const pushTab_ = () => tab_("Push", ["Tijdstempel", "Endpoint", "Abonnement", "Naam"]);
@@ -262,8 +281,8 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents || "{}");
     /* Bezoek tellen (naam van wie is ingelogd + apparaatnummer), zonder slot zodat de rest van de app er niet op wacht */
     if (d.type === "bezoek") {
-      gebruikTab_();
       bezoekTab_().appendRow([new Date(), String(d.apparaat || "").slice(0, 40), String(d.soort || "").slice(0, 12), String(d.scherm || "").slice(0, 12), d.beheer ? "ja" : "", String(d.naam || "").slice(0, 40)]);
+      gebruikMisschienBijwerken_();
       return json_({ ok: true });
     }
     const lock = LockService.getScriptLock(); lock.waitLock(10000);
