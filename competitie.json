@@ -5,9 +5,37 @@
  "programma": [
   {
    "datum": "2027-02-28",
+   "thuis": "Emmen H1",
+   "tijd": null,
+   "uit": "HCSO H1"
+  },
+  {
+   "datum": "2027-02-28",
+   "thuis": "Daring H1",
+   "tijd": null,
+   "uit": "Eemsmond H1"
+  },
+  {
+   "datum": "2027-02-28",
    "thuis": "Daring H1",
    "tijd": null,
    "uit": "Gron.Studs H7"
+  },
+  {
+   "datum": "2027-02-28",
+   "thuis": "GHBS H12",
+   "tijd": null,
+   "uit": "Gron.Studs H7"
+  },
+  {
+   "datum": "2027-02-28",
+   "thuis": "GCHC H13",
+   "tijd": null,
+   "uit": "Leeuwarden H2-O",
+   "wedstrijdId": "2105976",
+   "veld": null,
+   "accommodatie": "Paddepoel",
+   "adres": "Blauwborgje 26 9747AC Groningen"
   },
   {
    "datum": "2027-02-28",
@@ -18,6 +46,12 @@
    "veld": null,
    "accommodatie": "Corpus den Hoorn",
    "adres": "Laan Corpus den Hoorn 101 9728JR Groningen"
+  },
+  {
+   "datum": "2027-02-28",
+   "thuis": "GHBS H14",
+   "tijd": null,
+   "uit": "GHBS H11"
   },
   {
    "datum": "2027-03-07",
@@ -69,11 +103,7 @@
    "datum": "2027-03-14",
    "thuis": "HCSO H1",
    "tijd": null,
-   "uit": "GCHC H13",
-   "wedstrijdId": "2105988",
-   "veld": null,
-   "accommodatie": "Sportpark 'Het Pagedal'",
-   "adres": "Manegelaan 3 9502CB Stadskanaal"
+   "uit": "GCHC H13"
   },
   {
    "datum": "2027-03-14",
@@ -872,7 +902,7 @@
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-11-29T14:57:47.407Z",
+ "competitieBijgewerkt": "2026-11-30T13:27:41.031Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
@@ -888,7 +918,7 @@
    "uit": "Leeuwarden H2-O",
    "datum": "2026-11-29",
    "tijd": "15:30",
-   "nieuweDatum": null,
+   "nieuweDatum": "2027-02-28",
    "vermist": "2026-11-27T22:20:00.000Z",
    "handmatig": true,
    "bevestigd": true
