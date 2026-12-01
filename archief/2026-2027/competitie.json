@@ -48,12 +48,6 @@
    "adres": "Laan Corpus den Hoorn 101 9728JR Groningen"
   },
   {
-   "datum": "2027-02-28",
-   "thuis": "GHBS H14",
-   "tijd": null,
-   "uit": "GHBS H11"
-  },
-  {
    "datum": "2027-03-07",
    "thuis": "Daring H1",
    "tijd": null,
@@ -902,7 +896,7 @@
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-11-30T13:27:41.031Z",
+ "competitieBijgewerkt": "2026-12-01T12:22:28.073Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
