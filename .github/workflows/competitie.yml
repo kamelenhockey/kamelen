@@ -31,7 +31,19 @@ jobs:
           node-version: 20
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/update-competitie.mjs
+      # hockey.nl is soms even traag: tot 3 keer proberen. Lukt het alleen door traagheid niet, dan is dat geen fout
+      # (de volgende ronde probeert het gewoon opnieuw) en komt er dus ook geen foutmail.
+      - name: Competitie ophalen
+        run: |
+          for i in 1 2 3; do
+            if node scripts/update-competitie.mjs 2>&1 | tee /tmp/ophalen.log; test ${PIPESTATUS[0]} -eq 0; then exit 0; fi
+            echo "Poging $i mislukt"; sleep 40
+          done
+          if grep -q "TimeoutError\|net::ERR\|ECONNRESET\|ETIMEDOUT" /tmp/ophalen.log; then
+            echo "::warning::hockey.nl reageerde te traag; de volgende ronde probeert het opnieuw."; exit 0
+          fi
+          exit 1
+        shell: bash
         env:
           KAMELEN_DEBUG: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
       - name: Seizoen archiveren
