@@ -2088,7 +2088,7 @@ textarea,select,input{font-family:inherit}
 .rc-leg i{width:10px;height:10px;border-radius:3px}.rc-leg b{font-weight:800}
 .rc-leg.aan{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .ts-race-wrap{position:relative}
-#ts-race{width:100%;height:auto;display:block;touch-action:pan-y}
+.race-svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .rc-grid line{stroke:#e6e2d8;stroke-width:1}.rc-grid text{fill:var(--muted);font-size:11px}
 .rc-lijn{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;transition:opacity .2s}
 .rc-lijn.dim{opacity:.15}
@@ -2244,8 +2244,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
     <div class="ts-race" id="ts-race-box" hidden>
       <h3 class="sub-h">Topscorer-race</h3>
       <p class="muted ts-race-uitleg">Hoe de doelpunten van de top 6 door het seizoen opliepen. Tik of beweeg over de grafiek voor de stand na elke wedstrijd.</p>
-      <div class="ts-race-leg" id="ts-race-leg"></div>
-      <div class="ts-race-wrap"><svg id="ts-race" role="img" aria-label="Topscorer-race: doelpunten per speler na elke wedstrijd"></svg><div class="ts-race-tip" id="ts-race-tip" hidden></div></div>
+      <div id="ts-race" aria-label="Topscorer-race: doelpunten per speler na elke wedstrijd"></div>
     </div>
   </section>
 
@@ -2254,6 +2253,11 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
     <div id="tap" class="tap"></div>
     <div id="podium" class="podium"></div>
     <ol id="rank" class="rank"></ol>
+    <div class="ts-race" id="lit-race-box" hidden>
+      <h3 class="sub-h">Liter-race</h3>
+      <p class="muted ts-race-uitleg">Hoeveel liters de top 6 door het seizoen heen opliep (gedaan en open samen). Tik of beweeg over de grafiek voor de stand op dat moment.</p>
+      <div id="lit-race"></div>
+    </div>
     <div class="legend"><span><span class="g" style="--d:100%;--o:0%"><i class="d"></i></span>Gedaan</span><span><span class="g" style="--d:0%;--o:100%"><i class="o"></i></span>Nog open</span><span>1 glas = 1 liter · stille meter = 3,25 L</span></div>
   </section>
 </main>
@@ -3353,6 +3357,28 @@ function glassesHtml(done, open, stil){
   }
   return `<span class="glasses" aria-hidden="true">${out.join("")}</span>`;
 }
+/* Liter-race: opgelopen liters per persoon door het seizoen. Datums uit de sheet zijn vrije tekst ("27 aug training"):
+   lukt het niet om er een datum uit te halen (bv. "Martini"), dan telt de regel bij de datum van de regel erboven. */
+function renderLiterRace(){
+  const box = document.getElementById("lit-race-box"); if (!box) return;
+  const MND = { jan: 0, feb: 1, mrt: 2, maa: 2, apr: 3, mei: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, nov: 10, dec: 11 };
+  const startJaar = (() => { const d = [...(DATA.uitslagen || []), ...(DATA.programma || [])].map(m => m.datum).sort()[0]; if (!d) return new Date().getFullYear(); const [j, m] = d.split("-").map(Number); return m >= 8 ? j : j - 1; })();
+  let vorige = null; const rijen = [];
+  for (const r of DATA.liters || []) {
+    const naam = canon(r.naam); if (!naam) continue;
+    const m = String(r.datum || "").toLowerCase().match(/(\d{1,2})\s*([a-z]{3})/);
+    let d = vorige;
+    if (m && MND[m[2]] != null) { const mn = MND[m[2]], j = mn >= 7 ? startJaar : startJaar + 1; d = `${j}-${String(mn + 1).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`; vorige = d; }
+    if (!d) continue;
+    rijen.push({ naam, d, l: parseAmount(r.hoeveel).liters || 0 });
+  }
+  const datums = [...new Set(rijen.map(r => r.d))].sort();
+  const namen = [...new Set(rijen.map(r => r.naam))];
+  const reeks = namen.map(nm => { let c = 0; return { naam: nm, waarden: datums.map(d => (c += rijen.filter(r => r.naam === nm && r.d === d).reduce((s, r) => s + r.l, 0))) }; });
+  const ok = tekenRace(document.getElementById("lit-race"), datums.map(d => ({ datum: d, kop: fmtDay(d, { weekday: "short", day: "numeric", month: "short" }) })), reeks, { eenheid: " L", fmt: v => fmtL(Math.round(v * 100) / 100) });
+  box.hidden = !ok;
+}
+
 function renderLiters(){
   const list = buildRanking(DATA.liters || [], DATA.naamCorrecties || {});
   const tot = list.reduce((s,p)=>s+p.liters,0), open = list.reduce((s,p)=>s+p.open,0), stil = list.reduce((s,p)=>s+p.stil,0);
@@ -3402,6 +3428,7 @@ function renderLiters(){
     const el = document.getElementById(b.getAttribute("aria-controls")), isOpen = b.getAttribute("aria-expanded") === "true";
     b.setAttribute("aria-expanded", String(!isOpen)); el.hidden = isOpen;
   }));
+  try { renderLiterRace(); } catch (e) { console.warn(e); }
 }
 
 /* ---------- Topscorers ---------- */
@@ -3440,47 +3467,57 @@ function leesDoelpunten(rows){
   }
   return lijst;
 }
-/* Topscorer-race: cumulatieve doelpunten van de top 6 na elke gespeelde wedstrijd */
+/* Race-grafiek (topscorers, liters, Scorito): trapjes van een opgeteld totaal per persoon, top 6, met stand per moment.
+   el: element om in te tekenen; punten: [{datum, kop}] (x-as); reeks: [{naam, waarden:[na punt 1, na punt 2, ...]}] */
 const RACE_KLEUR = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"];
-function renderTopscorerRace(ws){
-  const box = document.getElementById("ts-race-box"), svg = document.getElementById("ts-race"); if (!box || !svg) return;
-  const wed = (DATA.uitslagen || []).filter(m => isUs(m.thuis) || isUs(m.uit)).sort((a, b) => a.datum.localeCompare(b.datum));
-  const perDatum = {}; ws.forEach(w => { const d = (w.match && w.match.datum) || w.datum; (perDatum[d] = perDatum[d] || []).push(...w.goals); });
-  const tot = {}; ws.forEach(w => w.goals.forEach(g => tot[g.wie] = (tot[g.wie] || 0) + 1));
-  const top = Object.keys(tot).sort((a, b) => tot[b] - tot[a] || a.localeCompare(b)).slice(0, 6);
-  if (wed.length < 2 || top.length < 2) { box.hidden = true; return; }
-  box.hidden = false;
-  const reeks = top.map(n => { let c = 0; return [0, ...wed.map(m => (c += (perDatum[m.datum] || []).filter(g => g.wie === n).length))]; });
-  const W = Math.max(320, Math.min(760, Math.round(svg.getBoundingClientRect().width) || 680)), H = W < 500 ? 230 : 270, L = 28, R = 14, T = 12, B = 28;
-  const max = Math.max(1, ...reeks.flat()), n = wed.length;
+function tekenRace(el, punten, reeks, { eenheid = "", fmt = v => String(v) } = {}){
+  if (!el) return false;
+  reeks = reeks.filter(r => r.waarden.some(v => v)).sort((a, b) => b.waarden.at(-1) - a.waarden.at(-1) || a.naam.localeCompare(b.naam)).slice(0, 6);
+  if (punten.length < 2 || reeks.length < 2) { el.hidden = true; return false; }
+  el.hidden = false;
+  el.innerHTML = `<div class="ts-race-leg"></div><div class="ts-race-wrap"><svg class="race-svg" role="img"></svg><div class="ts-race-tip" hidden></div></div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".ts-race-tip"), n = punten.length;
+  const lijnen = reeks.map(r => [0, ...r.waarden]);
+  const W = Math.max(320, Math.min(760, Math.round(svg.getBoundingClientRect().width) || 680)), H = W < 500 ? 230 : 270, L = 34, R = 14, T = 12, B = 28;
+  const max = Math.max(1, ...lijnen.flat());
   const x = i => L + i * (W - L - R) / n, y = v => T + (1 - v / max) * (H - T - B);
-  const tegen = m => (isUs(m.thuis) ? m.uit : m.thuis).replace(/ H\d+(-\w+)?$/, "");
+  const stap = [1, 2, 5, 10, 20, 50, 100].find(s => max / s <= 5) || 200;
   let s = `<g class="rc-grid">`;
-  const stap = max <= 6 ? 1 : 2;
-  for (let v = 0; v <= max; v += stap) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let v = 0; v <= max + 1e-9; v += stap) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
   const lstap = Math.ceil(n / (W < 500 ? 4 : 8));
-  wed.forEach((m, i) => { if (i % lstap === 0 || i === n - 1) s += `<text x="${x(i + 1)}" y="${H - 8}" text-anchor="middle">${fmtDay(m.datum, { day: "numeric", month: "short" })}</text>`; });
+  punten.forEach((p, i) => { if (i % lstap === 0 || i === n - 1) s += `<text x="${x(i + 1)}" y="${H - 8}" text-anchor="middle">${fmtDay(p.datum, { day: "numeric", month: "short" })}</text>`; });
   s += `</g>`;
-  /* Lijnen: in volgorde van laag naar hoog getekend, zodat de leider bovenop ligt */
-  [...top.keys()].reverse().forEach(k => { const pts = reeks[k].map((v, i) => i ? `${x(i)},${y(reeks[k][i - 1])} ${x(i)},${y(v)}` : `${x(0)},${y(v)}`).join(" ");   /* trapjes: een goal telt op de dag van de wedstrijd */
+  [...reeks.keys()].reverse().forEach(k => { const w = lijnen[k];
+    const pts = w.map((v, i) => i ? `${x(i)},${y(w[i - 1])} ${x(i)},${y(v)}` : `${x(0)},${y(v)}`).join(" ");
     s += `<polyline class="rc-lijn" data-k="${k}" points="${pts}" style="stroke:${RACE_KLEUR[k]}"/>`; });
-  s += `<line class="rc-cross" id="rc-cross" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><g id="rc-dots"></g>`;
+  s += `<line class="rc-cross" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><g class="rc-dots"></g>`;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
-  document.getElementById("ts-race-leg").innerHTML = top.map((p, k) => `<button type="button" class="rc-leg" data-k="${k}"><i style="background:${RACE_KLEUR[k]}"></i>${esc(p)} <b>${tot[p]}</b></button>`).join("");
-  /* Hover/tik: dichtstbijzijnde wedstrijd met de stand op dat moment */
-  const tip = document.getElementById("ts-race-tip"), cross = document.getElementById("rc-cross"), dots = document.getElementById("rc-dots");
-  const toon = cx => { const r = svg.getBoundingClientRect(), vx = (cx - r.left) * W / r.width; const i = Math.max(1, Math.min(n, Math.round((vx - L) / ((W - L - R) / n)))), m = wed[i - 1];
+  el.querySelector(".ts-race-leg").innerHTML = reeks.map((r, k) => `<button type="button" class="rc-leg" data-k="${k}"><i style="background:${RACE_KLEUR[k]}"></i>${esc(r.naam)} <b>${fmt(r.waarden.at(-1))}${eenheid}</b></button>`).join("");
+  const cross = svg.querySelector(".rc-cross"), dots = svg.querySelector(".rc-dots");
+  const toon = cx => { const r = svg.getBoundingClientRect(), vx = (cx - r.left) * W / r.width; const i = Math.max(1, Math.min(n, Math.round((vx - L) / ((W - L - R) / n)))), p = punten[i - 1];
     cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
-    dots.innerHTML = top.map((p, k) => `<circle cx="${x(i)}" cy="${y(reeks[k][i])}" r="4.5" style="fill:${RACE_KLEUR[k]}"/>`).join("");
-    const rij = top.map((p, k) => [p, reeks[k][i], k]).sort((a, b) => b[1] - a[1]);
-    tip.innerHTML = `<b>${fmtDay(m.datum, { day: "numeric", month: "short" })} · ${esc(tegen(m))} ${esc(m.score)}</b>${rij.map(([p, v, k]) => `<span><i style="background:${RACE_KLEUR[k]}"></i>${esc(p)}<em>${v}</em></span>`).join("")}`;
+    dots.innerHTML = reeks.map((_, k) => `<circle cx="${x(i)}" cy="${y(lijnen[k][i])}" r="4.5" style="fill:${RACE_KLEUR[k]}"/>`).join("");
+    const rij = reeks.map((r, k) => [r.naam, lijnen[k][i], k]).sort((a, b) => b[1] - a[1]);
+    tip.innerHTML = `<b>${esc(p.kop)}</b>${rij.map(([nm, v, k]) => `<span><i style="background:${RACE_KLEUR[k]}"></i>${esc(nm)}<em>${fmt(v)}${eenheid}</em></span>`).join("")}`;
     tip.hidden = false; const links = x(i) / W * r.width; tip.style.left = Math.min(Math.max(0, links - 80), r.width - 170) + "px"; };
   svg.onpointermove = e => toon(e.clientX); svg.onpointerdown = e => toon(e.clientX);
   svg.onpointerleave = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dots.innerHTML = ""; };
-  /* Legenda: tik op een naam om die lijn uit te lichten */
-  document.querySelectorAll(".rc-leg").forEach(b => b.onclick = () => { const k = b.dataset.k, aan = b.classList.toggle("aan");
-    document.querySelectorAll(".rc-leg").forEach(x => { if (x !== b) x.classList.remove("aan"); });
+  el.querySelectorAll(".rc-leg").forEach(b => b.onclick = () => { const k = b.dataset.k, aan = b.classList.toggle("aan");
+    el.querySelectorAll(".rc-leg").forEach(x => { if (x !== b) x.classList.remove("aan"); });
     svg.querySelectorAll(".rc-lijn").forEach(l => l.classList.toggle("dim", aan && l.dataset.k !== k)); });
+  return true;
+}
+window.tekenRace = tekenRace;
+/* Topscorer-race: doelpunten opgeteld na elke gespeelde wedstrijd */
+function renderTopscorerRace(ws){
+  const box = document.getElementById("ts-race-box"); if (!box) return;
+  const wed = (DATA.uitslagen || []).filter(m => isUs(m.thuis) || isUs(m.uit)).sort((a, b) => a.datum.localeCompare(b.datum));
+  const perDatum = {}; ws.forEach(w => { const d = (w.match && w.match.datum) || w.datum; (perDatum[d] = perDatum[d] || []).push(...w.goals); });
+  const namen = [...new Set(ws.flatMap(w => w.goals.map(g => g.wie)))];
+  const tegen = m => (isUs(m.thuis) ? m.uit : m.thuis).replace(/ H\d+(-\w+)?$/, "");
+  const reeks = namen.map(nm => { let c = 0; return { naam: nm, waarden: wed.map(m => (c += (perDatum[m.datum] || []).filter(g => g.wie === nm).length)) }; });
+  const ok = tekenRace(document.getElementById("ts-race"), wed.map(m => ({ datum: m.datum, kop: `${fmtDay(m.datum, { day: "numeric", month: "short" })} · ${tegen(m)} ${m.score}` })), reeks);
+  box.hidden = !ok;
 }
 
 function renderTopscorers(){
@@ -4634,11 +4671,11 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796956000"></script>
-<script src="toto.js?v=1796956000"></script>
-<script src="pong.js?v=1796956000"></script>
-<script src="pongregels.js?v=1796956000"></script>
-<script src="beerpong.js?v=1796956000"></script>
+<script src="mex.js?v=1796956100"></script>
+<script src="toto.js?v=1796956100"></script>
+<script src="pong.js?v=1796956100"></script>
+<script src="pongregels.js?v=1796956100"></script>
+<script src="beerpong.js?v=1796956100"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4647,22 +4684,22 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796956000"></script>
-<script src="extra.js?v=1796956000"></script>
-<script src="coach.js?v=1796956000"></script>
-<script src="statistieken.js?v=1796956000"></script>
-<script src="wrapped.js?v=1796956000"></script>
-<script src="race.js?v=1796956000"></script>
-<script src="rad.js?v=1796956000"></script>
-<script src="fotos.js?v=1796956000"></script>
-<script src="quotes.js?v=1796956000"></script>
-<script src="ideeen.js?v=1796956000"></script>
-<script src="seizoen.js?v=1796956000"></script>
-<script src="zege.js?v=1796956000"></script>
-<script src="karavaan.js?v=1796956000"></script>
+<script src="stemmen.js?v=1796956100"></script>
+<script src="extra.js?v=1796956100"></script>
+<script src="coach.js?v=1796956100"></script>
+<script src="statistieken.js?v=1796956100"></script>
+<script src="wrapped.js?v=1796956100"></script>
+<script src="race.js?v=1796956100"></script>
+<script src="rad.js?v=1796956100"></script>
+<script src="fotos.js?v=1796956100"></script>
+<script src="quotes.js?v=1796956100"></script>
+<script src="ideeen.js?v=1796956100"></script>
+<script src="seizoen.js?v=1796956100"></script>
+<script src="zege.js?v=1796956100"></script>
+<script src="karavaan.js?v=1796956100"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
-<script src="design-proef.js?v=1796956000"></script>
-<script src="push.js?v=1796956000"></script>
+<script src="design-proef.js?v=1796956100"></script>
+<script src="push.js?v=1796956100"></script>
 </body>
 </html>

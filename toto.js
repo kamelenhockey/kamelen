@@ -81,14 +81,16 @@
       voorsp.set(MODEL_NAAM, { naam: MODEL_NAAM, tijd: new Date(aftrap(m) - 60000), voor: wijThuis ? h : u, tegen: wijThuis ? u : h, model: true });
     }
     const stand = new Map();
+    /* Voor de Scorito-race: punten per wedstrijd per speler (inclusief bonusvraag) */
+    const racePunten = new Map(), raceTel = (k, naam, pt) => { if (!pt) return; const mp = racePunten.get(k) || racePunten.set(k, new Map()).get(k); mp.set(naam, (mp.get(naam) || 0) + pt); };
     for (const { m, voorsp } of perMatch.values()) {
       const s = onsScore(m); if (!s) continue;
       for (const [naam, r] of voorsp) {
         if (r.verborgen || isNaN(r.voor)) continue;
         const p = stand.get(naam) || { naam, punten: 0, exact: 0, toto: 0, aantal: 0 };
         p.aantal++;
-        if (r.voor === s[0] && r.tegen === s[1]) { p.punten += PUNT_EXACT; p.exact++; }
-        else if (toto(r.voor, r.tegen) === toto(s[0], s[1])) { p.punten += PUNT_TOTO; p.toto++; }
+        if (r.voor === s[0] && r.tegen === s[1]) { p.punten += PUNT_EXACT; p.exact++; raceTel(sleutel(m), naam, PUNT_EXACT); }
+        else if (toto(r.voor, r.tegen) === toto(s[0], s[1])) { p.punten += PUNT_TOTO; p.toto++; raceTel(sleutel(m), naam, PUNT_TOTO); }
         stand.set(naam, p);
       }
     }
@@ -99,10 +101,10 @@
       const q = bq[a.wedstrijd]; if (!q || !q.antwoord) continue;
       const naam = canon(a.naam); if (!naam) continue;
       const p = stand.get(naam) || { naam, punten: 0, exact: 0, toto: 0, aantal: 0 };
-      if (String(a.antwoord).trim().toLowerCase() === String(q.antwoord).trim().toLowerCase()) { p.punten += window.bonusPunten ? window.bonusPunten(q, q.antwoord) : (Number(q.punten) || 0); p.bonus = (p.bonus || 0) + 1; }
+      if (String(a.antwoord).trim().toLowerCase() === String(q.antwoord).trim().toLowerCase()) { const bp = window.bonusPunten ? window.bonusPunten(q, q.antwoord) : (Number(q.punten) || 0); p.punten += bp; p.bonus = (p.bonus || 0) + 1; raceTel(a.wedstrijd, naam, bp); }
       stand.set(naam, p);
     }
-    return { perMatch, stand: [...stand.values()].sort((a, b) => b.punten - a.punten || b.exact - a.exact || a.naam.localeCompare(b.naam)), ws };
+    return { perMatch, racePunten, stand: [...stand.values()].sort((a, b) => b.punten - a.punten || b.exact - a.exact || a.naam.localeCompare(b.naam)), ws };
   }
 
   const tegenstander = m => isUs(m.thuis) ? m.uit : m.thuis;
@@ -113,7 +115,7 @@
       box.innerHTML = `<div class="empty"><strong>De Kamelen-Scorito gaat binnenkort open</strong>Zodra het formulier klaarstaat, kun je hier je voorspelling doen.</div>`;
       return;
     }
-    const { perMatch, stand, ws } = verwerk(reacties);
+    const { perMatch, racePunten, stand, ws } = verwerk(reacties);
     /* Voor het spelersprofiel: per speler zijn gespeelde voorspellingen */
     const perSpeler = new Map();
     for (const { m, voorsp } of perMatch.values()) {
@@ -166,7 +168,15 @@
             return `<span class="tt-pred p${pts}${r.model ? " tt-model" : ""}">${r.model ? "🐪 " : ""}${esc(r.naam)} <b>${scoreTekst(r.voor, r.tegen, m)}</b>${pts ? ` <small>+${pts}</small>` : ""}</span>`;
           }).join("")}</div></div>`;
       }).join("") : `<div class="empty">Na de eerste wedstrijd met voorspellingen staan ze hier.</div>`}</div></div>`;
+    /* Scorito-race: punten opgeteld na elke gespeelde wedstrijd waar voorspeld is */
+    const raceWed = ws.filter(m => onsScore(m) && perMatch.get(sleutel(m)).voorsp.size);
+    if (raceWed.length >= 2) html += `<div class="ts-race"><h3 class="sub-h">Scorito-race</h3><p class="muted ts-race-uitleg">Hoe de punten van de top 6 per wedstrijd opliepen, inclusief bonusvragen. Tik of beweeg over de grafiek voor de stand na elke wedstrijd.</p><div id="tt-race"></div></div>`;
     box.innerHTML = html;
+    if (raceWed.length >= 2 && window.tekenRace) try {
+      const namen = stand.map(p => p.naam);
+      const reeks = namen.map(nm => { let c = 0; return { naam: nm === MODEL_NAAM ? "🐪 " + nm : nm, waarden: raceWed.map(m => (c += ((racePunten.get(sleutel(m)) || new Map()).get(nm) || 0))) }; });
+      window.tekenRace(document.getElementById("tt-race"), raceWed.map(m => ({ datum: m.datum, kop: `${fmtDay(m.datum, { day: "numeric", month: "short" })} · ${tegenstander(m).replace(/ H\d+(-\w+)?$/, "")} ${m.score || ""}` })), reeks, { eenheid: " pt" });
+    } catch (e) { console.warn(e); }
   }
 
   /* ---------- Voorspellen op de site zelf ---------- */
