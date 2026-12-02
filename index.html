@@ -2080,6 +2080,23 @@ textarea,select,input{font-family:inherit}
 .gb-leg{font-size:.76rem;color:var(--muted);display:flex;gap:10px;align-items:center}.gb-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#cfe0f2}.gb-leg i.b{background:var(--ink)}
 .gb-pers{display:grid;font-size:.86rem}.gb-pk,.gb-p{display:grid;grid-template-columns:1fr 50px 56px 64px;gap:6px;padding:7px 4px;border-bottom:1px solid var(--line)}.gb-pk{font-size:.74rem;color:var(--muted);font-weight:700}.gb-p span+span,.gb-pk span+span{text-align:right;font-variant-numeric:tabular-nums}
 .gb-verdeling{display:grid;gap:4px;font-size:.86rem;margin-top:8px}
+/* Topscorer-race */
+.ts-race{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.ts-race-uitleg{margin:2px 0 8px;font-size:.85rem}
+.ts-race-leg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.rc-leg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface,#fff);font:inherit;font-size:.8rem;color:var(--ink);cursor:pointer}
+.rc-leg i{width:10px;height:10px;border-radius:3px}.rc-leg b{font-weight:800}
+.rc-leg.aan{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ts-race-wrap{position:relative}
+#ts-race{width:100%;height:auto;display:block;touch-action:pan-y}
+.rc-grid line{stroke:#e6e2d8;stroke-width:1}.rc-grid text{fill:var(--muted);font-size:11px}
+.rc-lijn{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;transition:opacity .2s}
+.rc-lijn.dim{opacity:.15}
+.rc-cross{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+#rc-dots circle{stroke:#fff;stroke-width:2}
+.ts-race-tip{position:absolute;top:0;width:160px;padding:8px 10px;border-radius:10px;background:var(--ink);color:#fff;font-size:.78rem;pointer-events:none;box-shadow:0 8px 20px -10px rgba(0,0,0,.5);display:grid;gap:3px}
+.ts-race-tip b{font-size:.8rem;margin-bottom:2px}
+.ts-race-tip span{display:flex;align-items:center;gap:6px}.ts-race-tip i{width:8px;height:8px;border-radius:2px}.ts-race-tip em{margin-left:auto;font-style:normal;font-weight:800}
 </style>
 <script>/* Proefdesign "Kunstgras": alleen met ?design=nieuw (terug met ?design=oud) */
 (function(){try{var q=new URLSearchParams(location.search).get("design");if(q==="nieuw")localStorage.setItem("kamelen-design","nieuw");if(q==="oud")localStorage.removeItem("kamelen-design");if(localStorage.getItem("kamelen-design")==="nieuw"){document.documentElement.classList.add("nieuw");document.write('<link rel="stylesheet" href="nieuw.css?v=2">');}}catch(e){}})();</script>
@@ -2223,6 +2240,12 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
     <div class="ts-grid">
       <div><h3 class="sub-h">Klassement</h3><div id="ts-rank"></div></div>
       <div><h3 class="sub-h">Per wedstrijd</h3><div id="ts-matches" class="list"></div></div>
+    </div>
+    <div class="ts-race" id="ts-race-box" hidden>
+      <h3 class="sub-h">Topscorer-race</h3>
+      <p class="muted ts-race-uitleg">Hoe de doelpunten van de top 6 door het seizoen opliepen. Tik of beweeg over de grafiek voor de stand na elke wedstrijd.</p>
+      <div class="ts-race-leg" id="ts-race-leg"></div>
+      <div class="ts-race-wrap"><svg id="ts-race" role="img" aria-label="Topscorer-race: doelpunten per speler na elke wedstrijd"></svg><div class="ts-race-tip" id="ts-race-tip" hidden></div></div>
     </div>
   </section>
 
@@ -3417,6 +3440,49 @@ function leesDoelpunten(rows){
   }
   return lijst;
 }
+/* Topscorer-race: cumulatieve doelpunten van de top 6 na elke gespeelde wedstrijd */
+const RACE_KLEUR = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"];
+function renderTopscorerRace(ws){
+  const box = document.getElementById("ts-race-box"), svg = document.getElementById("ts-race"); if (!box || !svg) return;
+  const wed = (DATA.uitslagen || []).filter(m => isUs(m.thuis) || isUs(m.uit)).sort((a, b) => a.datum.localeCompare(b.datum));
+  const perDatum = {}; ws.forEach(w => { const d = (w.match && w.match.datum) || w.datum; (perDatum[d] = perDatum[d] || []).push(...w.goals); });
+  const tot = {}; ws.forEach(w => w.goals.forEach(g => tot[g.wie] = (tot[g.wie] || 0) + 1));
+  const top = Object.keys(tot).sort((a, b) => tot[b] - tot[a] || a.localeCompare(b)).slice(0, 6);
+  if (wed.length < 2 || top.length < 2) { box.hidden = true; return; }
+  box.hidden = false;
+  const reeks = top.map(n => { let c = 0; return [0, ...wed.map(m => (c += (perDatum[m.datum] || []).filter(g => g.wie === n).length))]; });
+  const W = Math.max(320, Math.min(760, Math.round(svg.getBoundingClientRect().width) || 680)), H = W < 500 ? 230 : 270, L = 28, R = 14, T = 12, B = 28;
+  const max = Math.max(1, ...reeks.flat()), n = wed.length;
+  const x = i => L + i * (W - L - R) / n, y = v => T + (1 - v / max) * (H - T - B);
+  const tegen = m => (isUs(m.thuis) ? m.uit : m.thuis).replace(/ H\d+(-\w+)?$/, "");
+  let s = `<g class="rc-grid">`;
+  const stap = max <= 6 ? 1 : 2;
+  for (let v = 0; v <= max; v += stap) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const lstap = Math.ceil(n / (W < 500 ? 4 : 8));
+  wed.forEach((m, i) => { if (i % lstap === 0 || i === n - 1) s += `<text x="${x(i + 1)}" y="${H - 8}" text-anchor="middle">${fmtDay(m.datum, { day: "numeric", month: "short" })}</text>`; });
+  s += `</g>`;
+  /* Lijnen: in volgorde van laag naar hoog getekend, zodat de leider bovenop ligt */
+  [...top.keys()].reverse().forEach(k => { const pts = reeks[k].map((v, i) => i ? `${x(i)},${y(reeks[k][i - 1])} ${x(i)},${y(v)}` : `${x(0)},${y(v)}`).join(" ");   /* trapjes: een goal telt op de dag van de wedstrijd */
+    s += `<polyline class="rc-lijn" data-k="${k}" points="${pts}" style="stroke:${RACE_KLEUR[k]}"/>`; });
+  s += `<line class="rc-cross" id="rc-cross" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><g id="rc-dots"></g>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+  document.getElementById("ts-race-leg").innerHTML = top.map((p, k) => `<button type="button" class="rc-leg" data-k="${k}"><i style="background:${RACE_KLEUR[k]}"></i>${esc(p)} <b>${tot[p]}</b></button>`).join("");
+  /* Hover/tik: dichtstbijzijnde wedstrijd met de stand op dat moment */
+  const tip = document.getElementById("ts-race-tip"), cross = document.getElementById("rc-cross"), dots = document.getElementById("rc-dots");
+  const toon = cx => { const r = svg.getBoundingClientRect(), vx = (cx - r.left) * W / r.width; const i = Math.max(1, Math.min(n, Math.round((vx - L) / ((W - L - R) / n)))), m = wed[i - 1];
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    dots.innerHTML = top.map((p, k) => `<circle cx="${x(i)}" cy="${y(reeks[k][i])}" r="4.5" style="fill:${RACE_KLEUR[k]}"/>`).join("");
+    const rij = top.map((p, k) => [p, reeks[k][i], k]).sort((a, b) => b[1] - a[1]);
+    tip.innerHTML = `<b>${fmtDay(m.datum, { day: "numeric", month: "short" })} · ${esc(tegen(m))} ${esc(m.score)}</b>${rij.map(([p, v, k]) => `<span><i style="background:${RACE_KLEUR[k]}"></i>${esc(p)}<em>${v}</em></span>`).join("")}`;
+    tip.hidden = false; const links = x(i) / W * r.width; tip.style.left = Math.min(Math.max(0, links - 80), r.width - 170) + "px"; };
+  svg.onpointermove = e => toon(e.clientX); svg.onpointerdown = e => toon(e.clientX);
+  svg.onpointerleave = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dots.innerHTML = ""; };
+  /* Legenda: tik op een naam om die lijn uit te lichten */
+  document.querySelectorAll(".rc-leg").forEach(b => b.onclick = () => { const k = b.dataset.k, aan = b.classList.toggle("aan");
+    document.querySelectorAll(".rc-leg").forEach(x => { if (x !== b) x.classList.remove("aan"); });
+    svg.querySelectorAll(".rc-lijn").forEach(l => l.classList.toggle("dim", aan && l.dataset.k !== k)); });
+}
+
 function renderTopscorers(){
   const rankBox = document.getElementById("ts-rank"), mBox = document.getElementById("ts-matches");
   const ws = (DATA.doelpunten || []).map(w => ({ ...w, match: zoekWedstrijd(w) })).filter(w => w.goals.length);
@@ -3456,6 +3522,7 @@ function renderTopscorers(){
       <div class="ts-scorers">${[...per.entries()].map(([wie, s]) => `<span class="ts-chip"><span class="balls">${s.map(x => `<span class="ball ${ballCls(x)}"></span>`).join("")}</span>${esc(wie)}${s.length>1?` <small>${s.length}×</small>`:""}</span>`).join("")}</div>
       ${ons !== null && ons !== w.goals.length ? `<div class="ts-warn">${w.goals.length} van de ${ons} doelpunten ingevuld</div>` : ""}</div>`;
   }).join("");
+  try { renderTopscorerRace(ws); } catch (e) { console.warn(e); }
 }
 
 
@@ -4567,11 +4634,11 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796955900"></script>
-<script src="toto.js?v=1796955900"></script>
-<script src="pong.js?v=1796955900"></script>
-<script src="pongregels.js?v=1796955900"></script>
-<script src="beerpong.js?v=1796955900"></script>
+<script src="mex.js?v=1796956000"></script>
+<script src="toto.js?v=1796956000"></script>
+<script src="pong.js?v=1796956000"></script>
+<script src="pongregels.js?v=1796956000"></script>
+<script src="beerpong.js?v=1796956000"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4580,22 +4647,22 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796955900"></script>
-<script src="extra.js?v=1796955900"></script>
-<script src="coach.js?v=1796955900"></script>
-<script src="statistieken.js?v=1796955900"></script>
-<script src="wrapped.js?v=1796955900"></script>
-<script src="race.js?v=1796955900"></script>
-<script src="rad.js?v=1796955900"></script>
-<script src="fotos.js?v=1796955900"></script>
-<script src="quotes.js?v=1796955900"></script>
-<script src="ideeen.js?v=1796955900"></script>
-<script src="seizoen.js?v=1796955900"></script>
-<script src="zege.js?v=1796955900"></script>
-<script src="karavaan.js?v=1796955900"></script>
+<script src="stemmen.js?v=1796956000"></script>
+<script src="extra.js?v=1796956000"></script>
+<script src="coach.js?v=1796956000"></script>
+<script src="statistieken.js?v=1796956000"></script>
+<script src="wrapped.js?v=1796956000"></script>
+<script src="race.js?v=1796956000"></script>
+<script src="rad.js?v=1796956000"></script>
+<script src="fotos.js?v=1796956000"></script>
+<script src="quotes.js?v=1796956000"></script>
+<script src="ideeen.js?v=1796956000"></script>
+<script src="seizoen.js?v=1796956000"></script>
+<script src="zege.js?v=1796956000"></script>
+<script src="karavaan.js?v=1796956000"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
-<script src="design-proef.js?v=1796955900"></script>
-<script src="push.js?v=1796955900"></script>
+<script src="design-proef.js?v=1796956000"></script>
+<script src="push.js?v=1796956000"></script>
 </body>
 </html>
