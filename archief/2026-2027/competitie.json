@@ -40,7 +40,7 @@
   {
    "datum": "2027-03-02",
    "thuis": "GCHC H13",
-   "tijd": null,
+   "tijd": "19:00",
    "uit": "Leeuwarden H2-O",
    "wedstrijdId": "2105976",
    "veld": "Veld 2 (Semiveld)",
@@ -902,7 +902,7 @@
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-12-08T16:19:11.073Z",
+ "competitieBijgewerkt": "2026-12-08T18:02:51.973Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
