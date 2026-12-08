@@ -29,16 +29,6 @@
   },
   {
    "datum": "2027-02-28",
-   "thuis": "GCHC H13",
-   "tijd": null,
-   "uit": "Leeuwarden H2-O",
-   "wedstrijdId": "2105976",
-   "veld": null,
-   "accommodatie": "Paddepoel",
-   "adres": "Blauwborgje 26 9747AC Groningen"
-  },
-  {
-   "datum": "2027-02-28",
    "thuis": "GHBS H13",
    "tijd": null,
    "uit": "GCHC H13",
@@ -46,6 +36,16 @@
    "veld": null,
    "accommodatie": "Corpus den Hoorn",
    "adres": "Laan Corpus den Hoorn 101 9728JR Groningen"
+  },
+  {
+   "datum": "2027-03-02",
+   "thuis": "GCHC H13",
+   "tijd": null,
+   "uit": "Leeuwarden H2-O",
+   "wedstrijdId": "2105976",
+   "veld": "Veld 2 (Semiveld)",
+   "accommodatie": "Paddepoel",
+   "adres": "Blauwborgje 26 9747AC Groningen"
   },
   {
    "datum": "2027-03-07",
@@ -902,7 +902,7 @@
  "puntenAftrek": {
   "GCHC H13": 3
  },
- "competitieBijgewerkt": "2026-12-02T11:04:32.878Z",
+ "competitieBijgewerkt": "2026-12-08T16:19:11.073Z",
  "afgelast": [
   {
    "thuis": "GHBS H13",
@@ -918,9 +918,18 @@
    "uit": "Leeuwarden H2-O",
    "datum": "2026-11-29",
    "tijd": "15:30",
-   "nieuweDatum": "2027-02-28",
+   "nieuweDatum": "2027-03-02",
    "vermist": "2026-11-27T22:20:00.000Z",
    "handmatig": true,
+   "bevestigd": true
+  },
+  {
+   "thuis": "GCHC H13",
+   "uit": "Leeuwarden H2-O",
+   "datum": "2027-02-28",
+   "tijd": null,
+   "nieuweDatum": "2027-03-02",
+   "vermist": "2026-12-08T16:19:11.072Z",
    "bevestigd": true
   }
  ],
