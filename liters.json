@@ -1,5 +1,5 @@
 {
- "bijgewerkt": "2026-12-07T20:49:35.179Z",
+ "bijgewerkt": "2026-12-08T20:46:51.813Z",
  "naamCorrecties": {
   "Boudwijn": "Boudewijn"
  },
@@ -204,6 +204,41 @@
    "naam": "David",
    "datum": "5 nov training",
    "reden": "Te laat afmelden ",
+   "hoeveel": "1L",
+   "status": "Gedaan"
+  },
+  {
+   "naam": "David",
+   "datum": "Gala",
+   "reden": "Te laat dames vragen",
+   "hoeveel": "1L",
+   "status": "Gedaan "
+  },
+  {
+   "naam": "Marijn",
+   "datum": "Gala",
+   "reden": "Te laat dames vragen",
+   "hoeveel": "1L",
+   "status": "Gedaan"
+  },
+  {
+   "naam": "Boudewijn",
+   "datum": "Gala",
+   "reden": "Te laat dames vragen",
+   "hoeveel": "1L",
+   "status": "Gedaan"
+  },
+  {
+   "naam": "Dirk",
+   "datum": "Gala",
+   "reden": "Te laat dames vragen",
+   "hoeveel": "1L",
+   "status": "Gedaan"
+  },
+  {
+   "naam": "Malcolm",
+   "datum": "Gala",
+   "reden": "Te laat dames vragen",
    "hoeveel": "1L",
    "status": "Gedaan"
   }
