@@ -2099,10 +2099,13 @@ textarea,select,input{font-family:inherit}
 .ts-race-tip b{font-size:.8rem;margin-bottom:2px}
 .ts-race-tip span{display:flex;align-items:center;gap:6px}.ts-race-tip i{width:8px;height:8px;border-radius:2px}.ts-race-tip em{margin-left:auto;font-style:normal;font-weight:800}
 /* Parallax op Home: de foto schuift langzamer weg dan de pagina, titel en logo iets sneller en vervagen */
-body.home-proef[data-page="home"].plx .hero .hero-foto{transform:translate3d(0,calc(var(--plx,0) * .45px),0) scale(calc(1 + var(--plx,0) * .00035))!important;clip-path:inset(0 0 calc(var(--plx,0) * .45px) 0);will-change:transform}
-body.home-proef[data-page="home"].plx .hero .wrap{transform:translate3d(0,calc(var(--plx,0) * -.12px),0);opacity:calc(1 - var(--plx,0) / 520);will-change:transform,opacity}
-@media (max-width:760px){body.home-proef[data-page="home"].plx .hero .wrap{opacity:1}}
-@media (prefers-reduced-motion:reduce){body.plx .hero .hero-foto,body.plx .hero .wrap{transform:none!important;clip-path:none!important;opacity:1!important}}
+body.home-proef[data-page="home"].plx .hero .hero-foto{transform:translate3d(0,calc(var(--plx,0) * .6px),0) scale(calc(1 + var(--plx,0) * .0008))!important;clip-path:inset(0 0 calc(var(--plx,0) * .6px) 0);filter:brightness(calc(1 - var(--plx,0) / 700));transform-origin:50% 100%;will-change:transform}
+body.home-proef[data-page="home"].plx .hero .hero-foto{scale:calc(1 + var(--rek,0) / 160)}
+@media (min-width:761px){
+  body.home-proef[data-page="home"].plx .hero .wrap > div,body.home-proef[data-page="home"].plx .hero .wrap > img{transform:translate3d(0,calc(var(--plx,0) * -.18px),0);opacity:calc(1 - var(--plx,0) / 380)}
+  body.home-proef[data-page="home"].plx .hero .statbar{transform:translate3d(0,calc(var(--plx,0) * -.3px),0);opacity:calc(1 - var(--plx,0) / 420)}
+}
+@media (prefers-reduced-motion:reduce){body.plx .hero .hero-foto,body.plx .hero .wrap > *{filter:none!important;transform:none!important;clip-path:none!important;opacity:1!important}}
 </style>
 <script>/* Proefdesign "Kunstgras": alleen met ?design=nieuw (terug met ?design=oud) */
 (function(){try{var q=new URLSearchParams(location.search).get("design");if(q==="nieuw")localStorage.setItem("kamelen-design","nieuw");if(q==="oud")localStorage.removeItem("kamelen-design");if(localStorage.getItem("kamelen-design")==="nieuw"){document.documentElement.classList.add("nieuw");document.write('<link rel="stylesheet" href="nieuw.css?v=2">');}}catch(e){}})();</script>
@@ -4687,11 +4690,11 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796956400"></script>
-<script src="toto.js?v=1796956400"></script>
-<script src="pong.js?v=1796956400"></script>
-<script src="pongregels.js?v=1796956400"></script>
-<script src="beerpong.js?v=1796956400"></script>
+<script src="mex.js?v=1796956600"></script>
+<script src="toto.js?v=1796956600"></script>
+<script src="pong.js?v=1796956600"></script>
+<script src="pongregels.js?v=1796956600"></script>
+<script src="beerpong.js?v=1796956600"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4700,19 +4703,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796956400"></script>
-<script src="extra.js?v=1796956400"></script>
-<script src="coach.js?v=1796956400"></script>
-<script src="statistieken.js?v=1796956400"></script>
-<script src="wrapped.js?v=1796956400"></script>
-<script src="race.js?v=1796956400"></script>
-<script src="rad.js?v=1796956400"></script>
-<script src="fotos.js?v=1796956400"></script>
-<script src="quotes.js?v=1796956400"></script>
-<script src="ideeen.js?v=1796956400"></script>
-<script src="seizoen.js?v=1796956400"></script>
-<script src="zege.js?v=1796956400"></script>
-<script src="karavaan.js?v=1796956400"></script>
+<script src="stemmen.js?v=1796956600"></script>
+<script src="extra.js?v=1796956600"></script>
+<script src="coach.js?v=1796956600"></script>
+<script src="statistieken.js?v=1796956600"></script>
+<script src="wrapped.js?v=1796956600"></script>
+<script src="race.js?v=1796956600"></script>
+<script src="rad.js?v=1796956600"></script>
+<script src="fotos.js?v=1796956600"></script>
+<script src="quotes.js?v=1796956600"></script>
+<script src="ideeen.js?v=1796956600"></script>
+<script src="seizoen.js?v=1796956600"></script>
+<script src="zege.js?v=1796956600"></script>
+<script src="karavaan.js?v=1796956600"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4721,12 +4724,12 @@ window.STATS_CONFIG = {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let wacht = false; document.body.classList.add("plx");
   const zet = () => { wacht = false; const hero = document.querySelector(".hero"); if (!hero || document.body.dataset.page !== "home") return;
-    const y = Math.max(0, Math.min(scrollY, hero.offsetHeight)); hero.style.setProperty("--plx", Math.round(y)); };
+    const y = Math.max(0, Math.min(scrollY, hero.offsetHeight)); hero.style.setProperty("--plx", Math.round(y)); hero.style.setProperty("--rek", Math.round(Math.max(0, -scrollY))); };
   addEventListener("scroll", () => { if (!wacht) { wacht = true; requestAnimationFrame(zet); } }, { passive: true });
   addEventListener("hashchange", () => requestAnimationFrame(zet));
 })();
 </script>
-<script src="design-proef.js?v=1796956400"></script>
-<script src="push.js?v=1796956400"></script>
+<script src="design-proef.js?v=1796956600"></script>
+<script src="push.js?v=1796956600"></script>
 </body>
 </html>
