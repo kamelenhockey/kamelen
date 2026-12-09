@@ -1,0 +1,42 @@
+/* Proefversie "Strak" — alleen geladen met ?strak=1. Zie strak.js voor de gelijkgetrokken waarden. */
+html.strak{--r:16px;--r-sm:8px;--sh:0 1px 2px rgba(22,54,80,.06),0 12px 28px -16px rgba(22,54,80,.42)}
+
+/* 9. cijfers recht onder elkaar */
+html.strak body{font-variant-numeric:tabular-nums lining-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* 10. overal hetzelfde indrukeffect */
+html.strak :is(button,.btn,.chip,.tile,.spel-tegel,a.card,[role=button],[data-view-link],.ik-chip,.ververs-knop,summary,.tab){transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .15s,box-shadow .15s,opacity .15s}
+html.strak :is(button,.btn,.chip,.tile,.spel-tegel,a.card,[role=button],.ik-chip,.ververs-knop,summary,.tab):not(:disabled):active{transform:scale(.97)}
+html.strak :is(button,.btn,.chip,a,[role=button],summary,.tab,input,select,textarea):focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+html.strak :is(button,.btn):disabled{opacity:.5;cursor:not-allowed}
+
+/* 13. iconen in knoppen even groot en op één lijn met de tekst */
+html.strak .sk-ic{width:1.1em;height:1.1em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 14. lege staten en meldingen in één stijl */
+html.strak :is(.empty,.cv-leeg,.video-leeg){display:grid;justify-items:center;gap:4px;text-align:center;padding:24px 16px;border:0;border-radius:16px;background:rgba(22,54,80,.04);color:var(--muted);font-size:.875rem}
+html.strak .empty::before{content:"";width:32px;height:32px;margin-bottom:4px;opacity:.55;background:url("logo.png") center/contain no-repeat;filter:grayscale(1)}
+html.strak .empty strong{color:var(--ink);font-weight:600}
+html.strak .md-empty{display:grid;justify-items:center;text-align:center;padding:24px 16px;border:0;border-radius:16px;background:rgba(255,255,255,.55);font-size:.875rem}
+
+/* 5. eigen bevestigingsvenster */
+html.strak dialog.sk-vraag{border:0;padding:24px;border-radius:16px;max-width:min(360px,calc(100vw - 32px));background:var(--surface);color:var(--ink);box-shadow:0 2px 6px rgba(22,54,80,.08),0 28px 56px -22px rgba(10,30,50,.55);animation:sk-in .18s cubic-bezier(.2,.8,.2,1)}
+html.strak dialog.sk-vraag::backdrop{background:rgba(10,30,50,.45);animation:sk-fade .18s}
+html.strak dialog.sk-vraag p{margin:0 0 20px;font-size:1rem;line-height:1.45}
+html.strak .sk-vraag-knoppen{display:flex;gap:8px;justify-content:flex-end}
+html.strak .sk-vraag-knoppen .btn{min-width:96px;justify-content:center}
+html.strak .sk-gevaar{background:var(--loss)!important;color:#fff!important}
+html.strak dialog.sk-vraag.weg{opacity:0;transform:scale(.97);transition:.18s}
+@keyframes sk-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes sk-fade{from{opacity:0}}
+html.strak .sk-meldingen{position:fixed;z-index:9500;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));display:grid;gap:8px;width:min(420px,calc(100vw - 24px));pointer-events:none}
+html.strak .sk-melding{pointer-events:auto;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 12px 12px 16px;border-radius:16px;background:var(--ink);color:#fff;font-size:.875rem;line-height:1.4;box-shadow:0 2px 6px rgba(22,54,80,.08),0 28px 56px -22px rgba(10,30,50,.55);animation:sk-in .2s cubic-bezier(.2,.8,.2,1)}
+html.strak .sk-melding button{background:none;border:0;color:inherit;opacity:.7;padding:2px;cursor:pointer;font-size:1rem}
+html.strak .sk-melding.weg{opacity:0;transform:translateY(-6px);transition:.3s}
+
+/* proef-knopje */
+html.strak .sk-wissel{position:fixed;z-index:40;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--ink);color:#fff;font:600 .72rem/1 var(--font-body);box-shadow:0 1px 2px rgba(22,54,80,.06),0 12px 28px -16px rgba(22,54,80,.42);opacity:.92}
+html.strak .sk-wissel button{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:inherit;cursor:pointer}
+@media (min-width:761px){html.strak .sk-wissel{bottom:16px}}
+
+@media (prefers-reduced-motion:reduce){html.strak *{animation:none!important;transition:none!important}}

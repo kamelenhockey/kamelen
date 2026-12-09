@@ -5,6 +5,7 @@
    - Beheerpaneel: alleen voor wie de beheercode heeft of als coach is ingelogd.
    Opslag in het Apps Script (types "opstelling", "bonusvraag", "bonus-uitslag").
    ========================================================= */
+const vraagJa = t => (window.kamelenVraag ? window.kamelenVraag(t) : Promise.resolve(confirm(t)));
 (function () {
   const VERSIE = ((document.currentScript || {}).src || "").split("v=")[1] || "?";
   const CFG = () => window.TOTO_CONFIG || {};
@@ -289,7 +290,7 @@
         if (L.loopt) { L.opgeteld += Date.now() - L.start; L.loopt = false; } else { L.start = Date.now(); L.loopt = true; }
         bewaarLive(); waakLive(); return tekenEditor(); }
       if (a === "einde") { const L = ed.live;
-        if (L.klaar) { if (!confirm("Klok en speeltijd op nul zetten?")) return; localStorage.removeItem(LIVE_KEY(sleutel(ed.m))); ed.live = null; return startLive(); }
+        if (L.klaar) { if (!await vraagJa("Klok en speeltijd op nul zetten?")) return; localStorage.removeItem(LIVE_KEY(sleutel(ed.m))); ed.live = null; return startLive(); }
         if (L.loopt) { L.opgeteld += Date.now() - L.start; L.loopt = false; }
         const g = gTijd(); Object.values(L.sp).forEach(sp => { if (sp.in != null) { sp.veld += g - sp.in; sp.in = g; } });
         L.klaar = true; bewaarLive(); return tekenEditor(); }
@@ -426,7 +427,7 @@
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-afg]"); if (!b) return;
     const weg = !!b.dataset.afgWeg, [datum, thuis, uit] = b.dataset.afg.split("|");
-    if (!confirm(weg ? `${naamWed({ thuis, uit })} gaat toch door?` : `${naamWed({ thuis, uit })} van ${fmtDay(datum, { day: "numeric", month: "long" })} als afgelast melden?`)) return;
+    if (!await vraagJa(weg ? `${naamWed({ thuis, uit })} gaat toch door?` : `${naamWed({ thuis, uit })} van ${fmtDay(datum, { day: "numeric", month: "long" })} als afgelast melden?`)) return;
     const st = document.getElementById("afg-st"); st.textContent = "Opslaan…"; b.disabled = true;
     try { const r = await post({ type: "afgelast", wedstrijd: b.dataset.afg, weg });
       if (!r.ok) { st.textContent = foutTekst(r.fout); b.disabled = false; return; }
@@ -457,7 +458,7 @@
   document.addEventListener("click", async e => {
     const w = e.target.closest("[data-nt-wed]"); if (w) { ntKeuze = w.dataset.ntWed; return tekenNotities(); }
     const x = e.target.closest("[data-nt-weg]"); if (!x) return;
-    if (!confirm("Deze notitie weghalen?")) return;
+    if (!await vraagJa("Deze notitie weghalen?")) return;
     const key = x.closest("[data-nt-box]")?.dataset.ntBox; x.disabled = true;
     try { const r = await post({ type: "notitie", weg: x.dataset.ntWeg }); if (r.ok) verversNotities(key); else { alert(foutTekst(r.fout)); x.disabled = false; } } catch { x.disabled = false; }
   });
