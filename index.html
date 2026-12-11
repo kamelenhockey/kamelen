@@ -805,7 +805,7 @@ nav.bar a[aria-current="page"]{color:#fff;border-bottom-color:var(--orange)}
 @media (max-width:760px), (max-height:520px) and (orientation:landscape) and (pointer:coarse){
   nav.bar{display:none}
   body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;z-index:30;left:0;right:0;bottom:0;transform:translateZ(0);will-change:transform;backface-visibility:hidden;background:#163650;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #234b6a}
+  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;z-index:30;left:0;right:0;bottom:0;transform:translate3d(0,var(--vvd,0px),0);will-change:transform;backface-visibility:hidden;background:#163650;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #234b6a}
   .tabbar a,.tabbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;color:rgba(255,255,255,.6);font-size:.66rem;font-weight:600;letter-spacing:.02em}
   .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tabbar [aria-current="page"],.tabbar button[aria-expanded="true"]{color:var(--orange)}
@@ -822,7 +822,7 @@ nav.bar a[aria-current="page"]{color:#fff;border-bottom-color:var(--orange)}
 /* ---------- App-gevoel: scrollen en tikken ---------- */
 html,body{overflow-x:clip}
 html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
-html,body{overscroll-behavior-y:none}
+html,html,body{overscroll-behavior-y:none}
 a,button,summary,label,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .tablewrap,.strip,.q-filter{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 body.sheet-open,body:has(dialog[open]){overflow:hidden}
@@ -4692,11 +4692,11 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796956700"></script>
-<script src="toto.js?v=1796956700"></script>
-<script src="pong.js?v=1796956700"></script>
-<script src="pongregels.js?v=1796956700"></script>
-<script src="beerpong.js?v=1796956700"></script>
+<script src="mex.js?v=1796956800"></script>
+<script src="toto.js?v=1796956800"></script>
+<script src="pong.js?v=1796956800"></script>
+<script src="pongregels.js?v=1796956800"></script>
+<script src="beerpong.js?v=1796956800"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4705,19 +4705,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796956700"></script>
-<script src="extra.js?v=1796956700"></script>
-<script src="coach.js?v=1796956700"></script>
-<script src="statistieken.js?v=1796956700"></script>
-<script src="wrapped.js?v=1796956700"></script>
-<script src="race.js?v=1796956700"></script>
-<script src="rad.js?v=1796956700"></script>
-<script src="fotos.js?v=1796956700"></script>
-<script src="quotes.js?v=1796956700"></script>
-<script src="ideeen.js?v=1796956700"></script>
-<script src="seizoen.js?v=1796956700"></script>
-<script src="zege.js?v=1796956700"></script>
-<script src="karavaan.js?v=1796956700"></script>
+<script src="stemmen.js?v=1796956800"></script>
+<script src="extra.js?v=1796956800"></script>
+<script src="coach.js?v=1796956800"></script>
+<script src="statistieken.js?v=1796956800"></script>
+<script src="wrapped.js?v=1796956800"></script>
+<script src="race.js?v=1796956800"></script>
+<script src="rad.js?v=1796956800"></script>
+<script src="fotos.js?v=1796956800"></script>
+<script src="quotes.js?v=1796956800"></script>
+<script src="ideeen.js?v=1796956800"></script>
+<script src="seizoen.js?v=1796956800"></script>
+<script src="zege.js?v=1796956800"></script>
+<script src="karavaan.js?v=1796956800"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4731,7 +4731,18 @@ window.STATS_CONFIG = {
   addEventListener("hashchange", () => requestAnimationFrame(zet));
 })();
 </script>
-<script src="design-proef.js?v=1796956700"></script>
-<script src="push.js?v=1796956700"></script>
+<script>/* Onderste balk altijd onderaan: iOS laat vaste balken soms meeschuiven met de verdwijnende Safari-balk of het verende scrollen */
+(() => { const vv = window.visualViewport; if (!vv) return;
+  let wacht = false;
+  const zet = () => { wacht = false; const bar = document.querySelector(".tabbar"); if (!bar) return;
+    let d = vv.offsetTop + vv.height - document.documentElement.clientHeight;
+    if (vv.scale > 1.01 || d < -120 || d > 120) d = 0;   /* ingezoomd of toetsenbord open: niet corrigeren */
+    bar.style.setProperty("--vvd", Math.round(d) + "px"); };
+  const plan = () => { if (!wacht) { wacht = true; requestAnimationFrame(zet); } };
+  vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
+  addEventListener("scrollend", zet); zet(); })();
+</script>
+<script src="design-proef.js?v=1796956800"></script>
+<script src="push.js?v=1796956800"></script>
 </body>
 </html>
