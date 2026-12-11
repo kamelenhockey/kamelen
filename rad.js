@@ -14,27 +14,28 @@
      De gewichten van de gewone vakjes zijn zo berekend dat dit exact uitkomt. */
   const VAKKEN = [
     { kort: "DUBBELLOOPS", tekst: "Dubbelloops! Zelf twee tegelijk.", gewicht: .6, klein: true, kleur: "#6b4fa0", don: true },
-    { kort: "Nog een keer ×2", tekst: "Nog een keer draaien én verdubbelaar", opnieuw: true, dubbel: true, gewicht: 1.015 },
-    { kort: "Veteranenbak", tekst: "Veteranenbak: iedereen die in zijn 5e jaar of langer bij de Kamelen zit", gewicht: 1.015 },
+    { kort: "Nog een keer", tekst: "Nog een keer draaien", opnieuw: true, gewicht: 1.367 },
+    { kort: "Veteranenbak", tekst: "Veteranenbak: iedereen die in zijn 5e jaar of langer bij de Kamelen zit", gewicht: 0.8 },
     { kort: "Aanvalbak", tekst: "Aanvalbak", gewicht: 1.14 },
     { kort: "Verdedigersbak", tekst: "Verdedigersbak", gewicht: 1.14 },
     { kort: "Zelf bak", tekst: "Zelf een bak", zelf: true, don: true, gewicht: 2.2 },
-    { kort: "Bak uitdelen", tekst: "Bak uitdelen", uitdelen: true, gewicht: 0.628 },
+    { kort: "Bak uitdelen", tekst: "Bak uitdelen", uitdelen: true, gewicht: 0.674 },
     { kort: "LITER", tekst: "Liter trekken!", gewicht: .35, klein: true, kleur: "#d4a017" },
-    { kort: "Dubbelloops uitdelen", tekst: "Dubbelloops uitdelen", uitdelen: true, gewicht: 0.794 },
-    { kort: "Coachbak", tekst: "Coachbak", gewicht: 0.794 },
-    { kort: "Lichtingbak", tekst: "Lichtingbak: een bak met iedereen uit jouw lichting", gewicht: 0.794 },
+    { kort: "Dubbelloops uitdelen", tekst: "Dubbelloops uitdelen", uitdelen: true, gewicht: 0.824 },
+    { kort: "Coachbak", tekst: "Coachbak", gewicht: 0.824 },
+    { kort: "Lichtingbak", tekst: "Lichtingbak: een bak met iedereen uit jouw lichting", gewicht: 0.824 },
     { kort: "Feutenbak", tekst: "Feutenbak", gewicht: 2.5 },
-    { kort: "Oudkamelenbak", tekst: "Oudkamelenbak (iedereen die eerder bij de Kamelen speelde)", gewicht: 0.802 },
-    { kort: "Topscorersbak", tekst: "Topscorersbak (wie de meeste goals heeft; bij een gedeelde eerste plek drinken ze allemaal)", gewicht: 0.802 },
-    { kort: "Aanvoerders delen uit", tekst: "Aanvoerders (ook oud-aanvoerders) mogen een bak uitdelen", gewicht: 0.802 },
+    { kort: "Oudkamelenbak", tekst: "Oudkamelenbak (iedereen die eerder bij de Kamelen speelde)", gewicht: 0.833 },
+    { kort: "Topscorersbak", tekst: "Topscorersbak (wie de meeste goals heeft; bij een gedeelde eerste plek drinken ze allemaal)", gewicht: 0.833 },
+    { kort: "Aanvoerders delen uit", tekst: "Aanvoerders (ook oud-aanvoerders) mogen een bak uitdelen", gewicht: 0.833 },
     { kort: "HUIS", tekst: "HUIS!", gewicht: .3, huis: true, kleur: "#c0392b" },
-    { kort: "Halve leo uitdelen", tekst: "Halve leo uitdelen", uitdelen: true, gewicht: 0.903 },
+    { kort: "Halve leo uitdelen", tekst: "Halve leo uitdelen", uitdelen: true, gewicht: 0.949 },
     { kort: "Zelf halve leo", tekst: "Zelf een halve leo", zelf: true, don: true, gewicht: 1.7 },
     { kort: "Keepersbak", tekst: "Keepersbak", gewicht: 1.14 },
     { kort: "Middenveldbak", tekst: "Middenveldbak", gewicht: 1.14 },
-    { kort: "Aanvoerdersbak", tekst: "Aanvoerdersbak (ook oud-aanvoerders)", gewicht: 1.14 },
-    { kort: "Nog een keer", tekst: "Nog een keer draaien", opnieuw: true, gewicht: 1.14 }
+    { kort: "Aanvoerdersbak", tekst: "Aanvoerdersbak (ook oud-aanvoerders)", gewicht: 0.9 },
+    { kort: "Nog een keer ×2", tekst: "Nog een keer draaien én verdubbelaar", opnieuw: true, dubbel: true, gewicht: 0.717 },
+    { kort: "Topscorers delen uit", tekst: "Topscorers (wie de meeste goals heeft; bij een gedeelde eerste plek allemaal) mogen een bak uitdelen", gewicht: 0.8 }
   ];
   const KLEUREN = ["#163650", "#f08c1c", "#b9d8e8", "#2c4b63", "#f6b46a", "#e6f1f7"];
   const TEKSTKLEUR = { "#163650": "#fff", "#2c4b63": "#fff", "#f08c1c": "#163650", "#f6b46a": "#163650", "#b9d8e8": "#163650", "#e6f1f7": "#163650" };
