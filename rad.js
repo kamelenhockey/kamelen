@@ -14,23 +14,23 @@
      De gewichten van de gewone vakjes zijn zo berekend dat dit exact uitkomt. */
   const VAKKEN = [
     { kort: "DUBBELLOOPS", tekst: "Dubbelloops! Zelf twee tegelijk.", gewicht: .6, klein: true, kleur: "#6b4fa0", don: true },
-    { kort: "Nog een keer ×2", tekst: "Nog een keer draaien én verdubbelaar", opnieuw: true, dubbel: true, gewicht: 1.132 },
-    { kort: "Veteranenbak", tekst: "Veteranenbak: iedereen die in zijn 5e jaar of langer bij de Kamelen zit", gewicht: 1.132 },
+    { kort: "Nog een keer ×2", tekst: "Nog een keer draaien én verdubbelaar", opnieuw: true, dubbel: true, gewicht: 1.015 },
+    { kort: "Veteranenbak", tekst: "Veteranenbak: iedereen die in zijn 5e jaar of langer bij de Kamelen zit", gewicht: 1.015 },
     { kort: "Aanvalbak", tekst: "Aanvalbak", gewicht: 1.14 },
     { kort: "Verdedigersbak", tekst: "Verdedigersbak", gewicht: 1.14 },
     { kort: "Zelf bak", tekst: "Zelf een bak", zelf: true, don: true, gewicht: 2.2 },
-    { kort: "Bak uitdelen", tekst: "Bak uitdelen", don: true, uitdelen: true, gewicht: 0.717 },
+    { kort: "Bak uitdelen", tekst: "Bak uitdelen", uitdelen: true, gewicht: 0.628 },
     { kort: "LITER", tekst: "Liter trekken!", gewicht: .35, klein: true, kleur: "#d4a017" },
-    { kort: "Dubbelloops uitdelen", tekst: "Dubbelloops uitdelen", don: true, uitdelen: true, gewicht: 0.935 },
-    { kort: "Coachbak", tekst: "Coachbak", gewicht: 0.935 },
-    { kort: "Lichtingbak", tekst: "Lichtingbak: een bak met iedereen uit jouw lichting", gewicht: 0.935 },
-    { kort: "Feutenbak", tekst: "Feutenbak", gewicht: 2.0 },
-    { kort: "Oudkamelenbak", tekst: "Oudkamelenbak (iedereen die eerder bij de Kamelen speelde)", gewicht: 0.935 },
-    { kort: "Topscorersbak", tekst: "Topscorersbak (wie de meeste goals heeft; bij een gedeelde eerste plek drinken ze allemaal)", gewicht: 0.935 },
-    { kort: "Aanvoerders delen uit", tekst: "Aanvoerders (ook oud-aanvoerders) mogen een bak uitdelen", gewicht: 0.935 },
+    { kort: "Dubbelloops uitdelen", tekst: "Dubbelloops uitdelen", uitdelen: true, gewicht: 0.794 },
+    { kort: "Coachbak", tekst: "Coachbak", gewicht: 0.794 },
+    { kort: "Lichtingbak", tekst: "Lichtingbak: een bak met iedereen uit jouw lichting", gewicht: 0.794 },
+    { kort: "Feutenbak", tekst: "Feutenbak", gewicht: 2.5 },
+    { kort: "Oudkamelenbak", tekst: "Oudkamelenbak (iedereen die eerder bij de Kamelen speelde)", gewicht: 0.802 },
+    { kort: "Topscorersbak", tekst: "Topscorersbak (wie de meeste goals heeft; bij een gedeelde eerste plek drinken ze allemaal)", gewicht: 0.802 },
+    { kort: "Aanvoerders delen uit", tekst: "Aanvoerders (ook oud-aanvoerders) mogen een bak uitdelen", gewicht: 0.802 },
     { kort: "HUIS", tekst: "HUIS!", gewicht: .3, huis: true, kleur: "#c0392b" },
-    { kort: "Halve leo uitdelen", tekst: "Halve leo uitdelen", don: true, uitdelen: true, gewicht: 0.726 },
-    { kort: "Zelf halve leo", tekst: "Zelf een halve leo", zelf: true, don: true, gewicht: 2.2 },
+    { kort: "Halve leo uitdelen", tekst: "Halve leo uitdelen", uitdelen: true, gewicht: 0.903 },
+    { kort: "Zelf halve leo", tekst: "Zelf een halve leo", zelf: true, don: true, gewicht: 1.7 },
     { kort: "Keepersbak", tekst: "Keepersbak", gewicht: 1.14 },
     { kort: "Middenveldbak", tekst: "Middenveldbak", gewicht: 1.14 },
     { kort: "Aanvoerdersbak", tekst: "Aanvoerdersbak (ook oud-aanvoerders)", gewicht: 1.14 },
@@ -197,7 +197,7 @@
       const x = verdubbelaar ? 2 ** verdubbelaar : 1;
       tekst = x > 1 ? `${vak.tekst} <b class="rad-x">×${x}</b>` : vak.tekst;
       uit.innerHTML = `<div class="rad-res${vak.huis ? " huis" : vak.klein ? " klein" : ""}" ${vak.kleur ? `style="color:${vak.kleur}"` : ""}>${tekst}</div>${vak.huis ? `<p>Al het bier op tafel (behalve de pitchers)!</p>` : ""}
-        ${vak.don ? `<button type="button" class="rad-don-knop" id="rad-don"><span class="dk-ic" aria-hidden="true">🎲</span><span><b>Dubbel of niks?</b><small>${vak.uitdelen ? "Dubbel uitdelen of niemand drinkt" : "Dubbel drinken of je bent vrij"}</small></span></button>` : ""}`;
+        ${vak.don ? `<button type="button" class="rad-don-knop" id="rad-don"><span class="dk-ic" aria-hidden="true">🎲</span><span><b>Dubbel of niks?</b><small>Dubbel drinken of je bent vrij</small></span></button>` : ""}`;
       if (vak.don) { donVak = { vak, x }; document.getElementById("rad-don").addEventListener("click", startDon); }
       verdubbelaar = 0;
       knop.textContent = "Draai aan het rad";
@@ -250,7 +250,7 @@
       donBezig = false;
       const { vak, x } = donVak; donVak = null;
       const box2 = document.getElementById("don-box");
-      const res = dubbel ? `${vak.tekst} <b class="rad-x">×${x * 2}</b>` : vak.uitdelen ? `Niemand hoeft te drinken.` : `Je bent vrij, geen bak.`;
+      const res = dubbel ? `${vak.tekst} <b class="rad-x">×${x * 2}</b>` : `Je bent vrij, geen bak.`;
       if (dubbel) { tril([200, 80, 200, 80, 450]); alarm(); } else tril([60]);
       if (box2) box2.insertAdjacentHTML("beforeend", `<div class="rad-res don-res ${dubbel ? "dub" : "niks"}">${dubbel ? "DUBBEL!" : "NIKS!"}</div><p class="don-uit">${res}</p>`);
       document.getElementById("don-draai")?.remove();
