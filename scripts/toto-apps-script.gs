@@ -682,8 +682,20 @@ function wsLijst_() {
   const lock = LockService.getScriptLock();
   if (lock.tryLock(3000)) { try { wsVervers_(alle, false); } finally { lock.releaseLock(); } }
   const props = PropertiesService.getScriptProperties();
-  return { ok: true, spellen: alle.map(s => { delete s._rij; return s; }), tegoed: Number(props.getProperty("WS_TEGOED") || -1), sleutel: !!wsSleutel_() };
+  return { ok: true, spellen: alle.map(s => { delete s._rij; return s; }), tegoed: Number(props.getProperty("WS_TEGOED") || -1), sleutel: !!wsSleutel_(), namen: wsNamen_() };
 }
+/* Alle Kamelen, invallers en oud-Kamelen (alleen namen, geen codes) om snel deelnemers te kiezen */
+function wsNamen_() {
+  const uniek = a => a.map(n => String(n || "").trim()).filter((n, i, x) => n && x.indexOf(n) === i);
+  const extra = (() => { try { return Object.values(extraCodes_()); } catch (x) { return []; } })();
+  const oud = uniek(Object.keys(INVALLERCODES).filter(k => /^oudkameel/i.test(k)).map(k => INVALLERCODES[k]));
+  const spelers = uniek(Object.values(SPELERCODES).concat(extra.filter(x => x.rol === "speler").map(x => x.naam)));
+  let blad = []; try { blad = invallerNamen_(); } catch (x) {}
+  const invallers = uniek(Object.keys(INVALLERCODES).filter(k => !/^oudkameel/i.test(k)).map(k => INVALLERCODES[k])
+    .concat(blad, extra.filter(x => x.rol === "invaller").map(x => x.naam))).filter(n => spelers.indexOf(n) < 0 && oud.indexOf(n) < 0);
+  return { spelers, invallers, oud };
+}
+const wsLijstVan_ = v => !v ? [] : Array.isArray(v) ? v : [v];
 function wsVind_(id) { return wsAlle_().filter(s => s.id === id)[0] || null; }
 
 function wsPost_(d, ik) {
@@ -703,7 +715,8 @@ function wsPost_(d, ik) {
     return { ok: true, wedstrijden: lijst };
   }
   if (t === "ws-start") {
-    const s = { id: Utilities.getUuid().slice(0, 8), sport: d.sport === "darts" ? "darts" : "voetbal", door: ik, gemaakt: new Date().toISOString(), keuzes: {}, acties: [], verborgen: [], klaar: false };
+    const s = { id: Utilities.getUuid().slice(0, 8), sport: d.sport === "darts" ? "darts" : "voetbal", door: ik, gemaakt: new Date().toISOString(), keuzes: {}, acties: [], verborgen: [], klaar: false,
+      modus: d.modus === "een" ? "een" : "online", perTeam: Math.min(3, Math.max(1, Number(d.perTeam) || 1)) };
     if (s.sport === "voetbal") {
       if (d.fixture) { s.fixture = Number(d.fixture); }
       s.thuis = String(d.thuis || "Thuis").slice(0, 40); s.uit = String(d.uit || "Uit").slice(0, 40); s.competitie = String(d.competitie || "").slice(0, 60); s.start = d.start || "";
@@ -719,25 +732,45 @@ function wsPost_(d, ik) {
     return { ok: true, spel: nieuw || s };
   }
   const s = wsVind_(String(d.id || "")); if (!s) return { ok: false, fout: "onbekend-spel" };
+  /* Na de aftrap (of de eerste leg) ligt een gemaakte keuze vast; wie nog niets koos mag dan nog wel kiezen */
+  const gestart = s.sport === "darts" ? s.acties.some(a => a.soort === "leg") : !!((s.api && ["NS", "TBD"].indexOf(s.api.status) < 0) || s.acties.length);
   if (t === "ws-kies") {
-    const mijn = s.keuzes[ik] || (s.keuzes[ik] = {});
-    /* Na de aftrap (of de eerste leg) ligt een gemaakte keuze vast; wie nog niets koos mag dan nog wel kiezen */
-    const gestart = s.sport === "darts" ? s.acties.some(a => a.soort === "leg") : !!((s.api && ["NS", "TBD"].indexOf(s.api.status) < 0) || s.acties.length);
+    /* "voor": kiezen namens iemand anders (spelen op één telefoon, of iemand zonder telefoon) */
+    const wie = String(d.voor || ik).trim().slice(0, 40) || ik;
+    const mijn = s.keuzes[wie] || (s.keuzes[wie] = {});
     if (s.sport === "darts") { if (gestart && mijn.darter != null) return { ok: false, fout: "vast" }; mijn.darter = d.darter === 1 ? 1 : 0; mijn.sinds = new Date().toISOString(); }
     else {
-      const kant = d.kant === "uit" ? "uit" : "thuis"; const sp = d.speler == null ? null : String(d.speler);
-      if (gestart && mijn[kant]) return { ok: false, fout: "vast" };
-      if (sp) { const bezet = Object.keys(s.keuzes).filter(n => n !== ik && s.keuzes[n][kant] && String(s.keuzes[n][kant].id) === sp)[0];
-        if (bezet) return { ok: false, fout: "bezet", door: bezet }; }
-      mijn[kant] = sp ? { id: sp, naam: String(d.naam || "").slice(0, 60), sinds: new Date().toISOString() } : null;
+      const kant = d.kant === "uit" ? "uit" : "thuis"; const sp = String(d.speler || ""); if (!sp) return { ok: false };
+      let lijst = wsLijstVan_(mijn[kant]); const max = s.perTeam || 1;
+      if (lijst.some(p => String(p.id) === sp)) { if (gestart) return { ok: false, fout: "vast" }; lijst = lijst.filter(p => String(p.id) !== sp); }
+      else {
+        const bezet = Object.keys(s.keuzes).filter(n => n !== wie && wsLijstVan_(s.keuzes[n][kant]).some(p => String(p.id) === sp))[0];
+        if (bezet) return { ok: false, fout: "bezet", door: bezet };
+        if (lijst.length >= max) { if (gestart || max > 1) return { ok: false, fout: gestart ? "vast" : "vol", max: max }; lijst = []; }
+        lijst.push({ id: sp, naam: String(d.naam || "").slice(0, 60), sinds: new Date().toISOString() });
+      }
+      mijn[kant] = lijst;
     }
+    wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
+  }
+  if (t === "ws-deelnemer") {
+    const naam = String(d.naam || "").trim().slice(0, 40); if (!naam) return { ok: false };
+    if (d.weg) { const k = s.keuzes[naam]; const heeft = k && (k.darter != null || wsLijstVan_(k.thuis).length || wsLijstVan_(k.uit).length);
+      if (heeft && gestart) return { ok: false, fout: "vast" }; delete s.keuzes[naam]; }
+    else if (!s.keuzes[naam]) s.keuzes[naam] = naam === ik ? {} : { los: true };   /* los: toegevoegd door iemand anders (zonder eigen telefoon) */
+    wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
+  }
+  if (t === "ws-instelling") {
+    if (d.perTeam != null) { if (gestart) return { ok: false, fout: "vast" }; s.perTeam = Math.min(3, Math.max(1, Number(d.perTeam) || 1)); }
+    if (d.modus) s.modus = d.modus === "een" ? "een" : "online";
     wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
   }
   if (t === "ws-actie") {
     /* Handmatig: goal, assist, geel, rood, eigen goal, penalty gemist (voetbal) of een leg (darts) */
     const a = { id: Utilities.getUuid().slice(0, 6), door: ik, tijd: new Date().toISOString(), soort: String(d.soort || "").slice(0, 20) };
     if (s.sport === "darts") a.darter = d.darter === 1 ? 1 : 0;
-    else { a.kant = d.kant === "uit" ? "uit" : "thuis"; a.speler = String(d.speler || ""); a.naam = String(d.naam || "").slice(0, 60); a.min = d.min ? Number(d.min) : null; }
+    else { a.kant = d.kant === "uit" ? "uit" : "thuis"; a.speler = String(d.speler || ""); a.naam = String(d.naam || "").slice(0, 60); a.min = d.min ? Number(d.min) : null;
+      if (a.soort === "wissel") { a.speler2 = String(d.speler2 || ""); a.naam2 = String(d.naam2 || "").slice(0, 60); } }
     s.acties.push(a); wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
   }
   if (t === "ws-weg") {
