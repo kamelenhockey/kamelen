@@ -224,6 +224,48 @@
   }
 
   /* Deelnemers kiezen: alle Kamelen, invallers en oud-Kamelen, of een eigen naam */
+  /* ---------- Opstelling op een veld ---------- */
+  const kortNaam = n => { const d = String(n || "").trim().split(/\s+/); return d.length > 1 && /^[A-Z]\.?$/.test(d[0].replace(".", "")) ? d.slice(1).join(" ") : d.length > 2 ? d.slice(-1)[0] : d.join(" "); };
+  const hex = c => /^[0-9a-f]{6}$/i.test(c || "") ? "#" + c : null;
+  /* Rijen per team: liefst uit de "grid" van de koppeling (rij:kolom), anders op positie (K, V, M, A) */
+  function rijenVan(basis) {
+    if (basis.length && basis.every(p => /^\d+:\d+$/.test(p.grid || ""))) {
+      const r = {}; basis.forEach(p => { const [a, b] = p.grid.split(":").map(Number); (r[a] = r[a] || []).push({ ...p, kol: b }); });
+      return Object.keys(r).map(Number).sort((a, b) => a - b).map(k => r[k].sort((a, b) => a.kol - b.kol));
+    }
+    const volg = ["G", "D", "M", "F"]; const r = volg.map(v => basis.filter(p => p.pos === v)); const rest = basis.filter(p => !volg.includes(p.pos));
+    if (rest.length) r[2] = r[2].concat(rest);
+    return r.filter(x => x.length);
+  }
+  function veldHtml(s, wie) {
+    const ops = s.api && s.api.opstelling; if (!ops) return "";
+    const T = { thuis: ops[s.api.thuis.id], uit: ops[s.api.uit.id] };
+    if (!T.thuis || !T.uit) return "";
+    const bezet = { thuis: {}, uit: {} }; Object.entries(s.keuzes || {}).forEach(([n, k]) => ["thuis", "uit"].forEach(kant => lijstVan(k[kant]).forEach(p => { bezet[kant][String(p.id)] = n; })));
+    const max = s.perTeam || 1, start = gestart(s);
+    const speler = (kant, p, x, y, keeper) => {
+      const door = bezet[kant][String(p.id)], vanMij = door === wie, mijnAantal = lijstVan(keuzeVan(s, wie)[kant]).length;
+      const dicht = (door && !vanMij) || (start && !vanMij && mijnAantal >= max);
+      const k = (keeper ? T[kant].keeper : T[kant].kleur) || {};
+      const shirt = hex(k.shirt) || (kant === "thuis" ? "#163650" : "#f2f5f7"), nr = hex(k.nummer) || (kant === "thuis" ? "#ffffff" : "#163650");
+      return `<button type="button" class="ws-man${vanMij ? " gekozen" : ""}${door && !vanMij ? " bezet" : ""}" style="left:${x}%;top:${y}%" data-kies="${kant}" data-id="${esc(p.id)}" data-naam="${esc(p.naam)}" ${dicht ? "disabled" : ""} aria-pressed="${vanMij}" aria-label="${esc(p.naam)}${door ? `, gekozen door ${esc(door)}` : ""}">
+        <span class="ws-shirt" style="--shirt:${shirt};--nr:${nr}">${esc(p.nr ?? "")}</span><span class="ws-mnaam">${esc(kortNaam(p.naam))}</span>${door ? `<span class="ws-mdoor">${esc(door === ik() ? "Jij" : door)}</span>` : ""}</button>`;
+    };
+    /* Thuis onderaan (keeper bij de onderste lijn), uit bovenaan */
+    const helft = kant => { const rijen = rijenVan(T[kant].basis), n = rijen.length;
+      return rijen.map((rij, i) => { const stap = 38 / Math.max(1, n - 1), y = kant === "thuis" ? 95 - i * stap : 5 + i * stap;
+        return rij.map((p, j) => { const x = kant === "thuis" ? (j + .5) / rij.length * 100 : 100 - (j + .5) / rij.length * 100; return speler(kant, p, 6 + x * .88, y, i === 0); }).join(""); }).join(""); };
+    const bank = kant => T[kant].bank.length ? `<details class="ws-bank"><summary>Wissels ${esc(teams(s)[kant === "thuis" ? 0 : 1])} (${T[kant].bank.length})</summary><div class="ws-sps">${T[kant].bank.map(p => {
+      const door = bezet[kant][String(p.id)], vanMij = door === wie, dicht = (door && !vanMij) || (start && !vanMij && lijstVan(keuzeVan(s, wie)[kant]).length >= max);
+      return `<button type="button" class="ws-sp${vanMij ? " gekozen" : ""}" data-kies="${kant}" data-id="${esc(p.id)}" data-naam="${esc(p.naam)}" ${dicht ? "disabled" : ""} aria-pressed="${vanMij}"><span class="ws-nr">${esc(p.nr ?? "")}</span><span>${esc(p.naam)}</span>${door ? `<small>${esc(door === ik() ? "Jij" : door)}</small>` : ""}</button>`; }).join("")}</div></details>` : "";
+    const kop = kant => `<div class="ws-vkop">${logo(s, kant)}<b>${esc(teams(s)[kant === "thuis" ? 0 : 1])}</b>${T[kant].formatie ? `<span>${esc(T[kant].formatie)}</span>` : ""}<span class="ws-teller">${lijstVan(keuzeVan(s, wie)[kant]).length}/${max}</span></div>`;
+    return `<div class="ws-veldwrap">${kop("uit")}
+      <div class="ws-veld" role="group" aria-label="Opstellingen: tik op een speler om hem te kiezen">
+        <svg class="ws-lijnen" viewBox="0 0 100 166" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="96" height="162" rx="1"/><line x1="2" y1="83" x2="98" y2="83"/><circle cx="50" cy="83" r="11"/><rect x="24" y="2" width="52" height="20"/><rect x="38" y="2" width="24" height="7"/><rect x="24" y="144" width="52" height="20"/><rect x="38" y="157" width="24" height="7"/></svg>
+        ${helft("uit")}${helft("thuis")}
+      </div>${kop("thuis")}</div>${bank("thuis")}${bank("uit")}`;
+  }
+
   const namenLijst = () => window.kamelenNamen ? window.kamelenNamen() : [["Kamelen", typeof ROSTER !== "undefined" ? [...ROSTER] : []]];
   function deelnemersHtml(s, wie) {
     const lijst = kiesbaar(s), mee = Object.keys(s.keuzes || {});
@@ -247,7 +289,7 @@
         <button type="button" class="ws-weg" data-weg="${esc(it.id)}" aria-label="${it.bron === "hand" ? "Weghalen" : it.verborgen ? "Weer mee laten tellen" : "Niet mee laten tellen"}">${it.verborgen ? "↺" : "✕"}</button></li>`; };
     const keuze = !wie ? `<p class="ws-leeg">Voeg eerst deelnemers toe.</p>` : s.sport === "darts"
       ? `<div class="ws-darters">${s.darters.map((d, i) => `<button type="button" class="ws-darter${k.darter === i ? " gekozen" : ""}" data-darter="${i}" aria-pressed="${k.darter === i}" ${gestart(s) && k.darter != null && k.darter !== i ? "disabled" : ""}><b>${esc(d)}</b><small>${mee.filter(n => s.keuzes[n].darter === i).map(esc).join(", ") || "Nog niemand"}</small></button>`).join("")}</div>`
-      : `<div class="ws-teams2">${kiesLijst(s, "thuis", wie)}${kiesLijst(s, "uit", wie)}</div>`;
+      : (veldHtml(s, wie) || `<div class="ws-teams2">${kiesLijst(s, "thuis", wie)}${kiesLijst(s, "uit", wie)}</div>`);
     const invoer = s.sport === "darts"
       ? `<div class="ws-legs">${s.darters.map((d, i) => `<button type="button" class="btn ws-leg" data-leg="${i}">🎯 Leg voor ${esc(d)}</button>`).join("")}</div>`
       : `<details class="ws-zelf"><summary>Zelf iets toevoegen</summary><form id="ws-actie" class="ws-actieform">

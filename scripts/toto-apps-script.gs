@@ -641,8 +641,10 @@ function wsBewaar_(s) {
 }
 /* Een wedstrijd uit API-Football klein maken: alleen wat het spel nodig heeft */
 function wsKlein_(f) {
-  const sp = p => ({ id: p.player.id, naam: p.player.name, nr: p.player.number, pos: p.player.pos || "" });
-  const lu = {}; (f.lineups || []).forEach(l => { lu[l.team.id] = { basis: (l.startXI || []).map(sp), bank: (l.substitutes || []).map(sp) }; });
+  const sp = p => ({ id: p.player.id, naam: p.player.name, nr: p.player.number, pos: p.player.pos || "", grid: p.player.grid || "" });
+  const kleur = (l, w) => { try { const c = l.team.colors[w]; return { shirt: c.primary || "", nummer: c.number || "", rand: c.border || "" }; } catch (x) { return null; } };
+  const lu = {}; (f.lineups || []).forEach(l => { lu[l.team.id] = { formatie: l.formation || "", kleur: kleur(l, "player"), keeper: kleur(l, "goalkeeper"),
+    basis: (l.startXI || []).map(sp), bank: (l.substitutes || []).map(sp) }; });
   return {
     status: f.fixture.status.short, minuut: f.fixture.status.elapsed, start: f.fixture.date,
     score: [f.goals.home, f.goals.away],
