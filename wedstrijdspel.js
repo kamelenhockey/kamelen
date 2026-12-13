@@ -107,10 +107,29 @@
 
   /* ---------- Opslag ---------- */
   let S = { spellen: [], sleutel: true, tegoed: -1, geladen: false }, open = sessionStorage.getItem("ws-open") || null, bezig = false;
-  async function post(body) {
-    const r = await fetch(CFG().api, { method: "POST", body: JSON.stringify({ code: (window.IK || {}).code || "", ...body }) }).then(x => x.json());
-    if (r && r.spel) { const i = S.spellen.findIndex(x => x.id === r.spel.id); if (i >= 0) S.spellen[i] = r.spel; else S.spellen.unshift(r.spel); }
-    return r;
+  /* Alles gaat achter elkaar naar het script (in een wachtrij), zodat je snel achter elkaar kunt tikken.
+     Wat je tikt is meteen zichtbaar; het antwoord van het script overschrijft het daarna. */
+  let rij = Promise.resolve(), inRij = 0;
+  function post(body, lokaal) {
+    const s0 = body.id && S.spellen.find(x => x.id === body.id);
+    if (s0 && lokaal) { if (lokaal(s0) === false) return Promise.resolve({ ok: false, lokaal: true }); teken(); }
+    inRij++;
+    const p = rij.then(async () => {
+      let r; try { r = await fetch(CFG().api, { method: "POST", body: JSON.stringify({ code: (window.IK || {}).code || "", ...body }) }).then(x => x.json()); } catch { r = { ok: false, fout: "net" }; }
+      inRij--;
+      if (r && r.spel && inRij === 0) { const i = S.spellen.findIndex(x => x.id === r.spel.id); if (i >= 0) S.spellen[i] = r.spel; else S.spellen.unshift(r.spel); }
+      if (r && !r.ok) { meldFout(r); if (inRij === 0 && lokaal) laad(true); }
+      if (inRij === 0 && lokaal) teken();
+      return r;
+    });
+    rij = p.catch(() => {});
+    return p;
+  }
+  function meldFout(r) {
+    if (r.fout === "bezet") toast(`Die speler is al gekozen door ${r.door}`);
+    else if (r.fout === "vast") toast("De wedstrijd is begonnen: die keuze ligt vast");
+    else if (r.fout === "vol") toast(`Je hebt al ${r.max} spelers van dit team. Tik er eerst een weg.`);
+    else if (r.fout === "net") toast("Geen verbinding. Probeer het zo nog eens.");
   }
   let vorigeMij = null;
   async function laad(stil) {
@@ -216,9 +235,9 @@
     if (ploeg) lijst = `<div class="ws-sps">${ploeg.basis.map(knop).join("")}</div>${ploeg.bank.length ? `<details class="ws-bank"><summary>Wissels (${ploeg.bank.length})</summary><div class="ws-sps">${ploeg.bank.map(knop).join("")}</div></details>` : ""}`;
     else {
       const hand = (s.handSpelers || {})[kant] || [];
-      lijst = `${s.fixture ? `<p class="ws-uitleg">De opstelling komt meestal een uur voor de aftrap binnen. Tot die tijd kun je zelf een naam invullen.</p>` : ""}
-        ${hand.length ? `<div class="ws-sps">${hand.map(knop).join("")}</div>` : ""}
-        <form class="ws-hand" data-handspeler="${kant}"><input type="text" name="naam" placeholder="Naam van een speler" maxlength="60" autocomplete="off" aria-label="Speler toevoegen aan ${esc(teams(s)[kant === "thuis" ? 0 : 1])}"><button class="btn ghost" type="submit">Toevoegen</button></form>`;
+      const form = `<form class="ws-hand" data-handspeler="${kant}"><input type="text" name="naam" placeholder="Naam van een speler" maxlength="60" autocomplete="off" aria-label="Speler toevoegen aan ${esc(teams(s)[kant === "thuis" ? 0 : 1])}"><button class="btn ghost" type="submit">Toevoegen</button></form>`;
+      lijst = `${hand.length ? `<div class="ws-sps">${hand.map(knop).join("")}</div>` : ""}
+        ${s.fixture ? (hand.length ? form : `<details class="ws-bank"><summary>Toch zelf spelers invullen</summary>${form}</details>`) : form}`;
     }
     return `<div class="ws-team"><h3>${logo(s, kant)}${esc(teams(s)[kant === "thuis" ? 0 : 1])} <span class="ws-teller">${mijn.length}/${max}</span></h3>${lijst}</div>`;
   }
@@ -267,13 +286,22 @@
   }
 
   const namenLijst = () => window.kamelenNamen ? window.kamelenNamen() : [["Kamelen", typeof ROSTER !== "undefined" ? [...ROSTER] : []]];
+  const paneel = {};
+  const doetMee = (s, n) => !!(s.keuzes || {})[n] && (s.modus === "een" || (s.keuzes[n].los && n !== ik()));
   function deelnemersHtml(s, wie) {
-    const lijst = kiesbaar(s), mee = Object.keys(s.keuzes || {});
-    const chip = n => `<button type="button" class="ws-wie${n === wie ? " actief" : ""}" data-voor="${esc(n)}" aria-pressed="${n === wie}">${esc(n === ik() ? `${n} (jij)` : n)}${s.modus === "een" || (keuzeVan(s, n).los && n !== ik()) ? `<span class="ws-wie-x" data-deelweg="${esc(n)}" role="button" aria-label="${esc(n)} weghalen">✕</span>` : ""}</button>`;
-    const kies = namenLijst().map(([kop, namen]) => { const vrij = namen.filter(x => !mee.includes(x)); return vrij.length ? `<div class="ws-namen"><small>${kop}</small>${vrij.map(x => `<button type="button" class="ws-naam" data-deelnemer="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""; }).join("");
-    const toevoegen = `<details class="ws-toevoeg"${s.modus === "een" && !mee.length ? " open" : ""}><summary>${s.modus === "een" ? "Deelnemers toevoegen" : "Iemand zonder telefoon laten meedoen"}</summary>
-      <form class="ws-hand" id="ws-eigennaam"><input type="text" name="naam" placeholder="Naam toevoegen" maxlength="40" autocomplete="off" aria-label="Naam toevoegen"><button class="btn" type="submit">＋ Toevoegen</button></form>${kies}</details>`;
-    return `<div class="ws-deel">${lijst.length > 1 || s.modus === "een" ? `<div class="ws-wies" role="group" aria-label="Kiezen voor">${lijst.map(chip).join("")}</div>` : ""}${toevoegen}</div>`;
+    const lijst = kiesbaar(s), een = s.modus === "een";
+    const isOpen = paneel[s.id] ?? (een && !Object.keys(s.keuzes || {}).length);
+    const chip = n => `<button type="button" class="ws-wie${n === wie ? " actief" : ""}" data-voor="${esc(n)}" aria-pressed="${n === wie}">${esc(n === ik() ? `${n} (jij)` : n)}</button>`;
+    const toggle = n => { const aan = doetMee(s, n); return `<button type="button" class="ws-naam${aan ? " aan" : ""}" data-deelnemer="${esc(n)}" aria-pressed="${aan}">${aan ? "✓ " : ""}${esc(n)}</button>`; };
+    const extra = Object.keys(s.keuzes || {}).filter(n => doetMee(s, n) && !namenLijst().some(([, l]) => l.includes(n)));
+    const groepen = (extra.length ? [["Doen mee", extra], ...namenLijst()] : namenLijst()).map(([kop, namen]) => namen.length ? `<div class="ws-namen"><small>${esc(kop)}</small>${namen.filter(n => een || n !== ik()).map(toggle).join("")}</div>` : "").join("");
+    const knopTekst = een ? (Object.keys(s.keuzes || {}).length ? "Deelnemers aanpassen" : "Kies wie er meedoen") : "Iemand zonder telefoon laten meedoen";
+    return `<div class="ws-deel">
+      ${lijst.length > 1 || (een && lijst.length) ? `<div class="ws-wies" role="group" aria-label="Kiezen voor"><small>Kiezen voor</small>${lijst.map(chip).join("")}</div>` : ""}
+      <button type="button" class="ws-paneelknop" data-paneel aria-expanded="${!!isOpen}">${isOpen ? "Klaar" : knopTekst}</button>
+      ${isOpen ? `<div class="ws-paneel"><p class="ws-uitleg">Tik op namen om ze mee te laten doen (nog een keer tikken = eruit).</p>
+        <form class="ws-hand" id="ws-eigennaam"><input type="text" name="naam" placeholder="Andere naam" maxlength="40" autocomplete="off" aria-label="Andere naam toevoegen"><button class="btn" type="submit">＋ Toevoegen</button></form>${groepen}</div>` : ""}
+    </div>`;
   }
 
   const gestart = s => s.sport === "darts" ? (s.acties || []).some(a => a.soort === "leg") : !!((s.api && !["NS", "TBD"].includes(s.api.status)) || (s.acties || []).length);
@@ -289,7 +317,7 @@
         <button type="button" class="ws-weg" data-weg="${esc(it.id)}" aria-label="${it.bron === "hand" ? "Weghalen" : it.verborgen ? "Weer mee laten tellen" : "Niet mee laten tellen"}">${it.verborgen ? "↺" : "✕"}</button></li>`; };
     const keuze = !wie ? `<p class="ws-leeg">Voeg eerst deelnemers toe.</p>` : s.sport === "darts"
       ? `<div class="ws-darters">${s.darters.map((d, i) => `<button type="button" class="ws-darter${k.darter === i ? " gekozen" : ""}" data-darter="${i}" aria-pressed="${k.darter === i}" ${gestart(s) && k.darter != null && k.darter !== i ? "disabled" : ""}><b>${esc(d)}</b><small>${mee.filter(n => s.keuzes[n].darter === i).map(esc).join(", ") || "Nog niemand"}</small></button>`).join("")}</div>`
-      : (veldHtml(s, wie) || `<div class="ws-teams2">${kiesLijst(s, "thuis", wie)}${kiesLijst(s, "uit", wie)}</div>`);
+      : (veldHtml(s, wie) || `${s.fixture ? `<div class="ws-wacht"><span aria-hidden="true">⏳</span><p><b>De opstelling is er nog niet.</b> Die komt meestal 20 tot 40 minuten voor de aftrap${s.api && s.api.start ? ` (${esc(tijd(s.api.start))})` : s.start ? ` (${esc(tijd(s.start))})` : ""} binnen. De app haalt hem vanzelf op; daarna kies je je spelers op het veld.${S.fout ? `<br><small>Koppeling: ${esc(S.fout)}</small>` : ""}</p></div>` : ""}<div class="ws-teams2">${kiesLijst(s, "thuis", wie)}${kiesLijst(s, "uit", wie)}</div>`);
     const invoer = s.sport === "darts"
       ? `<div class="ws-legs">${s.darters.map((d, i) => `<button type="button" class="btn ws-leg" data-leg="${i}">🎯 Leg voor ${esc(d)}</button>`).join("")}</div>`
       : `<details class="ws-zelf"><summary>Zelf iets toevoegen</summary><form id="ws-actie" class="ws-actieform">
@@ -374,17 +402,27 @@
     if (t.dataset.fixture) return start({ sport: "voetbal", fixture: t.dataset.fixture, thuis: t.dataset.thuis, uit: t.dataset.uit, competitie: t.dataset.comp, start: t.dataset.startt });
     const s = S.spellen.find(x => x.id === open); if (!s || bezig) return;
     if (t.dataset.voor) { voorPer[s.id] = t.dataset.voor; teken(); return; }
-    const doe = async body => { bezig = true; t.disabled = true; try { const r = await post({ id: s.id, ...body }); if (r && r.fout === "bezet") toast(`Die speler is al gekozen door ${r.door}`); else if (r && r.fout === "vast") toast("De wedstrijd is begonnen: die keuze ligt vast"); else if (r && r.fout === "vol") toast(`Je hebt al ${r.max} spelers van dit team. Tik er eerst een weg.`); else if (!r || !r.ok) toast("Dat lukte niet. Probeer het nog eens."); } catch { toast("Geen verbinding."); } bezig = false; teken(); };
+    const doe = async body => { bezig = true; t.disabled = true; try { const r = await post({ id: s.id, ...body }); if (r && !r.ok && !r.fout) toast("Dat lukte niet. Probeer het nog eens."); } catch { toast("Geen verbinding."); } bezig = false; teken(); };
+    if (t.hasAttribute("data-paneel")) { paneel[s.id] = !(paneel[s.id] ?? (s.modus === "een" && !Object.keys(s.keuzes || {}).length)); teken(); return; }
     const wie = voor(s);
     if (t.dataset.kies) { if (!wie) return toast("Voeg eerst deelnemers toe");
       const al = lijstVan(keuzeVan(s, wie)[t.dataset.kies]).some(p => String(p.id) === t.dataset.id); if (al && gestart(s)) return toast("De wedstrijd is begonnen: die keuze ligt vast");
-      return doe({ type: "ws-kies", voor: wie, kant: t.dataset.kies, speler: t.dataset.id, naam: t.dataset.naam }); }
-    if (t.dataset.darter) { if (!wie) return toast("Voeg eerst deelnemers toe"); return doe({ type: "ws-kies", voor: wie, darter: Number(t.dataset.darter) }); }
-    if (t.dataset.deelnemer) { const n = t.dataset.deelnemer; await doe({ type: "ws-deelnemer", naam: n }); const ns = S.spellen.find(x => x.id === s.id);
-      if (ns && ns.modus !== "een" && ns.keuzes[n] && !ns.keuzes[n].los) { ns.keuzes[n].los = true; }
-      voorPer[s.id] = n; teken(); return; }
-    if (t.dataset.deelweg) { e.stopPropagation(); const n = t.dataset.deelweg; const ok = window.kamelenVraag ? await window.kamelenVraag(`${n} weghalen uit dit spel?`) : confirm(`${n} weghalen uit dit spel?`); if (!ok) return;
-      if (voorPer[s.id] === n) delete voorPer[s.id]; return doe({ type: "ws-deelnemer", naam: n, weg: true }); }
+      const kant = t.dataset.kies, id = t.dataset.id;
+      return post({ type: "ws-kies", id: s.id, voor: wie, kant, speler: id, naam: t.dataset.naam }, sp => {
+        const k = sp.keuzes[wie] || (sp.keuzes[wie] = {}); let l = lijstVan(k[kant]); const max = sp.perTeam || 1;
+        if (l.some(p => String(p.id) === id)) l = l.filter(p => String(p.id) !== id);
+        else { const door = Object.keys(sp.keuzes).find(n => n !== wie && lijstVan(sp.keuzes[n][kant]).some(p => String(p.id) === id));
+          if (door) { meldFout({ fout: "bezet", door }); return false; }
+          if (l.length >= max) { if (max > 1) { meldFout({ fout: "vol", max }); return false; } l = []; }
+          l.push({ id, naam: t.dataset.naam, sinds: new Date().toISOString() }); }
+        k[kant] = l; }); }
+    if (t.dataset.darter) { if (!wie) return toast("Voeg eerst deelnemers toe");
+      return post({ type: "ws-kies", id: s.id, voor: wie, darter: Number(t.dataset.darter) }, sp => { const k = sp.keuzes[wie] || (sp.keuzes[wie] = {}); k.darter = Number(t.dataset.darter); k.sinds = new Date().toISOString(); }); }
+    if (t.dataset.deelnemer) { const n = t.dataset.deelnemer, weg = doetMee(s, n); paneel[s.id] = true;
+      if (weg) { const k = s.keuzes[n]; if (gestart(s) && k && (k.darter != null || lijstVan(k.thuis).length || lijstVan(k.uit).length)) return toast(`${n} heeft al gekozen en de wedstrijd is begonnen`); }
+      if (!weg) voorPer[s.id] = n;
+      if (weg && voorPer[s.id] === n) delete voorPer[s.id];
+      return post({ type: "ws-deelnemer", id: s.id, naam: n, weg }, sp => { if (weg) delete sp.keuzes[n]; else sp.keuzes[n] = sp.keuzes[n] || (n === ik() ? {} : { los: true }); }); }
     if (t.dataset.leg) return doe({ type: "ws-actie", soort: "leg", darter: Number(t.dataset.leg) });
     if (t.dataset.weg) return doe({ type: "ws-weg", actie: t.dataset.weg });
     if (t.hasAttribute("data-klaar")) return doe({ type: "ws-klaar" });
@@ -396,7 +434,8 @@
     if (f.id === "ws-handform") return start({ sport: "voetbal", thuis: d.thuis, uit: d.uit });
     if (f.id === "ws-dartform") return start({ sport: "darts", a: d.a, b: d.b });
     const s = S.spellen.find(x => x.id === open); if (!s) return;
-    if (f.id === "ws-eigennaam" && d.naam.trim()) { const n = window.kamelenNaamErbij ? window.kamelenNaamErbij(d.naam) : d.naam.trim(); bezig = true; post({ type: "ws-deelnemer", id: s.id, naam: n }).then(() => { voorPer[s.id] = n; }).finally(() => { bezig = false; teken(); }); return; }
+    if (f.id === "ws-eigennaam" && d.naam.trim()) { const n = window.kamelenNaamErbij ? window.kamelenNaamErbij(d.naam) : d.naam.trim(); voorPer[s.id] = n; paneel[s.id] = true;
+      post({ type: "ws-deelnemer", id: s.id, naam: n }, sp => { sp.keuzes[n] = sp.keuzes[n] || (n === ik() ? {} : { los: true }); }).then(() => { const i = box.querySelector("#ws-eigennaam input"); if (i) i.focus(); }); setTimeout(() => { const i = box.querySelector("#ws-eigennaam input"); if (i) i.focus(); }, 30); return; }
     if (f.dataset.handspeler && d.naam.trim()) { bezig = true; post({ type: "ws-speler", id: s.id, kant: f.dataset.handspeler, naam: d.naam }).finally(() => { bezig = false; teken(); }); }
     if (f.id === "ws-actie") { const [kant, speler, naam] = String(d.speler || "").split("|"); if (!speler) return toast("Kies eerst een speler");
       const [, speler2, naam2] = String(d.speler2 || "").split("|");
@@ -419,7 +458,7 @@
   try { const c = JSON.parse(localStorage.getItem("kamelen-ws") || "null"); if (c && c.spellen) S = { ...c, geladen: false }; } catch {}
   let klok = null;
   const zichtbaar = () => document.body.dataset.page === "wspel" && !document.hidden;
-  function plan() { clearInterval(klok); klok = null; if (zichtbaar()) { laad(true); klok = setInterval(() => { if (zichtbaar() && !bezig && !box.contains(document.activeElement && document.activeElement.matches("input,select") ? document.activeElement : null)) laad(true); }, 30000); } }
+  function plan() { clearInterval(klok); klok = null; if (zichtbaar()) { laad(true); klok = setInterval(() => { if (zichtbaar() && !bezig && !inRij && !box.contains(document.activeElement && document.activeElement.matches("input,select") ? document.activeElement : null)) laad(true); }, 30000); } }
   addEventListener("hashchange", () => setTimeout(plan, 50));
   document.addEventListener("visibilitychange", plan);
   document.addEventListener("kamelen-namen", () => { if (document.body.dataset.page === "wspel") teken(); });

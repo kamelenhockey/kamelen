@@ -1927,6 +1927,12 @@ h1,h2,h3{font-family:var(--font-display)}
 .ws-man.bezet .ws-shirt,.ws-man:disabled .ws-shirt{opacity:.55}.ws-man:disabled{cursor:not-allowed}
 .ws-man:focus-visible .ws-shirt{outline:2px solid #fff;outline-offset:2px}
 @media (min-width:700px){.ws-shirt{width:38px;height:38px}.ws-mnaam{font-size:.75rem}}
+.ws-wacht{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(240,140,28,.12);margin-bottom:12px;font-size:.88rem}.ws-wacht p{margin:0}.ws-wacht span{font-size:1.3rem}
+.ws-paneelknop{justify-self:start;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.ws-paneelknop[aria-expanded="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ws-paneel{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.ws-naam.aan{background:var(--ink);color:#fff;border-style:solid;border-color:var(--ink)}
+.ws-wies small{flex-basis:100%;font-size:.75rem;font-weight:700;color:var(--muted)}
 .ws-toast{position:fixed;z-index:9600;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(420px,calc(100vw - 24px));padding:12px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 18px 40px -18px rgba(10,30,50,.6);animation:ws-in .25s ease}
 .ws-toast.weg{opacity:0;transition:opacity .4s}
 @keyframes ws-in{from{opacity:0;transform:translate(-50%,-8px)}}
@@ -4819,12 +4825,12 @@ window.kamelenApi = (vers) => {
     const l = lees(EIGEN) || []; if (!l.includes(naam)) { l.push(naam); try { localStorage.setItem(EIGEN, JSON.stringify(l.slice(-40))); } catch {} } return naam; };
 })();
 </script>
-<script src="mex.js?v=1796957700"></script>
-<script src="wedstrijdspel.js?v=1796957700"></script>
-<script src="toto.js?v=1796957700"></script>
-<script src="pong.js?v=1796957700"></script>
-<script src="pongregels.js?v=1796957700"></script>
-<script src="beerpong.js?v=1796957700"></script>
+<script src="mex.js?v=1796957900"></script>
+<script src="wedstrijdspel.js?v=1796957900"></script>
+<script src="toto.js?v=1796957900"></script>
+<script src="pong.js?v=1796957900"></script>
+<script src="pongregels.js?v=1796957900"></script>
+<script src="beerpong.js?v=1796957900"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4833,19 +4839,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796957700"></script>
-<script src="extra.js?v=1796957700"></script>
-<script src="coach.js?v=1796957700"></script>
-<script src="statistieken.js?v=1796957700"></script>
-<script src="wrapped.js?v=1796957700"></script>
-<script src="race.js?v=1796957700"></script>
-<script src="rad.js?v=1796957700"></script>
-<script src="fotos.js?v=1796957700"></script>
-<script src="quotes.js?v=1796957700"></script>
-<script src="ideeen.js?v=1796957700"></script>
-<script src="seizoen.js?v=1796957700"></script>
-<script src="zege.js?v=1796957700"></script>
-<script src="karavaan.js?v=1796957700"></script>
+<script src="stemmen.js?v=1796957900"></script>
+<script src="extra.js?v=1796957900"></script>
+<script src="coach.js?v=1796957900"></script>
+<script src="statistieken.js?v=1796957900"></script>
+<script src="wrapped.js?v=1796957900"></script>
+<script src="race.js?v=1796957900"></script>
+<script src="rad.js?v=1796957900"></script>
+<script src="fotos.js?v=1796957900"></script>
+<script src="quotes.js?v=1796957900"></script>
+<script src="ideeen.js?v=1796957900"></script>
+<script src="seizoen.js?v=1796957900"></script>
+<script src="zege.js?v=1796957900"></script>
+<script src="karavaan.js?v=1796957900"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4870,7 +4876,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1796957700"></script>
-<script src="push.js?v=1796957700"></script>
+<script src="design-proef.js?v=1796957900"></script>
+<script src="push.js?v=1796957900"></script>
 </body>
 </html>

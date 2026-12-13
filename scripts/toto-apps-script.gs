@@ -668,7 +668,11 @@ function wsVervers_(spellen, forceer) {
   props.setProperty("WS_LAATST", String(Date.now()));
   const ids = doel.map(s => s.fixture).filter((v, i, a) => a.indexOf(v) === i).slice(0, 20);
   try {
-    const res = wsAf_("/fixtures?ids=" + ids.join("-"));
+    /* Eerst alles in één keer (ids); lukt dat niet (bijv. niet in het gratis abonnement), dan per wedstrijd */
+    let res = [];
+    try { res = wsAf_("/fixtures?ids=" + ids.join("-")); }
+    catch (x) { props.setProperty("WS_FOUT", "ids: " + String(x.message || x).slice(0, 180)); res = []; ids.forEach(id => { try { res = res.concat(wsAf_("/fixtures?id=" + id)); } catch (y) { props.setProperty("WS_FOUT", "id: " + String(y.message || y).slice(0, 180)); } }); }
+    if (res.length) props.deleteProperty("WS_FOUT");
     const per = {}; res.forEach(f => { per[f.fixture.id] = wsKlein_(f); });
     const nuIso = new Date().toISOString();
     doel.forEach(s => { if (!per[s.fixture]) return;
@@ -686,7 +690,7 @@ function wsLijst_() {
   const lock = LockService.getScriptLock();
   if (lock.tryLock(3000)) { try { wsVervers_(alle, false); } finally { lock.releaseLock(); } }
   const props = PropertiesService.getScriptProperties();
-  return { ok: true, spellen: alle.map(s => { delete s._rij; return s; }), tegoed: Number(props.getProperty("WS_TEGOED") || -1), sleutel: !!wsSleutel_(), namen: wsNamen_() };
+  return { ok: true, spellen: alle.map(s => { delete s._rij; return s; }), tegoed: Number(props.getProperty("WS_TEGOED") || -1), sleutel: !!wsSleutel_(), fout: props.getProperty("WS_FOUT") || "", namen: wsNamen_() };
 }
 /* Alle Kamelen, invallers en oud-Kamelen (alleen namen, geen codes) om snel deelnemers te kiezen */
 function wsNamen_() {
