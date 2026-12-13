@@ -277,6 +277,8 @@ function gesloten_() {
 }
 
 function doGet(e) {
+  /* Wedstrijdspel: de lopende spellen (en zo nodig de live-gegevens verversen) */
+  if (e && e.parameter && e.parameter.ws) return json_(wsLijst_());
   /* Alleen de meldingen-robot (met de pushcode) krijgt de abonnementen te zien */
   if (e && e.parameter && e.parameter.push) {
     if (e.parameter.push !== PUSHCODE) return json_({ ok: false, fout: "pushcode" });
@@ -392,6 +394,8 @@ function doPost(e) {
       const ik = speler_(d.code);
       if (d.type === "login") { if (!ik) { Utilities.sleep(800); return json_({ ok: false, fout: "code" }); } return json_({ ok: true, naam: ik, rol: rol_(d.code) }); }
       if (!ik) return json_({ ok: false, fout: "code" });
+      /* Wedstrijdspel (voetbal of darts op tv) */
+      if (String(d.type || "").indexOf("ws-") === 0) { const w = wsPost_(d, ik); if (w) return json_(w); }
       /* Coachfunctie en bonusvraag: alleen coaches of wie de beheercode heeft */
       /* Beheerder (met beheercode) mag alles; coaches (met hun coachcode) alleen opstellingen en notities */
       const isBeheerder = gelijk_(d.beheercode, BEHEERCODE);
@@ -597,4 +601,159 @@ function machtigen() {
   try { Logger.log("Liter-incassobureau: " + SpreadsheetApp.openById(LITER_SPREADSHEET).getSheetByName(LITER_TAB).getLastRow() + " regels, schrijven kan."); }
   catch (x) { Logger.log("Liter-incassobureau: FOUT " + x + " (deel de spreadsheet met dit account als bewerker)"); }
   Logger.log("Meegespeeld: " + JSON.stringify(aanwezigKaart_()));
+}
+
+/* =========================================================
+   Wedstrijdspel: inzetten op spelers tijdens een voetbal- of dartwedstrijd op tv
+   - Voetbal: opstellingen, goals, assists en kaarten komen van API-Football (gratis: 100 opvragingen per dag).
+     De sleutel staat NIET in deze code: zet hem in Projectinstellingen › Scripteigenschappen als API_FOOTBALL_KEY.
+   - Alle lopende wedstrijden worden samen in één opvraging ververst (hooguit eens per 2 minuten),
+     zodat meerdere wedstrijden tegelijk binnen het dagtegoed blijven.
+   - Darts en correcties gaan met de hand.
+   De app rekent zelf uit wie moet drinken of mag uitdelen; hier staat alleen wat er gebeurd is.
+   ========================================================= */
+const wsTab_ = () => tab_("Wedstrijdspel", ["Id", "Spel (JSON)", "Bijgewerkt"]);
+const WS_AF = "https://v3.football.api-sports.io";
+const WS_VERVERS_MS = 120 * 1000;
+const WS_KLAAR = ["FT", "AET", "PEN", "PST", "CANC", "ABD", "AWD", "WO"];
+
+function wsSleutel_() { return PropertiesService.getScriptProperties().getProperty("API_FOOTBALL_KEY") || ""; }
+function wsAf_(pad) {
+  const sleutel = wsSleutel_(); if (!sleutel) throw new Error("geen-sleutel");
+  const r = UrlFetchApp.fetch(WS_AF + pad, { headers: { "x-apisports-key": sleutel }, muteHttpExceptions: true });
+  const rest = Number((r.getHeaders() || {})["x-ratelimit-requests-remaining"]);
+  if (!isNaN(rest)) PropertiesService.getScriptProperties().setProperty("WS_TEGOED", String(rest));
+  const j = JSON.parse(r.getContentText() || "{}");
+  const fout = j.errors && (Array.isArray(j.errors) ? j.errors[0] : Object.values(j.errors)[0]);
+  if (fout) throw new Error(String(fout));
+  return j.response || [];
+}
+function wsAlle_() {
+  const sh = wsTab_(); const rijen = sh.getDataRange().getValues().slice(1);
+  return rijen.map((r, i) => { try { const s = JSON.parse(r[1]); s._rij = i + 2; return s; } catch (x) { return null; } }).filter(Boolean);
+}
+function wsBewaar_(s) {
+  const sh = wsTab_(); const rij = s._rij; delete s._rij;
+  const tekst = JSON.stringify(s);
+  if (rij) sh.getRange(rij, 1, 1, 3).setValues([[s.id, tekst, new Date()]]); else sh.appendRow([s.id, tekst, new Date()]);
+}
+/* Een wedstrijd uit API-Football klein maken: alleen wat het spel nodig heeft */
+function wsKlein_(f) {
+  const sp = p => ({ id: p.player.id, naam: p.player.name, nr: p.player.number, pos: p.player.pos || "" });
+  const lu = {}; (f.lineups || []).forEach(l => { lu[l.team.id] = { basis: (l.startXI || []).map(sp), bank: (l.substitutes || []).map(sp) }; });
+  return {
+    status: f.fixture.status.short, minuut: f.fixture.status.elapsed, start: f.fixture.date,
+    score: [f.goals.home, f.goals.away],
+    thuis: { id: f.teams.home.id, naam: f.teams.home.name, logo: f.teams.home.logo },
+    uit: { id: f.teams.away.id, naam: f.teams.away.name, logo: f.teams.away.logo },
+    competitie: f.league ? f.league.name : "",
+    opstelling: lu,
+    events: (f.events || []).map(e => ({ min: e.time.elapsed, extra: e.time.extra, team: e.team && e.team.id, speler: e.player && e.player.id, spelerNaam: e.player && e.player.name,
+      assist: e.assist && e.assist.id, assistNaam: e.assist && e.assist.name, type: e.type, detail: e.detail }))
+  };
+}
+/* Lopende voetbalspellen samen verversen (één opvraging, hooguit eens per 2 minuten) */
+function wsVervers_(spellen, forceer) {
+  const props = PropertiesService.getScriptProperties();
+  const laatst = Number(props.getProperty("WS_LAATST") || 0);
+  if (!forceer && Date.now() - laatst < WS_VERVERS_MS) return;
+  const nu = Date.now();
+  const doel = spellen.filter(s => s.sport === "voetbal" && s.fixture && !s.klaar && (!s.api || WS_KLAAR.indexOf(s.api.status) < 0)
+    && (!s.api || !s.api.start || new Date(s.api.start).getTime() - nu < 90 * 60000));
+  if (!doel.length || !wsSleutel_()) return;
+  props.setProperty("WS_LAATST", String(Date.now()));
+  const ids = doel.map(s => s.fixture).filter((v, i, a) => a.indexOf(v) === i).slice(0, 20);
+  try {
+    const res = wsAf_("/fixtures?ids=" + ids.join("-"));
+    const per = {}; res.forEach(f => { per[f.fixture.id] = wsKlein_(f); });
+    const nuIso = new Date().toISOString();
+    doel.forEach(s => { if (!per[s.fixture]) return;
+      s.api = per[s.fixture]; s.api.bijgewerkt = nuIso;
+      /* Wanneer we elke gebeurtenis voor het eerst zagen: een keuze telt pas vanaf het moment dat je hem maakte */
+      s.gezien = s.gezien || {};
+      s.api.events.forEach(e => { const k = [e.min, e.extra || 0, e.type, e.detail, e.speler].join("|"); if (!s.gezien[k]) s.gezien[k] = nuIso; });
+      wsBewaar_(s); });
+  } catch (x) { props.setProperty("WS_FOUT", String(x).slice(0, 200)); }
+}
+/* Alle spellen van de afgelopen 18 uur (plus wat nog niet klaar is) */
+function wsLijst_() {
+  const grens = Date.now() - 18 * 3600000;
+  const alle = wsAlle_().filter(s => !s.weg && (new Date(s.gemaakt).getTime() > grens || !s.klaar));
+  const lock = LockService.getScriptLock();
+  if (lock.tryLock(3000)) { try { wsVervers_(alle, false); } finally { lock.releaseLock(); } }
+  const props = PropertiesService.getScriptProperties();
+  return { ok: true, spellen: alle.map(s => { delete s._rij; return s; }), tegoed: Number(props.getProperty("WS_TEGOED") || -1), sleutel: !!wsSleutel_() };
+}
+function wsVind_(id) { return wsAlle_().filter(s => s.id === id)[0] || null; }
+
+function wsPost_(d, ik) {
+  const t = d.type;
+  if (t === "ws-zoek") {
+    /* Wedstrijden van vandaag (of een gekozen datum), 20 minuten bewaard zodat zoeken geen tegoed opslokt */
+    const datum = /^\d{4}-\d{2}-\d{2}$/.test(d.datum || "") ? d.datum : Utilities.formatDate(new Date(), "Europe/Amsterdam", "yyyy-MM-dd");
+    const cache = CacheService.getScriptCache(); const sleutelC = "ws-dag-" + datum;
+    let lijst = null; const c = cache.get(sleutelC); if (c) { try { lijst = JSON.parse(c); } catch (x) {} }
+    if (!lijst) {
+      if (!wsSleutel_()) return { ok: false, fout: "geen-sleutel" };
+      try { lijst = wsAf_("/fixtures?date=" + datum + "&timezone=Europe/Amsterdam").map(f => ({ id: f.fixture.id, start: f.fixture.date, status: f.fixture.status.short,
+        thuis: f.teams.home.name, uit: f.teams.away.name, thuisLogo: f.teams.home.logo, uitLogo: f.teams.away.logo, competitie: f.league.name, land: f.league.country, cid: f.league.id })); }
+      catch (x) { return { ok: false, fout: String(x.message || x) }; }
+      try { cache.put(sleutelC, JSON.stringify(lijst), 1200); } catch (x) { /* te groot voor de cache: dan maar niet bewaren */ }
+    }
+    return { ok: true, wedstrijden: lijst };
+  }
+  if (t === "ws-start") {
+    const s = { id: Utilities.getUuid().slice(0, 8), sport: d.sport === "darts" ? "darts" : "voetbal", door: ik, gemaakt: new Date().toISOString(), keuzes: {}, acties: [], verborgen: [], klaar: false };
+    if (s.sport === "voetbal") {
+      if (d.fixture) { s.fixture = Number(d.fixture); }
+      s.thuis = String(d.thuis || "Thuis").slice(0, 40); s.uit = String(d.uit || "Uit").slice(0, 40); s.competitie = String(d.competitie || "").slice(0, 60); s.start = d.start || "";
+      /* Bestaat dit spel al (iemand anders was sneller)? Dan meedoen in plaats van een tweede aanmaken */
+      if (s.fixture) { const al = wsAlle_().filter(x => x.fixture === s.fixture && !x.klaar && !x.weg)[0]; if (al) { delete al._rij; return { ok: true, spel: al, bestond: true }; } }
+      s.handSpelers = { thuis: [], uit: [] };
+    } else {
+      s.darters = [String(d.a || "Darter 1").slice(0, 40), String(d.b || "Darter 2").slice(0, 40)]; s.titel = String(d.titel || "").slice(0, 60);
+    }
+    wsBewaar_(s);
+    if (s.fixture) { const alle = wsAlle_(); PropertiesService.getScriptProperties().deleteProperty("WS_LAATST"); wsVervers_(alle, true); }
+    const nieuw = wsVind_(s.id); if (nieuw) delete nieuw._rij;
+    return { ok: true, spel: nieuw || s };
+  }
+  const s = wsVind_(String(d.id || "")); if (!s) return { ok: false, fout: "onbekend-spel" };
+  if (t === "ws-kies") {
+    const mijn = s.keuzes[ik] || (s.keuzes[ik] = {});
+    /* Na de aftrap (of de eerste leg) ligt een gemaakte keuze vast; wie nog niets koos mag dan nog wel kiezen */
+    const gestart = s.sport === "darts" ? s.acties.some(a => a.soort === "leg") : !!((s.api && ["NS", "TBD"].indexOf(s.api.status) < 0) || s.acties.length);
+    if (s.sport === "darts") { if (gestart && mijn.darter != null) return { ok: false, fout: "vast" }; mijn.darter = d.darter === 1 ? 1 : 0; mijn.sinds = new Date().toISOString(); }
+    else {
+      const kant = d.kant === "uit" ? "uit" : "thuis"; const sp = d.speler == null ? null : String(d.speler);
+      if (gestart && mijn[kant]) return { ok: false, fout: "vast" };
+      if (sp) { const bezet = Object.keys(s.keuzes).filter(n => n !== ik && s.keuzes[n][kant] && String(s.keuzes[n][kant].id) === sp)[0];
+        if (bezet) return { ok: false, fout: "bezet", door: bezet }; }
+      mijn[kant] = sp ? { id: sp, naam: String(d.naam || "").slice(0, 60), sinds: new Date().toISOString() } : null;
+    }
+    wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
+  }
+  if (t === "ws-actie") {
+    /* Handmatig: goal, assist, geel, rood, eigen goal, penalty gemist (voetbal) of een leg (darts) */
+    const a = { id: Utilities.getUuid().slice(0, 6), door: ik, tijd: new Date().toISOString(), soort: String(d.soort || "").slice(0, 20) };
+    if (s.sport === "darts") a.darter = d.darter === 1 ? 1 : 0;
+    else { a.kant = d.kant === "uit" ? "uit" : "thuis"; a.speler = String(d.speler || ""); a.naam = String(d.naam || "").slice(0, 60); a.min = d.min ? Number(d.min) : null; }
+    s.acties.push(a); wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
+  }
+  if (t === "ws-weg") {
+    /* Iets ongedaan maken: een eigen invoer weghalen of een gebeurtenis van de koppeling verbergen (bijv. afgekeurd door de VAR) */
+    const n = s.acties.length; s.acties = s.acties.filter(a => a.id !== d.actie);
+    if (s.acties.length === n && d.actie) { if (s.verborgen.indexOf(d.actie) < 0) s.verborgen.push(String(d.actie)); else s.verborgen = s.verborgen.filter(v => v !== d.actie); }
+    wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
+  }
+  if (t === "ws-speler") {
+    /* Zonder koppeling: een speler aan een team toevoegen zodat mensen hem kunnen kiezen */
+    const kant = d.kant === "uit" ? "uit" : "thuis"; const naam = String(d.naam || "").trim().slice(0, 60); if (!naam) return { ok: false };
+    s.handSpelers = s.handSpelers || { thuis: [], uit: [] };
+    if (!s.handSpelers[kant].some(p => p.naam.toLowerCase() === naam.toLowerCase())) s.handSpelers[kant].push({ id: "h" + Utilities.getUuid().slice(0, 6), naam });
+    wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
+  }
+  if (t === "ws-klaar") { s.klaar = !s.klaar; wsBewaar_(s); delete s._rij; return { ok: true, spel: s }; }
+  if (t === "ws-verwijder") { if (s.door !== ik) return { ok: false, fout: "niet-van-jou" }; s.weg = true; wsBewaar_(s); return { ok: true }; }
+  return null;
 }

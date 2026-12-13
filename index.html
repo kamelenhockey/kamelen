@@ -1837,6 +1837,70 @@ h1,h2,h3{font-family:var(--font-display)}
 .vg-rij span{font-weight:700}
 .vg-rij span.beter{color:var(--ink);background:var(--orange-soft);border-radius:999px;padding:1px 0;box-shadow:inset 0 0 0 2px var(--orange)}
 .vg-noot{font-size:.75rem;margin-top:8px}
+
+/* Wedstrijd kijken (voetbal/darts op tv) */
+.st-wspel .st-go{background:var(--ink);color:#fff}
+#wspel{display:grid;gap:var(--gap)}
+.ws-totaal{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;background:var(--ink);color:#fff;border:0}
+.ws-totaal span{display:block;font-size:.78rem;opacity:.75}.ws-totaal b{font-size:1.5rem;font-family:var(--font-display)}
+.ws-totaal small{grid-column:1/-1;opacity:.7}
+.ws-nieuw{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.ws-start{display:grid;gap:2px;justify-items:start;text-align:left;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.ws-start span{font-size:1.8rem}.ws-start small{color:var(--muted)}
+.ws-kop{font-size:1.05rem;margin:0 0 10px}
+.ws-lijst{display:grid;gap:10px}
+.ws-kaart{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer;width:100%}
+.ws-kaart .ws-sport{grid-row:span 3;font-size:1.6rem}
+.ws-teams{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ws-score{font-weight:800;font-variant-numeric:tabular-nums;padding:0 4px}
+.ws-meta{color:var(--muted);font-size:.8rem;margin:0}
+.ws-mijn{display:flex;gap:6px;flex-wrap:wrap}.ws-mijn i{font-style:normal;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--line)}
+.ws-mijn .ws-plus{background:#dff3e6;color:#1d6b3a}.ws-mijn .ws-min{background:#fde3df;color:#9b2c1d}.ws-mijn .ws-doe{background:var(--orange);color:var(--ink)}
+.ws-leeg,.ws-uitleg{color:var(--muted);font-size:.88rem;margin:0}
+.ws-regels{font-size:.9rem}.ws-regels summary{cursor:pointer;font-weight:700}.ws-regels ul{padding-left:18px;margin:6px 0}
+.ws-maakkaart{display:grid;gap:10px}
+.ws-zoek,.ws-handform input,.ws-hand input,.ws-actieform input,.ws-actieform select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink)}
+.ws-weds{display:grid;gap:6px;max-height:420px;overflow:auto}
+.ws-wed{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.ws-wed small{display:block;color:var(--muted);font-size:.78rem}.ws-wt{font-weight:700;font-variant-numeric:tabular-nums}
+.ws-meer summary{cursor:pointer;padding:8px 0;font-weight:700;font-size:.88rem}.ws-meer{display:grid;gap:6px}
+.ws-handform{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.ws-handform p{grid-column:1/-1}
+.ws-handform label,.ws-actieform label{display:grid;gap:4px;font-size:.8rem;font-weight:700}
+.ws-terug{justify-self:start;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:4px 0}
+.ws-bord{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.ws-bord>span{display:flex;gap:8px;align-items:center;justify-content:center;font-size:1.05rem}
+.ws-score.groot{font-size:2rem;font-family:var(--font-display)}
+.ws-kop2 .ws-meta{text-align:center;margin-top:6px}
+.ws-teams2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ws-team h3{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.95rem;margin:0 0 8px}
+.ws-jij{font-size:.75rem;font-weight:700;background:var(--orange);color:var(--ink);padding:2px 8px;border-radius:999px}
+.ws-sps{display:grid;gap:4px}
+.ws-sp{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.88rem;cursor:pointer}
+.ws-sp:not(:has(.ws-nr)){grid-template-columns:1fr auto}
+.ws-sp small{font-size:.72rem;color:var(--muted)}.ws-sp:disabled{opacity:.45;cursor:not-allowed}
+.ws-sp.gekozen,.ws-darter.gekozen{background:var(--ink);color:#fff;border-color:var(--ink)}.ws-sp.gekozen small{color:#fff;opacity:.8}
+.ws-nr{font-weight:800;font-size:.75rem;color:var(--muted);text-align:center}.ws-sp.gekozen .ws-nr{color:#fff}
+.ws-bank summary{cursor:pointer;font-size:.82rem;font-weight:700;padding:8px 0}
+.ws-hand{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px}
+.ws-darters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ws-darter{display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.ws-darter b{font-size:1.1rem}.ws-darter small{opacity:.75}.ws-darter:disabled{opacity:.45}
+.ws-tabel{width:100%;border-collapse:collapse;font-size:.88rem}
+.ws-tabel th,.ws-tabel td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ws-tabel thead th{font-size:.75rem;color:var(--muted)}.ws-tabel tr.ik{background:rgba(240,140,28,.12)}
+.ws-legs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.ws-leg{padding:14px;font-size:.95rem}
+.ws-zelf summary{cursor:pointer;font-weight:700;font-size:.88rem;margin-bottom:8px}
+.ws-actieform{display:grid;grid-template-columns:1fr 1.4fr 80px auto;gap:8px;align-items:end;margin-bottom:12px}
+.ws-lijn{list-style:none;padding:0;margin:0;display:grid}
+.ws-lijn li{display:grid;grid-template-columns:44px 26px 1fr auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
+.ws-lijn .ws-min{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+.ws-lijn small{color:var(--muted)}.ws-verborgen .ws-wat{text-decoration:line-through;opacity:.6}
+.ws-weg{background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer;padding:2px 6px}
+.ws-acties{display:flex;gap:8px;flex-wrap:wrap}.ws-acties .btn.ghost{color:var(--ink);border-color:var(--line)}
+.ws-toast{position:fixed;z-index:9600;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(420px,calc(100vw - 24px));padding:12px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 18px 40px -18px rgba(10,30,50,.6);animation:ws-in .25s ease}
+.ws-toast.weg{opacity:0;transition:opacity .4s}
+@keyframes ws-in{from{opacity:0;transform:translate(-50%,-8px)}}
+@media (max-width:560px){.ws-teams2,.ws-actieform{grid-template-columns:1fr}.ws-handform{grid-template-columns:1fr 1fr}.ws-handform .btn{grid-column:1/-1}}
 /* Dubbel of niks */
 .rad-don-knop{display:flex;align-items:center;gap:12px;width:100%;max-width:360px;margin:14px auto 0;padding:12px 16px;border:0;border-radius:16px;background:var(--orange);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 10px 24px -10px rgba(240,140,28,.9);animation:donPuls 1.6s ease-in-out infinite}
 .rad-don-knop .dk-ic{font-size:1.9rem;line-height:1}
@@ -2367,12 +2431,23 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <a class="spel-tegel st-rad" href="#rad"><span class="st-ic" aria-hidden="true">🎡</span><b>Kamelen-rad</b><span class="st-sub">Draai en kijk wat je moet doen</span><span class="st-tags"><i>1 telefoon</i><i>Iedereen</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
       <a class="spel-tegel st-race" href="#race"><span class="st-ic" aria-hidden="true">🐪</span><b>Kamelen-racen</b><span class="st-sub">Zet slokken in op je kameel</span><span class="st-tags"><i>2–8 spelers</i><i>± 5 min</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
       <a class="spel-tegel st-mex" href="#mex"><span class="st-ic" aria-hidden="true">🎲</span><b>Mex</b><span class="st-sub">Dobbelen tot er een 100-man is</span><span class="st-tags"><i>3+ spelers</i><i>Kantine</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
+      <a class="spel-tegel st-wspel" href="#wspel"><span class="st-ic" aria-hidden="true">📺</span><b>Wedstrijd kijken</b><span class="st-sub">Kies spelers bij voetbal of darts op tv</span><span class="st-tags"><i>Iedereen</i><i>Live</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
       <a class="spel-tegel st-pong" href="#pong"><span class="st-ic" aria-hidden="true">🏓</span><b>Pongen</b><span class="st-sub">Beerpong-regels en teams maken</span><span class="st-tags"><i>2 teams</i><i>Derde helft</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
     </div>
     <button type="button" class="spel-kies" id="spel-kies"><span class="sk-dobbel" aria-hidden="true">🎲</span><span><b>Weet je niet wat je wilt spelen?</b><small>Laat het lot kiezen</small></span></button>
   </div>
 </div>
-<div class="seg-switch spel-switch" id="spel-switch" hidden role="tablist" aria-label="Spellen"><a href="#spellen" data-sw="spellen">Alle</a><a href="#rad" data-sw="rad">🎡 Rad</a><a href="#race" data-sw="race">🐪 Race</a><a href="#mex" data-sw="mex">🎲 Mex</a><a href="#pong" data-sw="pong">🏓 Pongen</a></div>
+<div class="seg-switch spel-switch" id="spel-switch" hidden role="tablist" aria-label="Spellen"><a href="#spellen" data-sw="spellen">Alle</a><a href="#rad" data-sw="rad">🎡 Rad</a><a href="#race" data-sw="race">🐪 Race</a><a href="#mex" data-sw="mex">🎲 Mex</a><a href="#pong" data-sw="pong">🏓 Pongen</a><a href="#wspel" data-sw="wspel">📺 Kijken</a></div>
+<div id="view-wspel" class="view" hidden>
+  <div class="wrap page">
+    <header class="page-head">
+      <div class="eyebrow">Drankspel</div>
+      <h1>Wedstrijd kijken</h1>
+      <p>Voetbal of darts op tv? Kies je spelers: scoren ze, dan deel jij uit. Een kaart of een verloren leg? Dan trek je zelf.</p>
+    </header>
+    <div id="wspel"></div>
+  </div>
+</div>
 <div id="view-beheer" class="view" hidden>
   <div class="wrap page">
     <header class="page-head">
@@ -4228,7 +4303,7 @@ document.querySelectorAll("[data-dice]").forEach(el => {
 });
 
 /* ---------- Pagina's: home, regels, mex ---------- */
-const VIEWS = ["beheer", "spelers", "statistieken", "toto", "stemmen", "fotos", "quotes", "ideeen", "spellen", "rad", "race", "voorspeller", "regels", "mex", "pong"];
+const VIEWS = ["beheer", "spelers", "statistieken", "toto", "stemmen", "fotos", "quotes", "ideeen", "spellen", "rad", "race", "voorspeller", "regels", "mex", "pong", "wspel"];
 const HOME_PAGES = ["home", "wedstrijden", "stand", "topscorers", "liters"];
 /* Oude links (#programma, #uitslagen, #seizoen, #wedstrijd) blijven werken */
 const PAGE_OF = { "": "home", home: "home", wedstrijd: "home", programma: "wedstrijden", uitslagen: "wedstrijden", wedstrijden: "wedstrijden", stand: "stand", seizoen: "stand", topscorers: "topscorers", liters: "liters" };
@@ -4252,7 +4327,7 @@ function showView(){
   const cs = document.getElementById("comp-switch");
   cs.hidden = !(page === "wedstrijden" || page === "stand");
   cs.querySelectorAll("[data-sw]").forEach(a => a.setAttribute("aria-selected", a.dataset.sw === page));
-  const ss = document.getElementById("spel-switch"), spel = ["spellen", "rad", "race", "mex", "pong"].includes(page);
+  const ss = document.getElementById("spel-switch"), spel = ["spellen", "rad", "race", "mex", "pong", "wspel"].includes(page);
   ss.hidden = !spel;
   if (spel) {
     const doel = document.querySelector(`#view-${page} .page`);
@@ -4693,11 +4768,12 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796957100"></script>
-<script src="toto.js?v=1796957100"></script>
-<script src="pong.js?v=1796957100"></script>
-<script src="pongregels.js?v=1796957100"></script>
-<script src="beerpong.js?v=1796957100"></script>
+<script src="mex.js?v=1796957200"></script>
+<script src="wedstrijdspel.js?v=1796957200"></script>
+<script src="toto.js?v=1796957200"></script>
+<script src="pong.js?v=1796957200"></script>
+<script src="pongregels.js?v=1796957200"></script>
+<script src="beerpong.js?v=1796957200"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4706,19 +4782,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796957100"></script>
-<script src="extra.js?v=1796957100"></script>
-<script src="coach.js?v=1796957100"></script>
-<script src="statistieken.js?v=1796957100"></script>
-<script src="wrapped.js?v=1796957100"></script>
-<script src="race.js?v=1796957100"></script>
-<script src="rad.js?v=1796957100"></script>
-<script src="fotos.js?v=1796957100"></script>
-<script src="quotes.js?v=1796957100"></script>
-<script src="ideeen.js?v=1796957100"></script>
-<script src="seizoen.js?v=1796957100"></script>
-<script src="zege.js?v=1796957100"></script>
-<script src="karavaan.js?v=1796957100"></script>
+<script src="stemmen.js?v=1796957200"></script>
+<script src="extra.js?v=1796957200"></script>
+<script src="coach.js?v=1796957200"></script>
+<script src="statistieken.js?v=1796957200"></script>
+<script src="wrapped.js?v=1796957200"></script>
+<script src="race.js?v=1796957200"></script>
+<script src="rad.js?v=1796957200"></script>
+<script src="fotos.js?v=1796957200"></script>
+<script src="quotes.js?v=1796957200"></script>
+<script src="ideeen.js?v=1796957200"></script>
+<script src="seizoen.js?v=1796957200"></script>
+<script src="zege.js?v=1796957200"></script>
+<script src="karavaan.js?v=1796957200"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4743,7 +4819,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1796957100"></script>
-<script src="push.js?v=1796957100"></script>
+<script src="design-proef.js?v=1796957200"></script>
+<script src="push.js?v=1796957200"></script>
 </body>
 </html>

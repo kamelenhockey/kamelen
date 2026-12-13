@@ -212,7 +212,7 @@
 /* ---------- Spellen: laat het lot kiezen ---------- */
 document.addEventListener("click", e => {
   const k = e.target.closest("#spel-kies"); if (!k || k.classList.contains("rolt")) return;
-  const tegels = [...document.querySelectorAll("#view-spellen .spel-tegel")]; if (!tegels.length) return;
+  const tegels = [...document.querySelectorAll("#view-spellen .spel-tegel:not(.st-wspel)")]; if (!tegels.length) return;
   k.classList.add("rolt"); let n = 0; const stappen = 10 + Math.floor(Math.random() * tegels.length), kies = () => {
     tegels.forEach(t => t.classList.remove("knipper")); const t = tegels[n % tegels.length]; t.classList.add("knipper");
     if (++n < stappen) setTimeout(kies, 70 + n * 14); else { t.classList.remove("knipper"); t.classList.add("gekozen"); k.querySelector("b").textContent = `Het wordt: ${t.querySelector("b").textContent}!`;
