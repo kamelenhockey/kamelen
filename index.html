@@ -1933,6 +1933,28 @@ h1,h2,h3{font-family:var(--font-display)}
 .ws-paneel{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .ws-naam.aan{background:var(--ink);color:#fff;border-style:solid;border-color:var(--ink)}
 .ws-wies small{flex-basis:100%;font-size:.75rem;font-weight:700;color:var(--muted)}
+.ws-klaarknop{width:100%;justify-content:center;padding:12px;margin-top:14px;font-size:.95rem}
+.ws-naardash{justify-self:end;background:none;border:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.ws-dash{background:linear-gradient(160deg,#163650,#0f2a40);color:#fff;border:0;text-align:center;display:grid;gap:10px}
+.ws-dstatus{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.9rem}.ws-dstatus small{flex-basis:100%;opacity:.65;font-size:.75rem}
+.ws-dstatus span{font-variant-numeric:tabular-nums;font-weight:700}
+.ws-dash.live .ws-dstatus>b{color:#ff5a4e;letter-spacing:.06em;font-size:.78rem}
+.ws-livebol{width:9px;height:9px;border-radius:50%;background:#ff5a4e;animation:ws-puls 1.4s ease-in-out infinite}
+@keyframes ws-puls{50%{opacity:.25;transform:scale(.8)}}
+.ws-dbord{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.ws-dteam{display:grid;justify-items:center;gap:6px;font-size:.95rem}.ws-dteam img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.ws-dlogo{font-size:2.4rem}
+.ws-dscore{font-family:var(--font-display);font-size:3.2rem;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ws-dnieuw{display:grid;gap:6px}.ws-dnieuw span{background:rgba(240,140,28,.95);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:.85rem;animation:ws-in .3s ease}
+.ws-dbij{margin:0;font-size:.72rem;opacity:.6}
+.ws-drink{display:grid;gap:8px}
+.ws-dk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.ws-dk.ik{border-color:var(--orange);background:rgba(240,140,28,.08)}
+.ws-dknaam{font-size:.95rem}.ws-dk small{grid-column:1;color:var(--muted);font-size:.78rem}
+.ws-dkget{grid-row:1/span 2;grid-column:2;display:flex;gap:6px}
+.ws-dkget i,.ws-dleg i{font-style:normal;font-weight:800;font-size:.85rem;padding:4px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+.ws-dkget .plus,.ws-dleg .plus{background:#dff3e6;color:#1d6b3a}.ws-dkget .min,.ws-dleg .min{background:#fde3df;color:#9b2c1d}
+.ws-dleg{margin-top:10px;font-size:.75rem}
 .ws-toast{position:fixed;z-index:9600;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(420px,calc(100vw - 24px));padding:12px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 18px 40px -18px rgba(10,30,50,.6);animation:ws-in .25s ease}
 .ws-toast.weg{opacity:0;transition:opacity .4s}
 @keyframes ws-in{from{opacity:0;transform:translate(-50%,-8px)}}
@@ -4825,12 +4847,12 @@ window.kamelenApi = (vers) => {
     const l = lees(EIGEN) || []; if (!l.includes(naam)) { l.push(naam); try { localStorage.setItem(EIGEN, JSON.stringify(l.slice(-40))); } catch {} } return naam; };
 })();
 </script>
-<script src="mex.js?v=1796957900"></script>
-<script src="wedstrijdspel.js?v=1796957900"></script>
-<script src="toto.js?v=1796957900"></script>
-<script src="pong.js?v=1796957900"></script>
-<script src="pongregels.js?v=1796957900"></script>
-<script src="beerpong.js?v=1796957900"></script>
+<script src="mex.js?v=1796958100"></script>
+<script src="wedstrijdspel.js?v=1796958100"></script>
+<script src="toto.js?v=1796958100"></script>
+<script src="pong.js?v=1796958100"></script>
+<script src="pongregels.js?v=1796958100"></script>
+<script src="beerpong.js?v=1796958100"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4839,19 +4861,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796957900"></script>
-<script src="extra.js?v=1796957900"></script>
-<script src="coach.js?v=1796957900"></script>
-<script src="statistieken.js?v=1796957900"></script>
-<script src="wrapped.js?v=1796957900"></script>
-<script src="race.js?v=1796957900"></script>
-<script src="rad.js?v=1796957900"></script>
-<script src="fotos.js?v=1796957900"></script>
-<script src="quotes.js?v=1796957900"></script>
-<script src="ideeen.js?v=1796957900"></script>
-<script src="seizoen.js?v=1796957900"></script>
-<script src="zege.js?v=1796957900"></script>
-<script src="karavaan.js?v=1796957900"></script>
+<script src="stemmen.js?v=1796958100"></script>
+<script src="extra.js?v=1796958100"></script>
+<script src="coach.js?v=1796958100"></script>
+<script src="statistieken.js?v=1796958100"></script>
+<script src="wrapped.js?v=1796958100"></script>
+<script src="race.js?v=1796958100"></script>
+<script src="rad.js?v=1796958100"></script>
+<script src="fotos.js?v=1796958100"></script>
+<script src="quotes.js?v=1796958100"></script>
+<script src="ideeen.js?v=1796958100"></script>
+<script src="seizoen.js?v=1796958100"></script>
+<script src="zege.js?v=1796958100"></script>
+<script src="karavaan.js?v=1796958100"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4876,7 +4898,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1796957900"></script>
-<script src="push.js?v=1796957900"></script>
+<script src="design-proef.js?v=1796958100"></script>
+<script src="push.js?v=1796958100"></script>
 </body>
 </html>

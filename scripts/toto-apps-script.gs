@@ -660,18 +660,27 @@ function wsKlein_(f) {
 function wsVervers_(spellen, forceer) {
   const props = PropertiesService.getScriptProperties();
   const laatst = Number(props.getProperty("WS_LAATST") || 0);
-  if (!forceer && Date.now() - laatst < WS_VERVERS_MS) return;
   const nu = Date.now();
   const doel = spellen.filter(s => s.sport === "voetbal" && s.fixture && !s.klaar && (!s.api || WS_KLAAR.indexOf(s.api.status) < 0)
     && (!s.api || !s.api.start || new Date(s.api.start).getTime() - nu < 90 * 60000));
+  /* Voor de aftrap is eens per 10 minuten genoeg (de opstelling komt 20 à 40 minuten voor de aftrap) */
+  for (let i = doel.length - 1; i >= 0; i--) { const a = doel[i].api;
+    if (a && ["NS", "TBD"].indexOf(a.status) >= 0 && new Date(a.start).getTime() > nu + 5 * 60000 && a.bijgewerkt && nu - new Date(a.bijgewerkt).getTime() < 10 * 60000) doel.splice(i, 1); }
   if (!doel.length || !wsSleutel_()) return;
+  /* Zonder "ids" kost elke wedstrijd een opvraging: dan iets rustiger verversen (gratis: 100 per dag) */
+  const aantal = doel.map(s => s.fixture).filter((v, i, a) => a.indexOf(v) === i).length;
+  const wacht = props.getProperty("WS_GEEN_IDS") ? WS_VERVERS_MS * 1.25 * Math.max(1, aantal) : WS_VERVERS_MS;
+  if (!forceer && nu - laatst < wacht) return;
   props.setProperty("WS_LAATST", String(Date.now()));
   const ids = doel.map(s => s.fixture).filter((v, i, a) => a.indexOf(v) === i).slice(0, 20);
   try {
     /* Eerst alles in één keer (ids); lukt dat niet (bijv. niet in het gratis abonnement), dan per wedstrijd */
     let res = [];
-    try { res = wsAf_("/fixtures?ids=" + ids.join("-")); }
-    catch (x) { props.setProperty("WS_FOUT", "ids: " + String(x.message || x).slice(0, 180)); res = []; ids.forEach(id => { try { res = res.concat(wsAf_("/fixtures?id=" + id)); } catch (y) { props.setProperty("WS_FOUT", "id: " + String(y.message || y).slice(0, 180)); } }); }
+    const perStuk = () => { res = []; ids.forEach(id => { try { res = res.concat(wsAf_("/fixtures?id=" + id)); } catch (y) { props.setProperty("WS_FOUT", "id: " + String(y.message || y).slice(0, 180)); } }); };
+    /* Het gratis abonnement kent "ids" niet: dat onthouden we, zodat we niet elke keer een opvraging verspillen */
+    if (props.getProperty("WS_GEEN_IDS") || ids.length === 1) perStuk();
+    else { try { res = wsAf_("/fixtures?ids=" + ids.join("-")); }
+      catch (x) { if (/ids/i.test(String(x.message || x))) props.setProperty("WS_GEEN_IDS", "1"); perStuk(); } }
     if (res.length) props.deleteProperty("WS_FOUT");
     const per = {}; res.forEach(f => { per[f.fixture.id] = wsKlein_(f); });
     const nuIso = new Date().toISOString();
