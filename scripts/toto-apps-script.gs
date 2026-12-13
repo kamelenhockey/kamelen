@@ -279,6 +279,8 @@ function gesloten_() {
 function doGet(e) {
   /* Wedstrijdspel: de lopende spellen (en zo nodig de live-gegevens verversen) */
   if (e && e.parameter && e.parameter.ws) return json_(wsLijst_());
+  /* Namen van alle Kamelen, invallers en oud-Kamelen (voor spellen: deelnemers kiezen) */
+  if (e && e.parameter && e.parameter.namen) return json_({ ok: true, namen: wsNamen_() });
   /* Alleen de meldingen-robot (met de pushcode) krijgt de abonnementen te zien */
   if (e && e.parameter && e.parameter.push) {
     if (e.parameter.push !== PUSHCODE) return json_({ ok: false, fout: "pushcode" });

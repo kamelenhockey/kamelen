@@ -224,22 +224,13 @@
   }
 
   /* Deelnemers kiezen: alle Kamelen, invallers en oud-Kamelen, of een eigen naam */
-  function namenLijst() {
-    const n = S.namen || {};
-    const roster = typeof ROSTER !== "undefined" ? [...ROSTER] : [];
-    const inval = typeof INVALLERS !== "undefined" ? [...INVALLERS] : [];
-    const uniek = a => [...new Set(a.filter(Boolean))];
-    const spelers = uniek([...(n.spelers || []), ...roster]);
-    const oud = uniek(n.oud || []).filter(x => !spelers.includes(x));
-    const invallers = uniek([...(n.invallers || []), ...inval]).filter(x => !spelers.includes(x) && !oud.includes(x));
-    return [["Kamelen", spelers], ["Invallers", invallers], ["Oud-Kamelen", oud]];
-  }
+  const namenLijst = () => window.kamelenNamen ? window.kamelenNamen() : [["Kamelen", typeof ROSTER !== "undefined" ? [...ROSTER] : []]];
   function deelnemersHtml(s, wie) {
     const lijst = kiesbaar(s), mee = Object.keys(s.keuzes || {});
     const chip = n => `<button type="button" class="ws-wie${n === wie ? " actief" : ""}" data-voor="${esc(n)}" aria-pressed="${n === wie}">${esc(n === ik() ? `${n} (jij)` : n)}${s.modus === "een" || (keuzeVan(s, n).los && n !== ik()) ? `<span class="ws-wie-x" data-deelweg="${esc(n)}" role="button" aria-label="${esc(n)} weghalen">✕</span>` : ""}</button>`;
     const kies = namenLijst().map(([kop, namen]) => { const vrij = namen.filter(x => !mee.includes(x)); return vrij.length ? `<div class="ws-namen"><small>${kop}</small>${vrij.map(x => `<button type="button" class="ws-naam" data-deelnemer="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""; }).join("");
-    const toevoegen = `<details class="ws-toevoeg"${s.modus === "een" && !mee.length ? " open" : ""}><summary>${s.modus === "een" ? "Deelnemers toevoegen" : "Iemand zonder telefoon laten meedoen"}</summary>${kies}
-      <form class="ws-hand" id="ws-eigennaam"><input type="text" name="naam" placeholder="Andere naam" maxlength="40" autocomplete="off" aria-label="Andere naam"><button class="btn ghost" type="submit">Toevoegen</button></form></details>`;
+    const toevoegen = `<details class="ws-toevoeg"${s.modus === "een" && !mee.length ? " open" : ""}><summary>${s.modus === "een" ? "Deelnemers toevoegen" : "Iemand zonder telefoon laten meedoen"}</summary>
+      <form class="ws-hand" id="ws-eigennaam"><input type="text" name="naam" placeholder="Naam toevoegen" maxlength="40" autocomplete="off" aria-label="Naam toevoegen"><button class="btn" type="submit">＋ Toevoegen</button></form>${kies}</details>`;
     return `<div class="ws-deel">${lijst.length > 1 || s.modus === "een" ? `<div class="ws-wies" role="group" aria-label="Kiezen voor">${lijst.map(chip).join("")}</div>` : ""}${toevoegen}</div>`;
   }
 
@@ -363,7 +354,7 @@
     if (f.id === "ws-handform") return start({ sport: "voetbal", thuis: d.thuis, uit: d.uit });
     if (f.id === "ws-dartform") return start({ sport: "darts", a: d.a, b: d.b });
     const s = S.spellen.find(x => x.id === open); if (!s) return;
-    if (f.id === "ws-eigennaam" && d.naam.trim()) { const n = d.naam.trim(); bezig = true; post({ type: "ws-deelnemer", id: s.id, naam: n }).then(() => { voorPer[s.id] = n; }).finally(() => { bezig = false; teken(); }); return; }
+    if (f.id === "ws-eigennaam" && d.naam.trim()) { const n = window.kamelenNaamErbij ? window.kamelenNaamErbij(d.naam) : d.naam.trim(); bezig = true; post({ type: "ws-deelnemer", id: s.id, naam: n }).then(() => { voorPer[s.id] = n; }).finally(() => { bezig = false; teken(); }); return; }
     if (f.dataset.handspeler && d.naam.trim()) { bezig = true; post({ type: "ws-speler", id: s.id, kant: f.dataset.handspeler, naam: d.naam }).finally(() => { bezig = false; teken(); }); }
     if (f.id === "ws-actie") { const [kant, speler, naam] = String(d.speler || "").split("|"); if (!speler) return toast("Kies eerst een speler");
       const [, speler2, naam2] = String(d.speler2 || "").split("|");
@@ -389,5 +380,6 @@
   function plan() { clearInterval(klok); klok = null; if (zichtbaar()) { laad(true); klok = setInterval(() => { if (zichtbaar() && !bezig && !box.contains(document.activeElement && document.activeElement.matches("input,select") ? document.activeElement : null)) laad(true); }, 30000); } }
   addEventListener("hashchange", () => setTimeout(plan, 50));
   document.addEventListener("visibilitychange", plan);
+  document.addEventListener("kamelen-namen", () => { if (document.body.dataset.page === "wspel") teken(); });
   teken(); setTimeout(plan, 100);
 })();

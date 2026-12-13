@@ -1212,6 +1212,9 @@ dialog.lightbox::backdrop{background:rgba(10,24,36,.9)}
 .kz-sec h3{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:8px}
 .kz-sec p{margin:2px 0 10px;color:var(--muted);font-size:.9rem}
 .kz-grid{display:flex;flex-wrap:wrap;gap:6px}
+.rc-groep{display:grid;gap:5px;margin-bottom:10px}.rc-groep small{font-size:.75rem;font-weight:700;color:var(--muted)}
+.rc-naam{display:flex;gap:6px;margin-top:4px;max-width:360px}.rc-naam input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;font:inherit;background:var(--surface);color:var(--ink)}
+
 .kz-chip{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-weight:600;font-size:.9rem;background:#fff}
 .kz-chip:hover{background:var(--bg)}
 .kz-chip:focus-visible{outline:2px solid var(--orange)}
@@ -4782,12 +4785,33 @@ window.kamelenApi = (vers) => {
   return _api;
 };
 </script>
-<script src="mex.js?v=1796957400"></script>
-<script src="wedstrijdspel.js?v=1796957400"></script>
-<script src="toto.js?v=1796957400"></script>
-<script src="pong.js?v=1796957400"></script>
-<script src="pongregels.js?v=1796957400"></script>
-<script src="beerpong.js?v=1796957400"></script>
+<script>
+/* Namen voor spellen: Kamelen, invallers en oud-Kamelen, plus zelf toegevoegde namen (onthouden op deze telefoon).
+   De lijst uit het Google-script wordt bewaard en één keer per bezoek op de achtergrond ververst. */
+(() => {
+  const LS = "kamelen-namen", EIGEN = "kamelen-namen-eigen";
+  const lees = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+  let opgehaald = false;
+  window.kamelenNamen = () => {
+    if (!opgehaald && window.TOTO_CONFIG && window.TOTO_CONFIG.api) { opgehaald = true;
+      fetch(window.TOTO_CONFIG.api + "?namen=1").then(r => r.json()).then(r => { if (r && r.namen) { try { localStorage.setItem(LS, JSON.stringify(r.namen)); } catch {} document.dispatchEvent(new Event("kamelen-namen")); } }).catch(() => {}); }
+    const n = lees(LS) || {}, uniek = a => [...new Set(a.map(x => String(x || "").trim()).filter(Boolean))];
+    const spelers = uniek([...(n.spelers || []), ...(typeof ROSTER !== "undefined" ? ROSTER : [])]);
+    const oud = uniek(n.oud || []).filter(x => !spelers.includes(x));
+    const invallers = uniek([...(n.invallers || []), ...(typeof INVALLERS !== "undefined" ? INVALLERS : [])]).filter(x => !spelers.includes(x) && !oud.includes(x));
+    const eigen = uniek(lees(EIGEN) || []).filter(x => ![...spelers, ...oud, ...invallers].includes(x));
+    return [["Kamelen", spelers], ["Invallers", invallers], ["Oud-Kamelen", oud], ["Zelf toegevoegd", eigen]].filter(([, l]) => l.length);
+  };
+  window.kamelenNaamErbij = naam => { naam = String(naam || "").trim().slice(0, 40); if (!naam) return "";
+    const l = lees(EIGEN) || []; if (!l.includes(naam)) { l.push(naam); try { localStorage.setItem(EIGEN, JSON.stringify(l.slice(-40))); } catch {} } return naam; };
+})();
+</script>
+<script src="mex.js?v=1796957500"></script>
+<script src="wedstrijdspel.js?v=1796957500"></script>
+<script src="toto.js?v=1796957500"></script>
+<script src="pong.js?v=1796957500"></script>
+<script src="pongregels.js?v=1796957500"></script>
+<script src="beerpong.js?v=1796957500"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4796,19 +4820,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796957400"></script>
-<script src="extra.js?v=1796957400"></script>
-<script src="coach.js?v=1796957400"></script>
-<script src="statistieken.js?v=1796957400"></script>
-<script src="wrapped.js?v=1796957400"></script>
-<script src="race.js?v=1796957400"></script>
-<script src="rad.js?v=1796957400"></script>
-<script src="fotos.js?v=1796957400"></script>
-<script src="quotes.js?v=1796957400"></script>
-<script src="ideeen.js?v=1796957400"></script>
-<script src="seizoen.js?v=1796957400"></script>
-<script src="zege.js?v=1796957400"></script>
-<script src="karavaan.js?v=1796957400"></script>
+<script src="stemmen.js?v=1796957500"></script>
+<script src="extra.js?v=1796957500"></script>
+<script src="coach.js?v=1796957500"></script>
+<script src="statistieken.js?v=1796957500"></script>
+<script src="wrapped.js?v=1796957500"></script>
+<script src="race.js?v=1796957500"></script>
+<script src="rad.js?v=1796957500"></script>
+<script src="fotos.js?v=1796957500"></script>
+<script src="quotes.js?v=1796957500"></script>
+<script src="ideeen.js?v=1796957500"></script>
+<script src="seizoen.js?v=1796957500"></script>
+<script src="zege.js?v=1796957500"></script>
+<script src="karavaan.js?v=1796957500"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4833,7 +4857,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1796957400"></script>
-<script src="push.js?v=1796957400"></script>
+<script src="design-proef.js?v=1796957500"></script>
+<script src="push.js?v=1796957500"></script>
 </body>
 </html>

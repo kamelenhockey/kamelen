@@ -15,7 +15,7 @@
   S = { kamelen: [], gokkers: [], inzet: {}, fase: "setup", uitslag: null, races: 0, tel: {}, ...S };
   S.tel = S.tel || {};   // per gokker: { gedronken, uitgedeeld } deze avond
   const bewaar = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch {} };
-  const namen = () => typeof ROSTER !== "undefined" ? [...ROSTER] : [];
+  const groepen = () => window.kamelenNamen ? window.kamelenNamen() : [["Kamelen", typeof ROSTER !== "undefined" ? [...ROSTER] : []]];
   const r = n => Math.floor(Math.random() * n);
 
   const GEBEURTENISSEN = [
@@ -94,12 +94,18 @@
 
   /* ---------- 1. Wie doet er mee ---------- */
   function renderSetup() {
-    const chips = (lijst, veld) => namen().map(n => `<button type="button" class="kz-chip ${lijst.includes(n) ? "on" : ""}" data-kies="${veld}" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+    /* Kamelen, invallers, oud-Kamelen en zelf toegevoegde namen; gekozen namen die nergens in staan blijven ook zichtbaar */
+    const chips = (lijst, veld) => {
+      const g = groepen(), alle = g.flatMap(([, l]) => l), los = lijst.filter(n => !alle.includes(n));
+      const chip = n => `<button type="button" class="kz-chip ${lijst.includes(n) ? "on" : ""}" data-kies="${veld}" data-n="${esc(n)}">${esc(n)}</button>`;
+      return (los.length ? [["Gekozen", los], ...g] : g).map(([kop, l]) => `<div class="rc-groep"><small>${esc(kop)}</small><div class="kz-grid">${l.map(chip).join("")}</div></div>`).join("")
+        + `<form class="rc-naam" data-naamvoor="${veld}"><input type="text" name="naam" maxlength="40" placeholder="Naam toevoegen" autocomplete="off" aria-label="Naam toevoegen"><button type="submit" class="btn sm">＋ Toevoegen</button></form>`;
+    };
     box.innerHTML = `
       <div class="rc-stap"><h3>1. Welke kamelen racen er?</h3><p class="muted">Kies 3 tot 8 kamelen. Ze zijn vernoemd naar spelers.</p>
-        <div class="kz-grid">${chips(S.kamelen, "kamelen")}</div></div>
+        ${chips(S.kamelen, "kamelen")}</div>
       <div class="rc-stap"><h3>2. Wie gokt er mee?</h3><p class="muted">Je zet slokken in, zoveel als je durft.</p>
-        <div class="kz-grid">${chips(S.gokkers, "gokkers")}</div></div>
+        ${chips(S.gokkers, "gokkers")}</div>
       <div class="rc-knoppen"><button type="button" class="btn" data-rc="naar-inzet" ${S.kamelen.length >= 3 && S.gokkers.length >= 1 ? "" : "disabled"}>Naar de inzetten</button>
         <span class="muted">${S.kamelen.length} kamelen, ${S.gokkers.length} gokkers</span></div>
       ${scorebord()}`;
@@ -499,8 +505,8 @@
       <ol class="rc-volg">${volgorde.map((k, i) => `<li>${neer[k] ? "✝ " : i === 0 ? "🥇 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : ""}${esc(k)}${neer[k] ? ` (${neer[k]})` : ""}</li>`).join("")}</ol>
       <table class="rc-tabel"><thead><tr><th>Gokker</th><th>Op</th><th class="r">Inzet</th><th class="r">Uitdelen</th><th class="r">Drinken</th></tr></thead><tbody>
       ${regels.map(x => `<tr><td>${esc(x.g)}</td><td>🐪 ${esc(x.op)}</td><td class="r">${x.m}</td><td class="r">${x.uitdelen ? `<b class="gd-pos">${x.uitdelen}</b>` : "–"}</td><td class="r">${x.drinken ? `<b class="gd-neg">${x.drinken}</b>` : "–"}</td></tr>`).join("")}</tbody></table>
-      <p class="muted">Gewonnen: inzet × ${n} (het aantal kamelen) uitdelen. Verloren: je inzet zelf opdrinken.</p>
-      <div class="rc-knoppen"><button type="button" class="btn" data-rc="opnieuw">Nieuwe race</button><button type="button" class="btn ghost" data-rc="setup">Kamelen of gokkers wijzigen</button></div></div>`;
+      <p class="muted">Gewonnen: inzet × ${n} (het aantal kamelen) uitdelen. Verloren: je inzet zelf opdrinken. Met <b>Speel opnieuw</b> start meteen een nieuwe race met dezelfde mensen en dezelfde inzetten.</p>
+      <div class="rc-knoppen"><button type="button" class="btn" data-rc="zelfde">🔁 Speel opnieuw</button><button type="button" class="btn ghost" data-rc="opnieuw">Nieuwe inzetten</button><button type="button" class="btn ghost" data-rc="setup">Kamelen of gokkers wijzigen</button></div></div>`;
   }
 
   function scorebord() {
@@ -511,6 +517,13 @@
       <button type="button" class="btn sm ghost" data-rc="reset">Nieuwe avond (tellers op 0)</button></div>`;
   }
 
+  box.addEventListener("submit", e => {
+    const f = e.target.closest("[data-naamvoor]"); if (!f) return; e.preventDefault();
+    const n = window.kamelenNaamErbij ? window.kamelenNaamErbij(f.naam.value) : f.naam.value.trim(); if (!n) return;
+    const l = S[f.dataset.naamvoor]; if (!l.includes(n) && (f.dataset.naamvoor !== "kamelen" || l.length < 8)) l.push(n);
+    bewaar(); render(); const nieuw = box.querySelector(`[data-naamvoor="${f.dataset.naamvoor}"] input`); if (nieuw) nieuw.focus();
+  });
+  document.addEventListener("kamelen-namen", () => { if (S.fase === "setup" && document.body.dataset.page === "race") render(); });
   box.addEventListener("click", e => {
     const k = e.target.closest("[data-kies]");
     if (k) { const l = S[k.dataset.kies], n = k.dataset.n, i = l.indexOf(n); if (i >= 0) l.splice(i, 1); else if (k.dataset.kies !== "kamelen" || l.length < 8) l.push(n); bewaar(); return render(); }
@@ -523,6 +536,8 @@
     if (a === "naar-inzet") S.fase = "inzet";
     if (a === "terug" || a === "setup") S.fase = "setup";
     if (a === "start") { ac(); laadBrul(); return race(); }
+    if (a === "zelfde") { if (!S.gokkers.every(g => S.inzet[g]?.op && S.kamelen.includes(S.inzet[g].op))) { S.fase = "inzet"; bewaar(); return render(); }
+      stopTimers(); ac(); laadBrul(); return race(); }
     if (a === "muziek") { const aan = !muziekAan(); try { localStorage.setItem("kamelen-race-muziek", aan ? "aan" : "uit"); } catch {} b.textContent = aan ? "🎵 Muziek aan" : "🔇 Muziek uit"; if (aan && S.fase === "race") startMuziek(); else stopMuziek(true); return; }
     if (a === "afbreken") { stopTimers(); S.fase = "inzet"; }
     if (a === "opnieuw") { S.inzet = {}; S.fase = "inzet"; }
