@@ -3903,9 +3903,11 @@ function initAgenda(){
   const weg = () => { try { return localStorage.getItem("kamelen-cal-home") === "weg"; } catch { return false; } };
   home.querySelectorAll("[data-cal=webcal]").forEach(a => { a.href = webcal; });
   home.querySelectorAll("[data-cal=google]").forEach(a => { a.href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal); });
-  home.hidden = weg();
+  /* Weggetikt: helemaal weg, anders zet de paginawissel hem weer aan. Alleen zichtbaar op Home. */
+  if (weg()) { home.remove(); return; }
+  home.hidden = (document.body.dataset.page || "home") !== "home";
   if (!home.dataset.klaar) { home.dataset.klaar = "1";
-    const verberg = () => { try { localStorage.setItem("kamelen-cal-home", "weg"); } catch {} home.hidden = true; };
+    const verberg = () => { try { localStorage.setItem("kamelen-cal-home", "weg"); } catch {} home.remove(); };
     home.querySelector(".cal-home-weg").addEventListener("click", verberg);
     home.querySelectorAll("[data-cal]").forEach(a => a.addEventListener("click", () => setTimeout(verberg, 1500))); }
 }
