@@ -24,6 +24,7 @@
     eigen: { tekst: "Eigen doelpunt", ic: "🙈", trek: 1 },
     penmis: { tekst: "Penalty gemist", ic: "❌", trek: 1 },
     wissel: { tekst: "Wissel", ic: "🔁", trek: 0.5 },
+    var: { tekst: "VAR: goal afgekeurd", ic: "📺" },
     leg: { tekst: "Leg", ic: "🎯", trek: 1 }
   };
   const bak = x => { const h = Math.floor(x), half = x % 1 >= .5; return `${h || (half ? "" : "0")}${half ? "½" : ""} ${x > 1 ? "bakken" : "bak"}`; };
@@ -39,6 +40,7 @@
       if (/yellow/i.test(e.detail) && !/second/i.test(e.detail)) uit.push({ soort: "geel", speler: e.speler, naam: e.spelerNaam });
       else uit.push({ soort: "rood", speler: e.speler, naam: e.spelerNaam });
     } else if (/^subst/i.test(e.type || "")) uit.push({ soort: "wissel", a: e.speler, aNaam: e.spelerNaam, b: e.assist, bNaam: e.assistNaam });
+    else if (/^var$/i.test(e.type || "") && /goal/i.test(e.detail || "") && /(cancel|disallow|afgekeurd)/i.test(e.detail || "")) uit.push({ soort: "var", speler: e.speler, naam: e.spelerNaam });
     return uit;
   }
   const apiSleutel = e => [e.min, e.extra || 0, e.type, e.detail, e.speler].join("|");
@@ -68,6 +70,13 @@
       return p.volg - q.volg; });
 
     /* Wie staat er op het veld (om bij een wissel te weten wie eruit gaat) */
+    /* VAR keurt een goal af: de goal (en de assist erbij) telt niet meer mee */
+    items.filter(it => it.soort === "var" && !it.verborgen).forEach(v => {
+      const kandidaten = items.filter(g => g.soort === "goal" && g.bron === "live" && !g.varWeg && (g.min || 0) <= (v.min || 0) + 1
+        && (v.speler ? zelfde(g.speler, v.speler) : g.kant === v.kant));
+      const g = kandidaten[kandidaten.length - 1] || items.filter(x => x.soort === "goal" && x.bron === "live" && !x.varWeg && x.kant === v.kant && (x.min || 0) <= (v.min || 0) + 1).pop();
+      if (g) { items.filter(x => x.id === g.id).forEach(x => { x.varWeg = true; }); v.naam = g.naam; v.doel = g.id; }
+    });
     const opVeld = new Set();
     if (s.api && s.api.opstelling) Object.values(s.api.opstelling).forEach(t => (t.basis || []).forEach(p => opVeld.add(String(p.id))));
     /* Huidige keuzes per persoon: kopie, met per keuze de speler die je NU hebt */
@@ -94,7 +103,7 @@
         })));
         return;
       }
-      if (it.verborgen) return;
+      if (it.verborgen || it.varWeg || it.soort === "var") return;
       Object.entries(huidig).forEach(([naam, k]) => {
         if (s.sport === "darts") { if (it.soort === "leg" && k.darter != null && k.darter !== it.darter && telt(k.sinds)) it.wie.push({ naam, trek: 1 }); return; }
         ["thuis", "uit"].forEach(kant => k[kant].forEach(p => { if (zelfde(p.nu, it.speler) && telt(p.sinds)) it.wie.push({ naam, uit: r.uit || 0, trek: r.trek || 0 }); }));
@@ -131,6 +140,8 @@
     else if (r.fout === "vast") toast("De wedstrijd is begonnen: die keuze ligt vast");
     else if (r.fout === "vol") toast(`Je hebt al ${r.max} spelers van dit team. Tik er eerst een weg.`);
     else if (r.fout === "net") toast("Geen verbinding. Probeer het zo nog eens.");
+    else if (r.fout === "beurt") toast(`${r.wie} is aan de beurt`);
+    else if (r.fout === "beurtvast") toast("Bij om de beurt kiezen blijft een gekozen speler staan");
   }
   let vorigeMij = null;
   async function laad(stil) {
@@ -221,7 +232,17 @@
     const alle = Object.keys(s.keuzes || {});
     return s.modus === "een" ? alle : [ik(), ...alle.filter(n => n !== ik() && (s.keuzes[n] || {}).los)];
   }
+  /* Om de beurt kiezen: eerst wie Kamelen-Chwazi aanwees, daarna heen en weer (1-2-3-3-2-1) */
+  function beurt(s) {
+    if (s.sport !== "voetbal" || !s.volgorde || !s.volgorde.length) return null;
+    const v = s.volgorde, n = v.length, per = (s.perTeam || 1) * 2;
+    const gedaan = Object.values(s.keuzes || {}).reduce((a, k) => a + lijstVan(k.thuis).length + lijstVan(k.uit).length, 0) - (s.volgordeStart || 0);
+    if (gedaan >= n * per) return null;
+    const ronde = Math.floor(gedaan / n), i = gedaan % n;
+    return { wie: v[ronde % 2 ? n - 1 - i : i], ronde: ronde + 1, rondes: per, gedaan, totaal: n * per };
+  }
   function voor(s) {
+    const b = beurt(s); if (b && kiesbaar(s).includes(b.wie)) return b.wie;
     const lijst = kiesbaar(s); let v = voorPer[s.id];
     if (!v || !lijst.includes(v)) v = s.modus === "een" ? (lijst[0] || null) : ik();
     return v;
@@ -264,13 +285,14 @@
   }
   function veldHtml(s, wie) {
     const ops = s.api && s.api.opstelling; if (!ops) return "";
+    const b = beurt(s), wacht = !!(b && b.wie !== wie);
     const T = { thuis: ops[s.api.thuis.id], uit: ops[s.api.uit.id] };
     if (!T.thuis || !T.uit) return "";
     const bezet = { thuis: {}, uit: {} }; Object.entries(s.keuzes || {}).forEach(([n, k]) => ["thuis", "uit"].forEach(kant => lijstVan(k[kant]).forEach(p => { bezet[kant][String(p.id)] = n; })));
     const max = s.perTeam || 1, start = gestart(s);
     const speler = (kant, p, x, y, keeper) => {
       const door = bezet[kant][String(p.id)], vanMij = door === wie, mijnAantal = lijstVan(keuzeVan(s, wie)[kant]).length;
-      const dicht = (door && !vanMij) || (start && !vanMij && mijnAantal >= max);
+      const dicht = (door && !vanMij) || (start && !vanMij && mijnAantal >= max) || (wacht && !vanMij) || (b && vanMij) || (b && !vanMij && mijnAantal >= max);
       const k = (keeper ? T[kant].keeper : T[kant].kleur) || {};
       const shirt = hex(k.shirt) || (kant === "thuis" ? "#163650" : "#f2f5f7"), nr = hex(k.nummer) || (kant === "thuis" ? "#ffffff" : "#163650");
       return `<button type="button" class="ws-man${vanMij ? " gekozen" : ""}${door && !vanMij ? " bezet" : ""}" style="left:${x}%;top:${y}%" data-kies="${kant}" data-id="${esc(p.id)}" data-naam="${esc(p.naam)}" ${dicht ? "disabled" : ""} aria-pressed="${vanMij}" aria-label="${esc(p.naam)}${door ? `, gekozen door ${esc(door)}` : ""}">
@@ -281,7 +303,7 @@
       return rijen.map((rij, i) => { const stap = 38 / Math.max(1, n - 1), y = kant === "thuis" ? 95 - i * stap : 5 + i * stap;
         return rij.map((p, j) => { const x = kant === "thuis" ? (j + .5) / rij.length * 100 : 100 - (j + .5) / rij.length * 100; return speler(kant, p, 6 + x * .88, y, i === 0); }).join(""); }).join(""); };
     const bank = kant => T[kant].bank.length ? `<details class="ws-bank"><summary>Wissels ${esc(teams(s)[kant === "thuis" ? 0 : 1])} (${T[kant].bank.length})</summary><div class="ws-sps">${T[kant].bank.map(p => {
-      const door = bezet[kant][String(p.id)], vanMij = door === wie, dicht = (door && !vanMij) || (start && !vanMij && lijstVan(keuzeVan(s, wie)[kant]).length >= max);
+      const door = bezet[kant][String(p.id)], vanMij = door === wie, dicht = (door && !vanMij) || (start && !vanMij && lijstVan(keuzeVan(s, wie)[kant]).length >= max) || (wacht && !vanMij) || (b && vanMij) || (b && !vanMij && lijstVan(keuzeVan(s, wie)[kant]).length >= max);
       return `<button type="button" class="ws-sp${vanMij ? " gekozen" : ""}" data-kies="${kant}" data-id="${esc(p.id)}" data-naam="${esc(p.naam)}" ${dicht ? "disabled" : ""} aria-pressed="${vanMij}"><span class="ws-nr">${esc(p.nr ?? "")}</span><span>${esc(p.naam)}</span>${door ? `<small>${esc(door === ik() ? "Jij" : door)}</small>` : ""}</button>`; }).join("")}</div></details>` : "";
     const kop = kant => `<div class="ws-vkop">${logo(s, kant)}<b>${esc(teams(s)[kant === "thuis" ? 0 : 1])}</b>${T[kant].formatie ? `<span>${esc(T[kant].formatie)}</span>` : ""}<span class="ws-teller">${lijstVan(keuzeVan(s, wie)[kant]).length}/${max}</span></div>`;
     return `<div class="ws-veldwrap">${kop("uit")}
@@ -320,8 +342,8 @@
     const regel = it => { const r = REGELS[it.soort] || {};
       const wieTekst = it.wie.map(w => `<b>${esc(w.naam)}</b> ${w.wissel ? `krijgt ${esc(w.wissel)} en trekt ${bak(w.trek)}` : w.uit ? `mag ${bak(w.uit)} uitdelen` : `moet ${bak(w.trek)} trekken`}`).join(", ");
       const wat = s.sport === "darts" ? `Leg voor ${esc(s.darters[it.darter])}${it.set ? ` <small>(set ${it.set})</small>` : ""}` : `${r.tekst}: ${esc(it.naam || "onbekend")}`;
-      return `<li class="${it.verborgen ? "ws-verborgen" : ""}"><span class="ws-min">${it.min ? `${it.min}${it.extra ? "+" + it.extra : ""}′` : esc(tijd(it.gezien))}</span><span class="ws-ic" aria-hidden="true">${r.ic}</span>
-        <span class="ws-wat">${wat}${it.bron === "hand" ? ` <small>door ${esc(it.door)}</small>` : ""}<br><small>${it.verborgen ? "Telt niet mee" : wieTekst || "Niemand had deze gekozen"}</small></span>
+      return `<li class="${it.verborgen || it.varWeg ? "ws-verborgen" : ""}"><span class="ws-min">${it.min ? `${it.min}${it.extra ? "+" + it.extra : ""}′` : esc(tijd(it.gezien))}</span><span class="ws-ic" aria-hidden="true">${r.ic}</span>
+        <span class="ws-wat">${wat}${it.bron === "hand" ? ` <small>door ${esc(it.door)}</small>` : ""}<br><small>${it.verborgen ? "Telt niet mee" : it.varWeg ? "Afgekeurd door de VAR, telt niet mee" : it.soort === "var" ? (it.doel ? "De goal hierboven telt niet meer" : "Geen goal gevonden om af te keuren") : wieTekst || "Niemand had deze gekozen"}</small></span>
         <button type="button" class="ws-weg" data-weg="${esc(it.id)}" aria-label="${it.bron === "hand" ? "Weghalen" : it.verborgen ? "Weer mee laten tellen" : "Niet mee laten tellen"}">${it.verborgen ? "↺" : "✕"}</button></li>`; };
     const keuze = !wie ? `<p class="ws-leeg">Voeg eerst deelnemers toe.</p>` : s.sport === "darts"
       ? `<div class="ws-darters">${s.darters.map((d, i) => `<button type="button" class="ws-darter${k.darter === i ? " gekozen" : ""}" data-darter="${i}" aria-pressed="${k.darter === i}" ${gestart(s) && k.darter != null && k.darter !== i ? "disabled" : ""}><b>${esc(d)}</b><small>${mee.filter(n => s.keuzes[n].darter === i).map(esc).join(", ") || "Nog niemand"}</small></button>`).join("")}</div>`
@@ -337,7 +359,13 @@
     const inst = !gestart(s) ? `<div class="ws-inst">${s.sport === "voetbal" ? `<label>Spelers per team<select data-inst="perTeam">${[1, 2, 3].map(n => `<option value="${n}"${(s.perTeam || 1) === n ? " selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}
       <label>Spelen op<select data-inst="modus"><option value="online"${s.modus !== "een" ? " selected" : ""}>Ieder op eigen telefoon</option><option value="een"${s.modus === "een" ? " selected" : ""}>Eén telefoon</option></select></label></div>` : "";
     const huidigTekst = (n, kant) => { const h = (B.huidig[n] || {})[kant] || []; return h.map(p => esc(p.nuNaam) + (p.nu !== p.id ? ` <small>(voor ${esc(p.naam)})</small>` : "")).join(", ") || "–"; };
-    const kiezen = magMee() ? `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Op wie zet je in?" : (s.perTeam || 1) > 1 ? `Kies van elk team ${s.perTeam} spelers` : "Kies van elk team één speler"}${wie && wie !== ik() ? ` <span class="ws-voor">voor ${esc(wie)}</span>` : ""}</h2>${deelnemersHtml(s, wie)}${keuze}
+    const B2 = beurt(s), mag2 = s.sport === "voetbal" && !gestart(s) && mee.length >= 2;
+    const beurtHtml = !mag2 && !B2 ? "" : B2 ? `<div class="ws-beurt" role="status"><div><small>Aan de beurt (ronde ${B2.ronde} van ${B2.rondes})</small><b>${esc(B2.wie === ik() ? "Jij!" : B2.wie)}</b></div>
+        <ol class="ws-volg">${s.volgorde.map(n => `<li class="${n === B2.wie ? "nu" : ""}">${esc(n)}</li>`).join("")}</ol>
+        ${B2.wie !== wie && !kiesbaar(s).includes(B2.wie) ? `<p class="ws-uitleg">Wacht tot ${esc(B2.wie)} gekozen heeft.</p>` : ""}
+        <button type="button" class="ws-beurtstop" data-beurtstop>Stoppen met om de beurt kiezen</button></div>`
+      : `<button type="button" class="ws-chwazi" data-chwazi><span aria-hidden="true">☝️</span><span><b>Om de beurt kiezen</b><small>Kamelen-Chwazi wijst aan wie als eerste kiest</small></span></button>`;
+    const kiezen = magMee() ? `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Op wie zet je in?" : (s.perTeam || 1) > 1 ? `Kies van elk team ${s.perTeam} spelers` : "Kies van elk team één speler"}${wie && wie !== ik() ? ` <span class="ws-voor">voor ${esc(wie)}</span>` : ""}</h2>${deelnemersHtml(s, wie)}${beurtHtml}${keuze}
         ${mee.length ? `<button type="button" class="btn ws-klaarknop" data-dash="1">✓ Klaar met kiezen: naar het dashboard</button>` : ""}</section>` : `<p class="ws-leeg">Log in met je eigen code om mee te doen.</p>`;
     const gebeurt = `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Legs" : "Gebeurtenissen"}</h2>${invoer}
         ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? "Nog geen legs." : "Nog geen goals of kaarten."}</p>`}</section>`;
@@ -420,6 +448,73 @@
     return opt.join("");
   }
 
+  /* ---------- Kamelen-Chwazi: wie kiest als eerste? ----------
+     Iedereen legt een vinger op het scherm; na 3 seconden stilte verdwijnen de bolletjes één voor één,
+     tot er één blijft staan. Daarna tik je aan van wie dat bolletje is. */
+  function chwazi(s) {
+    const mee = Object.keys(s.keuzes || {});
+    const veld = document.createElement("div"); veld.className = "pong-veld ws-chwazi-veld";
+    veld.innerHTML = `<div class="pong-tekst" aria-live="polite"></div><button type="button" class="pong-sluit" aria-label="Sluiten">×</button>
+      <div class="pong-balk"><button type="button" class="btn mx-big pong-alt" data-cw="modus">Om de beurt tikken</button></div>`;
+    document.body.appendChild(veld); document.body.classList.add("pong-actief");
+    const tekst = veld.querySelector(".pong-tekst"), knop = veld.querySelector("[data-cw=modus]");
+    const vingers = new Map(); let fase = "wachten", timer = null, modus = "vingers", nr = 0;
+    const zet = t => { tekst.textContent = t; };
+    const stand = () => { if (fase !== "wachten" && fase !== "aftellen") return; const n = vingers.size;
+      if (modus === "tikken") { zet(n === 0 ? "Tik om de beurt één keer op het scherm" : `${n} ${n === 1 ? "speler" : "spelers"} · volgende, of tik op Kies`); knop.textContent = "Kies"; knop.disabled = n < 2; return; }
+      zet(n === 0 ? "Leg allemaal één vinger op het scherm" : n === 1 ? "Nog minstens één vinger…" : `${n} spelers · niet bewegen…`); };
+    const bol = (x, y) => { const el = document.createElement("div"); el.className = "pong-bol";
+      el.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring" cx="60" cy="60" r="54"/></svg><span class="pong-label"></span>`;
+      el.style.transform = `translate(${x - 60}px, ${y - 60}px)`; veld.appendChild(el); return el; };
+    const herstart = () => { clearTimeout(timer); if (fase !== "wachten" && fase !== "aftellen") return; vingers.forEach(v => v.el.classList.remove("telt"));
+      if (vingers.size >= 2) { fase = "aftellen"; void veld.offsetWidth; vingers.forEach(v => v.el.classList.add("telt")); timer = setTimeout(afvallen, 3000); } else fase = "wachten"; stand(); };
+    function afvallen() {
+      fase = "afvallen"; zet("En de eerste is…"); knop.hidden = true;
+      const ids = [...vingers.keys()]; for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+      vingers.forEach(v => v.el.classList.remove("telt"));
+      const weg = ids.slice(0, -1), blijft = ids[ids.length - 1];
+      weg.forEach((id, i) => setTimeout(() => { const v = vingers.get(id); if (v) { v.el.classList.add("cw-weg"); setTimeout(() => v.el.remove(), 450); } try { navigator.vibrate?.(15); } catch {} }, 500 + i * 550));
+      setTimeout(() => { const v = vingers.get(blijft); fase = "klaar";
+        v.el.classList.add("team"); v.el.style.setProperty("--kleur", "#f08c1c"); v.el.querySelector(".pong-label").textContent = "Jij kiest eerst!";
+        zet("Van wie is dit bolletje?"); try { navigator.vibrate?.([80, 50, 80]); } catch {}
+        const lijst = document.createElement("div"); lijst.className = "ws-cw-namen";
+        lijst.innerHTML = mee.map(n => `<button type="button" class="ws-naam" data-cwnaam="${esc(n)}">${esc(n)}</button>`).join("");
+        veld.appendChild(lijst); }, 500 + weg.length * 550 + 300);
+    }
+    function sluit() { clearTimeout(timer); veld.remove(); document.body.classList.remove("pong-actief"); }
+    veld.addEventListener("pointerdown", e => {
+      if (e.target.closest(".pong-sluit, .pong-balk, .ws-cw-namen")) return;
+      e.preventDefault(); if (fase !== "wachten" && fase !== "aftellen") return;
+      if (modus === "tikken") {
+        for (const [id, v] of vingers) if (Math.hypot(v.x - e.clientX, v.y - e.clientY) < 50) { v.el.remove(); vingers.delete(id); return stand(); }
+        if (vingers.size >= 12) return;
+        const el = bol(e.clientX, e.clientY); el.classList.add("vast"); el.querySelector(".pong-label").textContent = String(vingers.size + 1);
+        vingers.set("t" + (++nr), { x: e.clientX, y: e.clientY, el }); try { navigator.vibrate?.(20); } catch {} return stand();
+      }
+      if (vingers.size >= 12) return;
+      veld.setPointerCapture?.(e.pointerId); vingers.set(e.pointerId, { x: e.clientX, y: e.clientY, el: bol(e.clientX, e.clientY) }); herstart();
+    });
+    veld.addEventListener("pointermove", e => { if (modus === "tikken") return; const v = vingers.get(e.pointerId); if (!v) return; v.x = e.clientX; v.y = e.clientY; v.el.style.transform = `translate(${v.x - 60}px, ${v.y - 60}px)`; });
+    const los = e => { if (modus === "tikken" || fase === "afvallen" || fase === "klaar") return; const v = vingers.get(e.pointerId); if (!v) return; v.el.remove(); vingers.delete(e.pointerId); herstart(); };
+    veld.addEventListener("pointerup", los); veld.addEventListener("pointercancel", los); veld.addEventListener("contextmenu", e => e.preventDefault());
+    veld.addEventListener("click", async e => {
+      if (e.target.closest(".pong-sluit")) return sluit();
+      if (e.target.closest("[data-cw=modus]")) {
+        if (modus === "vingers") { modus = "tikken"; vingers.forEach(v => v.el.remove()); vingers.clear(); fase = "wachten"; return stand(); }
+        if (vingers.size >= 2) { clearTimeout(timer); return afvallen(); }
+      }
+      const n = e.target.closest("[data-cwnaam]"); if (!n) return;
+      /* Volgorde: de winnaar eerst, daarna de rest in de volgorde van de deelnemerslijst */
+      const i = mee.indexOf(n.dataset.cwnaam), volgorde = [...mee.slice(i), ...mee.slice(0, i)];
+      sluit();
+      const heeft = mee.some(x => lijstVan(keuzeVan(s, x).thuis).length || lijstVan(keuzeVan(s, x).uit).length);
+      if (heeft && !(window.kamelenVraag ? await window.kamelenVraag("Om de beurt kiezen begint opnieuw: alle keuzes van dit spel worden gewist. Doorgaan?", { ja: "Doorgaan" }) : confirm("Alle keuzes worden gewist. Doorgaan?"))) return;
+      await post({ type: "ws-volgorde", id: s.id, volgorde }, sp => { sp.volgorde = volgorde; sp.volgordeStart = 0; Object.values(sp.keuzes).forEach(k => { k.thuis = []; k.uit = []; }); });
+      toast(`${volgorde[0]} kiest als eerste`); teken();
+    });
+    stand();
+  }
+
   /* ---------- Nieuw spel maken ---------- */
   async function maakVoetbal() {
     const m = document.getElementById("ws-maak");
@@ -432,10 +527,11 @@
     const BEKEND = /Eredivisie|Premier League|La Liga|Serie A|Bundesliga|Ligue 1|Champions League|Europa League|Conference League|KNVB|Keuken|Eerste Divisie|World Cup|Euro|Nations League|FA Cup|DFB|Copa del Rey|Coppa/i;
     const rij = w => `<button type="button" class="ws-wed" data-fixture="${w.id}" data-thuis="${esc(w.thuis)}" data-uit="${esc(w.uit)}" data-comp="${esc(w.competitie)}" data-startt="${esc(w.start)}" data-zoek="${esc((w.thuis + " " + w.uit + " " + w.competitie + " " + w.land).toLowerCase())}">
       <span class="ws-wt">${esc(tijd(w.start))}</span><span><b>${esc(w.thuis)} – ${esc(w.uit)}</b><small>${esc(w.competitie)}${w.land ? ` · ${esc(w.land)}` : ""}</small></span></button>`;
-    const top = lijst.filter(w => BEKEND.test(w.competitie)), rest = lijst.filter(w => !BEKEND.test(w.competitie));
+    const fav = w => favVoetbal(w), favs = lijst.filter(fav);
+    const top = lijst.filter(w => !fav(w) && BEKEND.test(w.competitie)), rest = lijst.filter(w => !fav(w) && !BEKEND.test(w.competitie));
     m.querySelector(".ws-maakin").innerHTML = `<h2 class="ws-kop">Welke wedstrijd?</h2>
       <input type="search" class="ws-zoek" id="ws-zoek" placeholder="Zoek op team of competitie" aria-label="Zoek een wedstrijd" autocomplete="off">
-      <div class="ws-weds" id="ws-weds">${top.map(rij).join("")}${rest.length ? `<details class="ws-meer"><summary>Andere competities (${rest.length})</summary>${rest.map(rij).join("")}</details>` : ""}${!lijst.length ? `<p class="ws-leeg">Vandaag geen wedstrijden meer gevonden.</p>` : ""}</div>${hand}`;
+      <div class="ws-weds" id="ws-weds">${favs.length ? `<p class="ws-wkop">⭐ Favorieten</p>${favs.map(rij).join("")}${top.length ? `<p class="ws-wkop">Populair</p>` : ""}` : ""}${top.map(rij).join("")}${rest.length ? `<details class="ws-meer"><summary>Andere competities (${rest.length})</summary>${rest.map(rij).join("")}</details>` : ""}${!lijst.length ? `<p class="ws-leeg">Vandaag geen wedstrijden meer gevonden.</p>` : ""}</div>${hand}`;
   }
   async function maakDarts() {
     const m = document.getElementById("ws-maak");
@@ -447,9 +543,9 @@
     const plek = m.querySelector(".ws-maakin"); if (!plek) return;
     if (!r || !r.ok) { plek.innerHTML = `<h2 class="ws-kop">Welke darters?</h2>${r && r.fout && r.fout !== "geen-sleutel" ? `<p class="ws-uitleg">Live darts lukte niet: ${esc(r.fout)}</p>` : ""}${hand}`; return; }
     const volg = { live: 0, scheduled: 1 };
-    const lijst = r.wedstrijden.filter(w => w.status === "live" || w.status === "scheduled").sort((x, y) => (volg[x.status] - volg[y.status]) || new Date(x.start) - new Date(y.start));
+    const lijst = r.wedstrijden.filter(w => w.status === "live" || w.status === "scheduled").sort((x, y) => (favDarts(y) - favDarts(x)) || (volg[x.status] - volg[y.status]) || new Date(x.start) - new Date(y.start));
     const rij = w => `<button type="button" class="ws-wed" data-flash="${esc(w.id)}" data-a="${esc(w.a)}" data-b="${esc(w.b)}" data-comp="${esc(w.comp)}" data-startt="${esc(w.start)}" data-zoek="${esc((w.a + " " + w.b + " " + w.comp).toLowerCase())}">
-      <span class="ws-wt">${w.status === "live" ? '<b class="ws-livetag">LIVE</b>' : esc(tijd(w.start))}</span><span><b>${esc(w.a)} – ${esc(w.b)}</b><small>${esc(w.comp)}${w.status === "live" ? ` · ${w.format === "sets" ? `${w.hs ?? 0}–${w.as ?? 0} in sets` : `${w.hl ?? 0}–${w.al ?? 0} in legs`}` : ""}</small></span></button>`;
+      <span class="ws-wt">${w.status === "live" ? '<b class="ws-livetag">LIVE</b>' : esc(tijd(w.start))}</span><span><b>${favDarts(w) ? "⭐ " : ""}${esc(w.a)} – ${esc(w.b)}</b><small>${esc(w.comp)}${w.status === "live" ? ` · ${w.format === "sets" ? `${w.hs ?? 0}–${w.as ?? 0} in sets` : `${w.hl ?? 0}–${w.al ?? 0} in legs`}` : ""}</small></span></button>`;
     plek.innerHTML = `<h2 class="ws-kop">Welke partij?</h2>
       <input type="search" class="ws-zoek" id="ws-zoek" placeholder="Zoek op darter of toernooi" aria-label="Zoek een dartspartij" autocomplete="off">
       <div class="ws-weds">${lijst.map(rij).join("") || `<p class="ws-leeg">Vandaag geen dartspartijen meer gevonden.</p>`}</div>
@@ -460,7 +556,19 @@
       <label>Spelen op<select id="ws-modus"><option value="online">Ieder op eigen telefoon</option><option value="een">Eén telefoon</option></select></label>
       ${sport === "voetbal" ? `<label>Spelers per team<select id="ws-per"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>` : ""}</div>`;
   }
+  /* ---------- Favorieten: Nederlandse clubs, Oranje, Nederlandse darters, en wat jullie eerder kozen ---------- */
+  const FAV = "kamelen-ws-fav";
+  const eerder = () => { try { return JSON.parse(localStorage.getItem(FAV) || "[]"); } catch { return []; } };
+  const onthoud = namen => { try { const l = eerder(); namen.filter(Boolean).forEach(n => { const i = l.indexOf(n); if (i >= 0) l.splice(i, 1); l.unshift(n); }); localStorage.setItem(FAV, JSON.stringify(l.slice(0, 30))); } catch {} };
+  const NL_CLUBS = /\b(Ajax|PSV|Feyenoord|AZ|Twente|Utrecht|Heerenveen|Vitesse|Groningen|Sparta Rotterdam|NEC|Go Ahead Eagles|Heracles|PEC Zwolle|Fortuna Sittard|Willem II|NAC|RKC|Excelsior|Almere City|Cambuur|Roda|De Graafschap|ADO Den Haag|Volendam|Telstar)\b/i;
+  function favVoetbal(w) {
+    const teams = [w.thuis, w.uit], l = eerder();
+    return teams.some(t => /^Netherlands( W)?$/i.test(t) || l.includes(t)) || (w.land === "Netherlands") || teams.some(t => NL_CLUBS.test(t || ""));
+  }
+  const NL_DARTERS = /(van Gerwen|van Veen|Noppert|van Duijvenbode|Wattimena|Doets|Nijman|Zonneveld|van Barneveld|van der Voort|van der Velde|Jansen D|Kleermaker|Kist|Klaasen|Kuivenhoven|Landman|van der Wal|Dekker C|Pruim|van Leuven|Plaisier|de Zwaan|Hendriks|Vos|Mansell|Geeraets|Meulenkamp|de Vos|van Dongen|Bakker|Langendorf)/i;
+  const favDarts = w => (NL_DARTERS.test(w.a || "") || NL_DARTERS.test(w.b || "") || eerder().some(n => n === w.a || n === w.b)) ? 1 : 0;
   async function start(body) {
+    onthoud(body.sport === "darts" ? [body.a, body.b] : [body.thuis, body.uit]);
     if (bezig) return; bezig = true;
     body.modus = (document.getElementById("ws-modus") || {}).value || "online";
     body.perTeam = Number((document.getElementById("ws-per") || {}).value || 1);
@@ -482,12 +590,16 @@
     const s = S.spellen.find(x => x.id === open); if (!s || bezig) return;
     if (t.dataset.voor) { voorPer[s.id] = t.dataset.voor; teken(); return; }
     const doe = async body => { bezig = true; t.disabled = true; try { const r = await post({ id: s.id, ...body }); if (r && !r.ok && !r.fout) toast("Dat lukte niet. Probeer het nog eens."); } catch { toast("Geen verbinding."); } bezig = false; teken(); };
+    if (t.hasAttribute("data-chwazi")) return chwazi(s);
+    if (t.hasAttribute("data-beurtstop")) return doe({ type: "ws-volgorde", volgorde: null });
     if (t.dataset.dash != null) { zetDash(s, t.dataset.dash === "1"); teken(); scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (t.hasAttribute("data-paneel")) { paneel[s.id] = !(paneel[s.id] ?? (s.modus === "een" && !Object.keys(s.keuzes || {}).length)); teken(); return; }
     const wie = voor(s);
     if (t.dataset.kies) { if (!wie) return toast("Voeg eerst deelnemers toe");
       const al = lijstVan(keuzeVan(s, wie)[t.dataset.kies]).some(p => String(p.id) === t.dataset.id); if (al && gestart(s)) return toast("De wedstrijd is begonnen: die keuze ligt vast");
-      const kant = t.dataset.kies, id = t.dataset.id;
+      const kant = t.dataset.kies, id = t.dataset.id; const bb = beurt(s);
+      if (bb && bb.wie !== wie) return toast(`${bb.wie} is aan de beurt`);
+      if (bb && lijstVan(keuzeVan(s, wie)[kant]).some(p => String(p.id) === id)) return toast("Bij om de beurt kiezen blijft een gekozen speler staan");
       return post({ type: "ws-kies", id: s.id, voor: wie, kant, speler: id, naam: t.dataset.naam }, sp => {
         const k = sp.keuzes[wie] || (sp.keuzes[wie] = {}); let l = lijstVan(k[kant]); const max = sp.perTeam || 1;
         if (l.some(p => String(p.id) === id)) l = l.filter(p => String(p.id) !== id);
@@ -538,6 +650,11 @@
   try { const c = JSON.parse(localStorage.getItem("kamelen-ws") || "null"); if (c && c.spellen) S = { ...c, geladen: false }; } catch {}
   let klok = null;
   const zichtbaar = () => document.body.dataset.page === "wspel" && !document.hidden;
+  let snel = null;
+  setInterval(() => { /* tijdens om de beurt kiezen elke 5 seconden kijken of jij aan de beurt bent */
+    const s = open && S.spellen.find(x => x.id === open); const b = s && beurt(s);
+    if (b && zichtbaar() && !bezig && !inRij) { const was = snel; snel = b.wie + b.gedaan; laad(true).then(() => { const n = beurt(S.spellen.find(x => x.id === open) || {}); if (n && n.wie === ik() && was && was !== n.wie + n.gedaan) { toast("Jij bent aan de beurt!"); try { navigator.vibrate && navigator.vibrate([100, 60, 100]); } catch {} } }); }
+  }, 5000);
   function plan() { clearInterval(klok); klok = null; if (zichtbaar()) { laad(true); klok = setInterval(() => { if (zichtbaar() && !bezig && !inRij && !box.contains(document.activeElement && document.activeElement.matches("input,select") ? document.activeElement : null)) laad(true); }, 30000); } }
   addEventListener("hashchange", () => setTimeout(plan, 50));
   document.addEventListener("visibilitychange", plan);

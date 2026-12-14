@@ -775,6 +775,10 @@ function wsPost_(d, ik) {
   if (t === "ws-kies") {
     /* "voor": kiezen namens iemand anders (spelen op één telefoon, of iemand zonder telefoon) */
     const wie = String(d.voor || ik).trim().slice(0, 40) || ik;
+    /* Om de beurt kiezen: alleen wie aan de beurt is, en een gekozen speler blijft staan */
+    const beurt = wsBeurt_(s);
+    if (beurt && s.sport === "voetbal") { if (beurt.wie !== wie) return { ok: false, fout: "beurt", wie: beurt.wie };
+      if (wsLijstVan_((s.keuzes[wie] || {})[d.kant === "uit" ? "uit" : "thuis"]).some(p => String(p.id) === String(d.speler))) return { ok: false, fout: "beurtvast" }; }
     const mijn = s.keuzes[wie] || (s.keuzes[wie] = {});
     if (s.sport === "darts") { if (gestart && mijn.darter != null) return { ok: false, fout: "vast" }; mijn.darter = d.darter === 1 ? 1 : 0; mijn.sinds = new Date().toISOString(); }
     else {
@@ -796,6 +800,15 @@ function wsPost_(d, ik) {
     if (d.weg) { const k = s.keuzes[naam]; const heeft = k && (k.darter != null || wsLijstVan_(k.thuis).length || wsLijstVan_(k.uit).length);
       if (heeft && gestart) return { ok: false, fout: "vast" }; delete s.keuzes[naam]; }
     else if (!s.keuzes[naam]) s.keuzes[naam] = naam === ik ? {} : { los: true };   /* los: toegevoegd door iemand anders (zonder eigen telefoon) */
+    wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
+  }
+  if (t === "ws-volgorde") {
+    /* Kiesvolgorde (na Kamelen-Chwazi): de eerste kiest eerst, daarna heen en weer (1-2-3-3-2-1) */
+    if (gestart) return { ok: false, fout: "vast" };
+    if (!d.volgorde) { delete s.volgorde; }
+    else { const v = (d.volgorde || []).map(n => String(n).slice(0, 40)).filter(n => s.keuzes[n]); if (v.length < 2) return { ok: false, fout: "te-weinig" };
+      /* Iedereen begint opnieuw met kiezen, zodat de beurten eerlijk zijn */
+      s.volgorde = v; s.volgordeStart = 0; Object.keys(s.keuzes).forEach(n => { s.keuzes[n].thuis = []; s.keuzes[n].uit = []; }); }
     wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
   }
   if (t === "ws-instelling") {
@@ -935,4 +948,14 @@ function wsDartsVervers_(spellen) {
     if (j.data && j.data.id) { props.setProperty("WS_APIFY_RUN", j.data.id); props.setProperty("WS_APIFY_START", String(nu)); props.setProperty("WS_APIFY_INPUT", alles ? "all" : "live"); props.deleteProperty("WS_APIFY_ALL"); wsApifyBoek_(1, 0); }
     else props.setProperty("WS_DARTS_FOUT", "Starten mislukt: " + String((j.error && j.error.message) || r.getResponseCode()).slice(0, 150));
   } catch (x) { props.setProperty("WS_DARTS_FOUT", String(x.message || x).slice(0, 200)); }
+}
+
+/* Wie is er aan de beurt bij om de beurt kiezen? (null = geen beurten, of iedereen is klaar) */
+function wsBeurt_(s) {
+  if (!s.volgorde || !s.volgorde.length) return null;
+  const v = s.volgorde, n = v.length, per = (s.perTeam || 1) * 2;
+  const gedaan = Object.keys(s.keuzes).reduce((a, k) => a + wsLijstVan_(s.keuzes[k].thuis).length + wsLijstVan_(s.keuzes[k].uit).length, 0) - (s.volgordeStart || 0);
+  if (gedaan >= n * per) return null;
+  const ronde = Math.floor(gedaan / n), i = gedaan % n;
+  return { wie: v[ronde % 2 ? n - 1 - i : i], ronde: ronde + 1 };
 }
