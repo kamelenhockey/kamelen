@@ -1181,6 +1181,13 @@ dialog.lightbox::backdrop{background:rgba(10,24,36,.9)}
 .qh blockquote::before{content:"“";color:var(--orange)}.qh blockquote::after{content:"”";color:var(--orange)}
 .qh-wie{font-size:.9rem;color:var(--ink-2);font-weight:600}
 .push-card{grid-column:1/-1;padding:16px 20px}
+.cal-home{grid-column:1/-1;position:relative;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:16px 44px 16px 18px}
+.cal-home-ic{font-size:2rem;grid-row:span 2}
+.cal-home h2{font-size:1.05rem;margin:0}.cal-home p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+.cal-home-knoppen{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.cal-home-weg{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer}
+@media (max-width:480px){.cal-home{grid-template-columns:1fr}.cal-home-ic{display:none}.cal-home-knoppen{grid-column:1}}
+
 .push-card.compact{padding:10px 16px;font-size:.88rem;font-weight:600;color:var(--muted)}
 .push-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .push-row p{margin:4px 0 0;color:var(--muted);font-size:.88rem;max-width:62ch}
@@ -2356,6 +2363,12 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
   </section>
   <section class="card quote-home" id="quote-home" data-page="home" aria-label="Quote"></section>
   <section class="card push-card" id="push-card" data-page="home" aria-label="Meldingen"></section>
+  <section class="card cal-home" id="cal-home" data-page="home" aria-labelledby="cal-home-h" hidden>
+    <span class="cal-home-ic" aria-hidden="true">📅</span>
+    <div class="cal-home-tekst"><h2 id="cal-home-h">Wedstrijden in je agenda</h2><p>Alle wedstrijden met tijd en adres. Wordt er een wedstrijd verplaatst, dan verandert hij in je agenda vanzelf mee.</p></div>
+    <div class="cal-home-knoppen"><a class="btn sm" data-cal="webcal" href="#">iPhone-agenda</a><a class="btn sm ghost" data-cal="google" href="#" target="_blank" rel="noopener">Google Agenda</a></div>
+    <button type="button" class="cal-home-weg" aria-label="Verbergen (staat ook bij Wedstrijden)">✕</button>
+  </section>
   <section class="card" id="programma" data-page="wedstrijden" aria-labelledby="h-programma">
     <div class="card-head"><div><h2 id="h-programma">Programma</h2><p>Tik op een wedstrijd voor de voorspelling, op een team voor alle wedstrijden</p></div><div id="prog-toggle"></div></div>
     <details class="cal">
@@ -3885,6 +3898,16 @@ function initAgenda(){
   const w = document.getElementById("cal-webcal"), g = document.getElementById("cal-google");
   if (w) w.href = webcal;
   if (g) g.href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal);
+  /* Ook op het beginscherm, tot je hem wegtikt (of erop tikt om te abonneren) */
+  const home = document.getElementById("cal-home"); if (!home) return;
+  const weg = () => { try { return localStorage.getItem("kamelen-cal-home") === "weg"; } catch { return false; } };
+  home.querySelectorAll("[data-cal=webcal]").forEach(a => { a.href = webcal; });
+  home.querySelectorAll("[data-cal=google]").forEach(a => { a.href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal); });
+  home.hidden = weg();
+  if (!home.dataset.klaar) { home.dataset.klaar = "1";
+    const verberg = () => { try { localStorage.setItem("kamelen-cal-home", "weg"); } catch {} home.hidden = true; };
+    home.querySelector(".cal-home-weg").addEventListener("click", verberg);
+    home.querySelectorAll("[data-cal]").forEach(a => a.addEventListener("click", () => setTimeout(verberg, 1500))); }
 }
 function downloadNextIcs(m){
   const pad = n => String(n).padStart(2, "0");
@@ -4867,12 +4890,12 @@ window.kamelenApi = (vers) => {
     const l = lees(EIGEN) || []; if (!l.includes(naam)) { l.push(naam); try { localStorage.setItem(EIGEN, JSON.stringify(l.slice(-40))); } catch {} } return naam; };
 })();
 </script>
-<script src="mex.js?v=1796958800"></script>
-<script src="wedstrijdspel.js?v=1796958800"></script>
-<script src="toto.js?v=1796958800"></script>
-<script src="pong.js?v=1796958800"></script>
-<script src="pongregels.js?v=1796958800"></script>
-<script src="beerpong.js?v=1796958800"></script>
+<script src="mex.js?v=1796958900"></script>
+<script src="wedstrijdspel.js?v=1796958900"></script>
+<script src="toto.js?v=1796958900"></script>
+<script src="pong.js?v=1796958900"></script>
+<script src="pongregels.js?v=1796958900"></script>
+<script src="beerpong.js?v=1796958900"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4881,19 +4904,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796958800"></script>
-<script src="extra.js?v=1796958800"></script>
-<script src="coach.js?v=1796958800"></script>
-<script src="statistieken.js?v=1796958800"></script>
-<script src="wrapped.js?v=1796958800"></script>
-<script src="race.js?v=1796958800"></script>
-<script src="rad.js?v=1796958800"></script>
-<script src="fotos.js?v=1796958800"></script>
-<script src="quotes.js?v=1796958800"></script>
-<script src="ideeen.js?v=1796958800"></script>
-<script src="seizoen.js?v=1796958800"></script>
-<script src="zege.js?v=1796958800"></script>
-<script src="karavaan.js?v=1796958800"></script>
+<script src="stemmen.js?v=1796958900"></script>
+<script src="extra.js?v=1796958900"></script>
+<script src="coach.js?v=1796958900"></script>
+<script src="statistieken.js?v=1796958900"></script>
+<script src="wrapped.js?v=1796958900"></script>
+<script src="race.js?v=1796958900"></script>
+<script src="rad.js?v=1796958900"></script>
+<script src="fotos.js?v=1796958900"></script>
+<script src="quotes.js?v=1796958900"></script>
+<script src="ideeen.js?v=1796958900"></script>
+<script src="seizoen.js?v=1796958900"></script>
+<script src="zege.js?v=1796958900"></script>
+<script src="karavaan.js?v=1796958900"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4918,7 +4941,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1796958800"></script>
-<script src="push.js?v=1796958800"></script>
+<script src="design-proef.js?v=1796958900"></script>
+<script src="push.js?v=1796958900"></script>
 </body>
 </html>
