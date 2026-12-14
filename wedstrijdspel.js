@@ -393,7 +393,7 @@
           <div class="ws-dteam">${s.api && s.api.uit.logo ? `<img src="${esc(s.api.uit.logo)}" alt="" width="52" height="52">` : `<span class="ws-dlogo" aria-hidden="true">${s.sport === "darts" ? "🎯" : "⚽"}</span>`}<b>${esc(b)}</b></div>
         </div>
         ${recent.length ? `<div class="ws-dnieuw" role="status">${recent.slice(0, 2).map(it => `<span>${REGELS[it.soort].ic} ${esc(it.naam || "")}: ${it.wie.map(w => `<b>${esc(w.naam)}</b> ${w.wissel ? "trekt ½" : w.uit ? `deelt ${bak(w.uit)} uit` : `trekt ${bak(w.trek)}`}`).join(", ")}</span>`).join("")}</div>` : ""}
-        <p class="ws-dbij">${s.api && s.api.bijgewerkt ? `Bijgewerkt ${esc(tijd(s.api.bijgewerkt))} · ververst vanzelf` : ""}</p>
+        <p class="ws-dbij">${s.api && s.api.bijgewerkt ? (eind ? `Eindstand · bijgewerkt ${esc(tijd(s.api.bijgewerkt))}` : `Bijgewerkt ${esc(tijd(s.api.bijgewerkt))} · ververst vanzelf`) : ""}</p>
       </section>
       ${eind && mee.length ? `<section class="card ws-eind"><h2 class="ws-kop">🏁 Eindafrekening</h2><ul>${mee.map(zin).join("")}</ul>
         <p class="ws-uitleg">${(() => { const u = mee.reduce((a, n) => a + st[n].uit, 0), t = mee.reduce((a, n) => a + st[n].trek, 0); return `Samen ${bak(u)} uitgedeeld en ${bak(t)} zelf getrokken.`; })()}</p></section>` : ""}
