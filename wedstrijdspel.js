@@ -359,10 +359,13 @@
     const inst = !gestart(s) ? `<div class="ws-inst">${s.sport === "voetbal" ? `<label>Spelers per team<select data-inst="perTeam">${[1, 2, 3].map(n => `<option value="${n}"${(s.perTeam || 1) === n ? " selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}
       <label>Spelen op<select data-inst="modus"><option value="online"${s.modus !== "een" ? " selected" : ""}>Ieder op eigen telefoon</option><option value="een"${s.modus === "een" ? " selected" : ""}>Eén telefoon</option></select></label></div>` : "";
     const huidigTekst = (n, kant) => { const h = (B.huidig[n] || {})[kant] || []; return h.map(p => esc(p.nuNaam) + (p.nu !== p.id ? ` <small>(voor ${esc(p.naam)})</small>` : "")).join(", ") || "–"; };
-    const magCw = s.sport === "voetbal" && !gestart(s) && mee.length >= 2;
-    const beurtHtml = !magCw ? "" : s.begint ? `<div class="ws-beurt" role="status"><div><small>Mag beginnen met kiezen</small><b>☝️ ${esc(s.begint === ik() ? "Jij!" : s.begint)}</b></div>
-        <p class="ws-uitleg">Daarna gaat het met de klok mee, zoals jullie zitten.</p><button type="button" class="ws-beurtstop" data-chwazi>Opnieuw laten kiezen</button></div>`
-      : `<button type="button" class="ws-chwazi" data-chwazi><span aria-hidden="true">☝️</span><span><b>Wie mag beginnen?</b><small>Kamelen-Chwazi wijst het aan</small></span></button>`;
+    const B2 = beurt(s), magCw = s.sport === "voetbal" && !gestart(s) && mee.length >= 2;
+    const beurtHtml = B2 ? `<div class="ws-beurt" role="status"><div><small>Aan de beurt · ronde ${B2.ronde} van ${B2.rondes}</small><b>${esc(B2.wie === ik() ? "Jij!" : B2.wie)}</b></div>
+        <ol class="ws-volg">${(B2.ronde % 2 ? s.volgorde : [...s.volgorde].reverse()).map(n => `<li class="${n === B2.wie ? "nu" : ""}">${esc(n)}</li>`).join("")}</ol>
+        <p class="ws-uitleg">Kies één speler van een van de twee teams. ${B2.ronde % 2 ? "Met de klok mee" : "Terug, tegen de klok in"}.${B2.wie !== wie && !kiesbaar(s).includes(B2.wie) ? ` Wacht tot ${esc(B2.wie)} gekozen heeft.` : ""}</p>
+        <button type="button" class="ws-beurtstop" data-beurtstop>Stoppen met om de beurt kiezen</button></div>`
+      : !magCw ? "" : s.volgorde ? `<p class="ws-uitleg ws-beurtklaar">✓ Iedereen heeft om de beurt gekozen.</p>`
+      : `<button type="button" class="ws-chwazi" data-chwazi><span aria-hidden="true">☝️</span><span><b>Om de beurt kiezen</b><small>Kamelen-Chwazi wijst aan wie begint, daarna met de klok mee</small></span></button>`;
     const kiezen = magMee() ? `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Op wie zet je in?" : (s.perTeam || 1) > 1 ? `Kies van elk team ${s.perTeam} spelers` : "Kies van elk team één speler"}${wie && wie !== ik() ? ` <span class="ws-voor">voor ${esc(wie)}</span>` : ""}</h2>${deelnemersHtml(s, wie)}${beurtHtml}${keuze}
         ${mee.length ? `<button type="button" class="btn ws-klaarknop" data-dash="1">✓ Klaar met kiezen: naar het dashboard</button>` : ""}</section>` : `<p class="ws-leeg">Log in met je eigen code om mee te doen.</p>`;
     const gebeurt = `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Legs" : "Gebeurtenissen"}</h2>${invoer}
@@ -456,7 +459,7 @@
       <div class="pong-balk"><button type="button" class="btn mx-big pong-alt" data-cw="modus">Om de beurt tikken</button></div>`;
     document.body.appendChild(veld); document.body.classList.add("pong-actief");
     const tekst = veld.querySelector(".pong-tekst"), knop = veld.querySelector("[data-cw=modus]");
-    const vingers = new Map(); let fase = "wachten", timer = null, modus = "vingers", nr = 0;
+    const vingers = new Map(); let fase = "wachten", timer = null, modus = "vingers", nr = 0; const volgorde = [];
     const zet = t => { tekst.textContent = t; };
     const stand = () => { if (fase !== "wachten" && fase !== "aftellen") return; const n = vingers.size;
       if (modus === "tikken") { zet(n === 0 ? "Tik om de beurt één keer op het scherm" : `${n} ${n === 1 ? "speler" : "spelers"} · volgende, of tik op Kies`); knop.textContent = "Kies"; knop.disabled = n < 2; return; }
@@ -473,7 +476,7 @@
       const weg = ids.slice(0, -1), blijft = ids[ids.length - 1];
       weg.forEach((id, i) => setTimeout(() => { const v = vingers.get(id); if (v) { v.el.classList.add("cw-weg"); setTimeout(() => v.el.remove(), 450); } try { navigator.vibrate?.(15); } catch {} }, 500 + i * 550));
       setTimeout(() => { const v = vingers.get(blijft); fase = "klaar";
-        v.el.classList.add("team"); v.el.style.setProperty("--kleur", "#f08c1c"); v.el.querySelector(".pong-label").textContent = "Jij mag beginnen!";
+        v.el.classList.add("team"); v.el.style.setProperty("--kleur", "#f08c1c"); v.el.querySelector(".pong-label").textContent = "Jij begint!";
         zet("Van wie is dit bolletje?"); try { navigator.vibrate?.([80, 50, 80]); } catch {}
         const lijst = document.createElement("div"); lijst.className = "ws-cw-namen";
         lijst.innerHTML = mee.map(n => `<button type="button" class="ws-naam" data-cwnaam="${esc(n)}">${esc(n)}</button>`).join("");
@@ -502,9 +505,19 @@
         if (vingers.size >= 2) { clearTimeout(timer); return afvallen(); }
       }
       const n = e.target.closest("[data-cwnaam]"); if (!n) return;
-      const wie = n.dataset.cwnaam; sluit();
-      await post({ type: "ws-volgorde", id: s.id, begint: wie }, sp => { sp.begint = wie; delete sp.volgorde; });
-      toast(`${wie} mag beginnen`); teken();
+      const wie = n.dataset.cwnaam;
+      if (!volgorde.length) volgorde.push(wie); else if (!volgorde.includes(wie)) volgorde.push(wie);
+      const over = mee.filter(x => !volgorde.includes(x));
+      if (over.length > 1) {
+        zet(`Wie zit er links van ${volgorde[volgorde.length - 1]}? (met de klok mee)`);
+        veld.querySelector(".ws-cw-namen").innerHTML = `<p class="ws-cw-volg">${volgorde.map((x, i) => `${i + 1}. ${esc(x)}`).join(" → ")}</p>` + over.map(x => `<button type="button" class="ws-naam" data-cwnaam="${esc(x)}">${esc(x)}</button>`).join("");
+        return;
+      }
+      volgorde.push(...over); sluit();
+      const heeft = mee.some(x => lijstVan(keuzeVan(s, x).thuis).length || lijstVan(keuzeVan(s, x).uit).length);
+      if (heeft && !(window.kamelenVraag ? await window.kamelenVraag("Om de beurt kiezen begint opnieuw: alle keuzes van dit spel worden gewist. Doorgaan?", { ja: "Doorgaan" }) : confirm("Om de beurt kiezen begint opnieuw: alle keuzes worden gewist. Doorgaan?"))) return;
+      await post({ type: "ws-volgorde", id: s.id, volgorde }, sp => { sp.volgorde = [...volgorde]; sp.volgordeStart = 0; sp.begint = volgorde[0]; Object.values(sp.keuzes).forEach(k => { k.thuis = []; k.uit = []; }); });
+      toast(`${volgorde[0]} begint · daarna met de klok mee`); teken();
     });
     stand();
   }
@@ -585,6 +598,7 @@
     if (t.dataset.voor) { voorPer[s.id] = t.dataset.voor; teken(); return; }
     const doe = async body => { bezig = true; t.disabled = true; try { const r = await post({ id: s.id, ...body }); if (r && !r.ok && !r.fout) toast("Dat lukte niet. Probeer het nog eens."); } catch { toast("Geen verbinding."); } bezig = false; teken(); };
     if (t.hasAttribute("data-chwazi")) return chwazi(s);
+    if (t.hasAttribute("data-beurtstop")) return doe({ type: "ws-volgorde", volgorde: null });
     if (t.dataset.dash != null) { zetDash(s, t.dataset.dash === "1"); teken(); scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (t.hasAttribute("data-paneel")) { paneel[s.id] = !(paneel[s.id] ?? (s.modus === "een" && !Object.keys(s.keuzes || {}).length)); teken(); return; }
     const wie = voor(s);

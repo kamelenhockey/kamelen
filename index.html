@@ -1973,6 +1973,8 @@ h1,h2,h3{font-family:var(--font-display)}
 .pong-bol.cw-weg{transition:opacity .4s,transform .4s;opacity:0}
 .ws-cw-namen{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;z-index:3}
 .ws-cw-namen .ws-naam{background:#fff;color:var(--ink);border:0;font-weight:700;padding:10px 16px;font-size:.95rem}
+.ws-cw-volg{flex-basis:100%;text-align:center;color:#fff;font-weight:700;margin:0 0 4px;font-size:.9rem}
+.ws-beurtklaar{margin:0 0 10px;color:#1d6b3a;font-weight:700}
 .ws-toast{position:fixed;z-index:9600;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(420px,calc(100vw - 24px));padding:12px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 18px 40px -18px rgba(10,30,50,.6);animation:ws-in .25s ease}
 .ws-toast.weg{opacity:0;transition:opacity .4s}
 @keyframes ws-in{from{opacity:0;transform:translate(-50%,-8px)}}
@@ -4865,12 +4867,12 @@ window.kamelenApi = (vers) => {
     const l = lees(EIGEN) || []; if (!l.includes(naam)) { l.push(naam); try { localStorage.setItem(EIGEN, JSON.stringify(l.slice(-40))); } catch {} } return naam; };
 })();
 </script>
-<script src="mex.js?v=1796958700"></script>
-<script src="wedstrijdspel.js?v=1796958700"></script>
-<script src="toto.js?v=1796958700"></script>
-<script src="pong.js?v=1796958700"></script>
-<script src="pongregels.js?v=1796958700"></script>
-<script src="beerpong.js?v=1796958700"></script>
+<script src="mex.js?v=1796958800"></script>
+<script src="wedstrijdspel.js?v=1796958800"></script>
+<script src="toto.js?v=1796958800"></script>
+<script src="pong.js?v=1796958800"></script>
+<script src="pongregels.js?v=1796958800"></script>
+<script src="beerpong.js?v=1796958800"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4879,19 +4881,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796958700"></script>
-<script src="extra.js?v=1796958700"></script>
-<script src="coach.js?v=1796958700"></script>
-<script src="statistieken.js?v=1796958700"></script>
-<script src="wrapped.js?v=1796958700"></script>
-<script src="race.js?v=1796958700"></script>
-<script src="rad.js?v=1796958700"></script>
-<script src="fotos.js?v=1796958700"></script>
-<script src="quotes.js?v=1796958700"></script>
-<script src="ideeen.js?v=1796958700"></script>
-<script src="seizoen.js?v=1796958700"></script>
-<script src="zege.js?v=1796958700"></script>
-<script src="karavaan.js?v=1796958700"></script>
+<script src="stemmen.js?v=1796958800"></script>
+<script src="extra.js?v=1796958800"></script>
+<script src="coach.js?v=1796958800"></script>
+<script src="statistieken.js?v=1796958800"></script>
+<script src="wrapped.js?v=1796958800"></script>
+<script src="race.js?v=1796958800"></script>
+<script src="rad.js?v=1796958800"></script>
+<script src="fotos.js?v=1796958800"></script>
+<script src="quotes.js?v=1796958800"></script>
+<script src="ideeen.js?v=1796958800"></script>
+<script src="seizoen.js?v=1796958800"></script>
+<script src="zege.js?v=1796958800"></script>
+<script src="karavaan.js?v=1796958800"></script>
 <script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
 <script src="nieuw.js?v=2" defer></script>
 <script>
@@ -4916,7 +4918,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1796958700"></script>
-<script src="push.js?v=1796958700"></script>
+<script src="design-proef.js?v=1796958800"></script>
+<script src="push.js?v=1796958800"></script>
 </body>
 </html>
