@@ -187,14 +187,16 @@
     const e = eigen(), al = e.voorsp?.[sleutel(m)];
     const namen = [...(typeof ROSTER !== "undefined" ? ROSTER : [])];
     const tegen = tegenstander(m);
+    /* Zelfde volgorde als de wedstrijd zelf: thuisploeg links, uitploeg rechts */
+    const thuisOns = isUs(m.thuis);
+    const veldOns = `<label class="tt-f"><span>Kamelen</span><span class="tt-step"><button type="button" data-step="voor" data-d="-1" aria-label="Minder">−</button><input id="tt-voor" type="number" inputmode="numeric" min="0" max="40" value="${al ? al.voor : 0}" aria-label="Doelpunten Kamelen"><button type="button" data-step="voor" data-d="1" aria-label="Meer">+</button></span></label>`;
+    const veldZij = `<label class="tt-f"><span>${esc(tegen)}</span><span class="tt-step"><button type="button" data-step="tegen" data-d="-1" aria-label="Minder">−</button><input id="tt-tegen" type="number" inputmode="numeric" min="0" max="40" value="${al ? al.tegen : 0}" aria-label="Doelpunten ${esc(tegen)}"><button type="button" data-step="tegen" data-d="1" aria-label="Meer">+</button></span></label>`;
     return `<form class="tt-form" id="tt-form" data-key="${esc(sleutel(m))}">
-      ${al ? `<div class="tt-mine">Jouw voorspelling: <b>Kamelen ${al.voor} – ${al.tegen} ${esc(tegen)}</b>. Je kunt hem tot de aftrap aanpassen.</div>` : ""}
+      ${al ? `<div class="tt-mine">Jouw voorspelling: <b>${thuisOns ? `Kamelen ${al.voor} – ${al.tegen} ${esc(tegen)}` : `${esc(tegen)} ${al.tegen} – ${al.voor} Kamelen`}</b>. Je kunt hem tot de aftrap aanpassen.</div>` : ""}
       <div class="tt-fields">
         <div class="tt-f"><span>Naam</span><div class="tt-ik">${esc((window.IK || {}).naam || "")}</div><input type="hidden" id="tt-naam" value="${esc((window.IK || {}).naam || "")}"></div>
         <div class="tt-score">
-          <label class="tt-f"><span>Kamelen</span><span class="tt-step"><button type="button" data-step="voor" data-d="-1" aria-label="Minder">−</button><input id="tt-voor" type="number" inputmode="numeric" min="0" max="40" value="${al ? al.voor : 0}"><button type="button" data-step="voor" data-d="1" aria-label="Meer">+</button></span></label>
-          <span class="tt-dash">–</span>
-          <label class="tt-f"><span>${esc(tegen)}</span><span class="tt-step"><button type="button" data-step="tegen" data-d="-1" aria-label="Minder">−</button><input id="tt-tegen" type="number" inputmode="numeric" min="0" max="40" value="${al ? al.tegen : 0}"><button type="button" data-step="tegen" data-d="1" aria-label="Meer">+</button></span></label>
+          ${thuisOns ? veldOns + `<span class="tt-dash">–</span>` + veldZij : veldZij + `<span class="tt-dash">–</span>` + veldOns}
         </div>
       </div>
       <div class="tt-submit"><button class="btn mx-big" type="submit">${al ? "Voorspelling aanpassen" : "Voorspelling opslaan"}</button><span class="tt-status" id="tt-status" role="status"></span></div>

@@ -281,7 +281,7 @@
     const naam = (window.IK || {}).naam;
     if (!naam || !beschikbaar()) return;
     K = kaarten(naam);
-    if (!K) { alert("Kamelen Wrapped is alleen voor spelers van de selectie."); return; }
+    if (!K) { kamelenMelding("Kamelen Wrapped is alleen voor spelers van de selectie."); return; }
     el = document.createElement("div");
     el.className = "wrapped"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Kamelen Wrapped");
     el.innerHTML = `<div class="wr-balken">${K.map(() => `<span><i></i></span>`).join("")}</div>

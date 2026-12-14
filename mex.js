@@ -269,7 +269,7 @@
     save(); render();
   }
   function melding(tekst) {
-    const R = S.ronde; if (R?.huidig) { R.huidig.berichten.push(tekst); render(); } else alert(tekst.replace(/<[^>]+>/g, ""));
+    const R = S.ronde; if (R?.huidig) { R.huidig.berichten.push(tekst); render(); } else kamelenMelding(tekst.replace(/<[^>]+>/g, ""));
   }
   /* Groot rood knipperend alarm: de 100-man mag niet weg */
   function honderdAlarm(n) {

@@ -83,7 +83,7 @@
     const r = e.target.closest("[data-reactie]");
     if (r) {
       const i = IDEEEN.find(x => x.id === r.dataset.reactie); if (!i) return;
-      const t = prompt("Reactie bij dit idee (leeg = weghalen):", i.reactie || ""); if (t === null) return;
+      const t = await kamelenInvoer("Reactie bij dit idee (leeg = weghalen):", i.reactie || ""); if (t === null) return;
       i.reactie = t.trim(); render();
       post({ type: "beheer", actie: "idee-status", beheercode: beheercode(), id: i.id, reactie: i.reactie }).catch(() => {});
     }

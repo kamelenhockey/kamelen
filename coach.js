@@ -460,7 +460,7 @@ const vraagJa = t => (window.kamelenVraag ? window.kamelenVraag(t) : Promise.res
     const x = e.target.closest("[data-nt-weg]"); if (!x) return;
     if (!await vraagJa("Deze notitie weghalen?")) return;
     const key = x.closest("[data-nt-box]")?.dataset.ntBox; x.disabled = true;
-    try { const r = await post({ type: "notitie", weg: x.dataset.ntWeg }); if (r.ok) verversNotities(key); else { alert(foutTekst(r.fout)); x.disabled = false; } } catch { x.disabled = false; }
+    try { const r = await post({ type: "notitie", weg: x.dataset.ntWeg }); if (r.ok) verversNotities(key); else { kamelenMelding(foutTekst(r.fout)); x.disabled = false; } } catch { x.disabled = false; }
   });
   document.addEventListener("submit", async e => {
     const f = e.target.closest(".nt-vorm"); if (!f) return; e.preventDefault();

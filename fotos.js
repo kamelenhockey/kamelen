@@ -142,13 +142,13 @@
         const tijdelijk = { id: "nieuw-" + Date.now(), foto: f.id, door: (window.IK || {}).naam, tekst, tijd: new Date().toISOString() };
         REACTIES.push(tijdelijk); toon(); dlg.querySelector(".lb-nieuw input")?.focus();
         const r = await post({ type: "reactie", foto: f.id, tekst });
-        if (!r.ok) { REACTIES = REACTIES.filter(x => x !== tijdelijk); toon(); alert("Reageren lukte niet. Misschien moet het script nog bijgewerkt worden."); }
+        if (!r.ok) { REACTIES = REACTIES.filter(x => x !== tijdelijk); toon(); kamelenMelding("Reageren lukte niet. Misschien moet het script nog bijgewerkt worden."); }
         else verversStil();
       }
       if (e.target.dataset.bewerk) {
         const oud = f.bijschrift; f.bijschrift = tekst; bewerk = false; toon(); render();
         const r = await post({ type: "bijschrift", id: f.id, tekst });
-        if (!r.ok) { f.bijschrift = oud; toon(); render(); alert(r.fout === "niet van jou" ? "Alleen wie de foto uploadde kan het bijschrift aanpassen." : "Opslaan lukte niet. Misschien moet het script nog bijgewerkt worden."); }
+        if (!r.ok) { f.bijschrift = oud; toon(); render(); kamelenMelding(r.fout === "niet van jou" ? "Alleen wie de foto uploadde kan het bijschrift aanpassen." : "Opslaan lukte niet. Misschien moet het script nog bijgewerkt worden."); }
       }
     });
     dlg.addEventListener("click", e => {

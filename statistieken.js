@@ -347,6 +347,10 @@
     const tegen = m => isUs(m.thuis) ? m.uit : m.thuis;
     const ik = (window.IK || {}).naam;
 
+    /* Nog aan het laden (het script is traag): dan "laden" laten zien en niet "nog leeg" */
+    const stemLaadt = DATA.kzUitslagen === undefined;
+    const laadKaart = t => `<div class="card empty laadt" aria-busy="true"><span class="laad-stip" aria-hidden="true"></span>${t}…</div>`;
+
     /* Kameel & ezel */
     const kz = DATA.kzUitslagen || [], kf = [];
     if (kz.length) {
@@ -437,15 +441,15 @@
       return [...t.values()].filter(x => x.tot > 0).sort((a, b) => b.tot - a.tot || a.naam.localeCompare(b.naam));
     };
     const kampioen = (sz, soort) => { const e = Object.entries(sz[soort] || {}).filter(([, v]) => v > 0); if (!e.length) return "–"; const m = Math.max(...e.map(([, v]) => v)); return e.filter(([, v]) => v === m).map(([n]) => esc(n)).join(" & ") + ` <small>(${String(m).replace(".", ",")})</small>`; };
-    const hofLijst = (titel, ic, l, eenheid) => `<section class="card hof-kaart"><h3>${ic} ${titel}</h3>${l.length ? `<ol class="hof-lijst">${l.slice(0, 5).map((x, i) => `<li class="${i === 0 ? "hof-een" : ""}${x.naam === ik ? " ik" : ""}"><span class="hof-plek">${["🥇", "🥈", "🥉"][i] || `${i + 1}.`}</span><span class="hof-nm">${esc(x.naam)}</span><b>${String(Math.round(x.tot * 100) / 100).replace(".", ",")}</b><small>${eenheid}</small></li>`).join("")}</ol>` : `<p class="muted">Nog leeg.</p>`}</section>`;
+    const hofLijst = (titel, ic, l, eenheid, laadt) => `<section class="card hof-kaart"><h3>${ic} ${titel}</h3>${l.length ? `<ol class="hof-lijst">${l.slice(0, 5).map((x, i) => `<li class="${i === 0 ? "hof-een" : ""}${x.naam === ik ? " ik" : ""}"><span class="hof-plek">${["🥇", "🥈", "🥉"][i] || `${i + 1}.`}</span><span class="hof-nm">${esc(x.naam)}</span><b>${String(Math.round(x.tot * 100) / 100).replace(".", ",")}</b><small>${eenheid}</small></li>`).join("")}</ol>` : `<p class="muted">${laadt ? "Even laden…" : "Nog leeg."}</p>`}</section>`;
     const hofHtml = `
       <h2 class="stat-h">Hall of Fame</h2>
       <p class="hof-intro">De eeuwige ranglijst van de Kamelen, over ${seizoenen.length === 1 ? "het eerste vastgelegde seizoen" : `${seizoenen.length} seizoenen`} (${seizoenen.map(x => x.seizoen).join(", ")}). Elk nieuw seizoen telt erbij op.</p>
       <div class="hof-grid">
         ${hofLijst("All-time topscorers", "⚽", optel("doelpunten"), "goals")}
         ${hofLijst("Meeste liters in de boetepot", "🍺", optel("liters"), "L")}
-        ${hofLijst("Meeste ezel-titels", "🫏", optel("ezels"), "×")}
-        ${hofLijst("Meeste kameel-titels", "🐪", optel("kamelen"), "×")}
+        ${hofLijst("Meeste ezel-titels", "🫏", optel("ezels"), "×", stemLaadt)}
+        ${hofLijst("Meeste kameel-titels", "🐪", optel("kamelen"), "×", stemLaadt)}
       </div>
       ${seizoenen.length > 1 ? `<section class="card"><div class="card-head"><div><h2>Kampioenen per seizoen</h2></div></div><div class="tablewrap"><table><thead><tr><th>Seizoen</th><th>Topscorer</th><th>Literloser</th><th>Ezel van het seizoen</th></tr></thead><tbody>${[...seizoenen].reverse().map(sz => `<tr><td>${esc(sz.seizoen)}${sz === huidig ? " <small>(loopt)</small>" : ""}</td><td>${kampioen(sz, "doelpunten")}</td><td>${kampioen(sz, "liters")}</td><td>${kampioen(sz, "ezels")}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
 
@@ -455,9 +459,9 @@
       <h2 class="stat-h">Badges</h2>
       ${bHtml}
       <h2 class="stat-h">Kameel &amp; ezel van de dag</h2>
-      ${kf.length ? `<div class="facts">${kf.join("")}</div>` : `<div class="card empty">Zodra de eerste stemming gesloten is, staan hier de kameel- en ezelstatistieken.</div>`}
+      ${kf.length ? `<div class="facts">${kf.join("")}</div>` : stemLaadt ? laadKaart("De stemmen worden opgehaald") : `<div class="card empty">Zodra de eerste stemming gesloten is, staan hier de kameel- en ezelstatistieken.</div>`}
       <h2 class="stat-h">Kamelen-Scorito</h2>
-      ${sf.length ? `<div class="facts">${sf.join("")}</div>` : `<div class="card empty">Na de eerste wedstrijd met voorspellingen verschijnen hier de Scorito-statistieken.</div>`}
+      ${sf.length ? `<div class="facts">${sf.join("")}</div>` : DATA.totoProfiel === undefined ? laadKaart("De voorspellingen worden opgehaald") : `<div class="card empty">Na de eerste wedstrijd met voorspellingen verschijnen hier de Scorito-statistieken.</div>`}
       ${hofHtml}`;
 
     /* Jouw seizoen */

@@ -81,6 +81,12 @@
   /* ================= WAT IS ER NIEUW ================= */
   /* Alleen voor nieuwe onderdelen of grotere updates. Nieuwste bovenaan. "beheer: true" = alleen voor coaches en beheerders. */
   const NIEUWS = [
+    { id: "2026-12-14", titel: "Nieuw in de app", punten: [
+      ["📺", "Wedstrijd kijken", "Kijk je voetbal of darts? Iedereen kiest spelers of een darter, en de app houdt live bij wie moet trekken en wie mag uitdelen. Bij Spellen → Wedstrijd kijken."],
+      ["🎡", "Kamelenrad vernieuwd", "Nieuwe vakken zoals Topscorers delen uit, en dubbel of niks alleen als je zelf moet drinken."],
+      ["🏇", "Kamelen-race", "Zelf namen toevoegen, en met Speel opnieuw meteen nog een race met dezelfde mensen en inzet."],
+      ["📅", "Wedstrijden in je agenda", "Alle wedstrijden vanzelf in je agenda, ook als ze verschuiven. Gespeelde wedstrijden blijven staan, met de uitslag erbij."],
+    ] },
     { id: "2026-11-27", titel: "Nieuw in de app", punten: [
       ["🔍", "Zoeken", "Zoek in één keer door spelers, wedstrijden, teams, quotes, foto's en de regels. Tik op het vergrootglas bovenin (of druk op / op de computer)."],
       ["⚖️", "Spelers vergelijken", "Open een speler bij Spelers en tik op 'Vergelijk met andere speler'."],
@@ -246,7 +252,7 @@ document.addEventListener("click", e => {
     const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     fetch(api, { method: "POST", keepalive: true, body: JSON.stringify({ type: "sessie", naam: (window.IK || {}).naam || "", apparaat: localStorage.getItem("kamelen-apparaat") || "", duur,
       schermen: lijst.map(([p, n]) => p + ":" + n).join(" "), soort: app ? "app" : "browser", scherm: innerWidth < 760 ? "telefoon" : "laptop",
-      design: document.documentElement.classList.contains("nieuw") ? "proef" : "gewoon", beheer: !!localStorage.getItem("kamelen-beheer") }) }).catch(() => {});
+      design: "gewoon", beheer: !!localStorage.getItem("kamelen-beheer") }) }).catch(() => {});
   } catch {} };
   document.addEventListener("visibilitychange", () => { if (zichtbaar()) { start = Date.now(); tel(); } else { actief += Date.now() - start; verstuurSessie(); } });
   addEventListener("pagehide", () => { if (zichtbaar()) { actief += Date.now() - start; start = Date.now(); verstuurSessie(); } });

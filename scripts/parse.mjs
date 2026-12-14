@@ -121,10 +121,15 @@ function vouw(regel) { // max 75 tekens per regel
   while (r.length > 74) { uit.push(r.slice(0, 74)); r = " " + r.slice(74); }
   uit.push(r); return uit.join("\r\n");
 }
-export function maakIcs(programma, ons = /gchc/i, stempel = new Date().toISOString()) {
+/* Agenda-feed: het programma én de gespeelde wedstrijden (die blijven staan, met de uitslag erbij).
+   Zelfde UID als toen hij nog in het programma stond, dus de afspraak wordt in je agenda bijgewerkt en niet verdubbeld. */
+export function maakIcs(programma, ons = /gchc/i, stempel = new Date().toISOString(), uitslagen = []) {
   const dtstamp = stempel.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const ev = programma.filter(w => ons.test(w.thuis + w.uit)).map(w => {
+  const alle = [...uitslagen.filter(w => w.score), ...programma].filter(w => ons.test(w.thuis + w.uit)).sort((x, y) => x.datum.localeCompare(y.datum));
+  const ev = alle.map(w => {
     const thuis = ons.test(w.thuis), tegen = thuis ? w.uit : w.thuis;
+    const [st, su] = String(w.score || "").split("-").map(Number), wij = thuis ? st : su, zij = thuis ? su : st;
+    const uitslag = w.score ? (wij > zij ? "Gewonnen" : wij < zij ? "Verloren" : "Gelijk") : "";
     const uid = `${w.datum}-${w.thuis}-${w.uit}`.replace(/[^A-Za-z0-9-]/g, "") + "@kamelenhockey.github.io";
     const regels = ["BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${dtstamp}`];
     if (w.tijd) {
@@ -137,10 +142,10 @@ export function maakIcs(programma, ons = /gchc/i, stempel = new Date().toISOStri
       const volgende = new Date(Date.UTC(...w.datum.split("-").map((x, i) => i === 1 ? x - 1 : +x)) + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
       regels.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${volgende}`);
     }
-    regels.push(`SUMMARY:${icsTekst(`🐪 ${w.thuis} – ${w.uit}`)}`);
+    regels.push(`SUMMARY:${icsTekst(`🐪 ${w.thuis} – ${w.uit}${w.score ? ` (${w.score})` : ""}`)}`);
     const loc = [w.accommodatie, w.adres].filter(Boolean).join(", ");
     if (loc) regels.push(`LOCATION:${icsTekst(loc)}`);
-    regels.push(`DESCRIPTION:${icsTekst([`${thuis ? "Thuis" : "Uit"} tegen ${tegen}`, w.tijd ? "" : "Aanvangstijd nog niet bekend.", w.veld ? `Veld: ${w.veld}` : "", "https://kamelenhockey.github.io/kamelen/"].filter(Boolean).join("\n"))}`);
+    regels.push(`DESCRIPTION:${icsTekst([uitslag ? `${uitslag}: ${w.thuis} – ${w.uit} ${w.score}` : "", `${thuis ? "Thuis" : "Uit"} tegen ${tegen}`, w.tijd || w.score ? "" : "Aanvangstijd nog niet bekend.", w.veld && !w.score ? `Veld: ${w.veld}` : "", "https://kamelenhockey.github.io/kamelen/"].filter(Boolean).join("\n"))}`);
     regels.push("END:VEVENT");
     return regels.map(vouw).join("\r\n");
   });

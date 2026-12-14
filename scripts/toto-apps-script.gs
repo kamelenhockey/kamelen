@@ -287,6 +287,13 @@ function doGet(e) {
     const abonnementen = pushTab_().getDataRange().getValues().slice(1).map(r => { try { const a = JSON.parse(r[2]); a.naam = String(r[3] || ""); return a; } catch (x) { return null; } }).filter(Boolean);
     return json_({ ok: true, abonnementen });
   }
+  /* Snel: het hoofdantwoord staat een minuut in de cache (elke wijziging via doPost leegt hem meteen).
+     Zonder cache leest dit ruim tien tabbladen en duurt het 5 tot 12 seconden. ?vers=1 slaat de cache over. */
+  const cache = CacheService.getScriptCache();
+  if (!(e && e.parameter && e.parameter.vers)) {
+    const bewaard = cache.get(API_CACHE_);
+    if (bewaard) return ContentService.createTextOutput(bewaard).setMimeType(ContentService.MimeType.JSON);
+  }
   const nu = new Date();
   const dicht = gesloten_();
   const voorspellingen = voorspTab_().getDataRange().getValues().slice(1).map(r => {
@@ -311,8 +318,14 @@ function doGet(e) {
   /* Handmatig afgelaste wedstrijden (door een beheerder of coach gemeld, nog niet op hockey.nl) */
   const afgelast = []; const af = laatstePer_(afgelastTab_(), 1);
   Object.keys(af).forEach(w => { if (af[w].r[3] === "afgelast") afgelast.push({ wedstrijd: w, door: af[w].r[2], tijd: af[w].r[0] }); });
-  return json_({ ok: true, voorspellingen, stemmen, gesloten: dicht, fotos, quotes, profielfotos, ideeen, reacties, bonusvragen, bonusantwoorden, afgelast });
+  const tekst = JSON.stringify({ ok: true, voorspellingen, stemmen, gesloten: dicht, fotos, quotes, profielfotos, ideeen, reacties, bonusvragen, bonusantwoorden, afgelast });
+  /* Niet langer dan een minuut, en nooit voorbij een aftrap: dan moeten de voorspellingen zichtbaar worden */
+  let duur = 60; const volgende = voorspellingen.concat(Object.keys(bonusvragen).map(k => bonusvragen[k])).map(v => new Date(v.aftrap || 0).getTime()).filter(t => t > nu.getTime()).sort((x, y) => x - y)[0];
+  if (volgende) duur = Math.max(1, Math.min(duur, Math.floor((volgende - nu.getTime()) / 1000)));
+  try { if (tekst.length < 90000) cache.put(API_CACHE_, tekst, duur); } catch (x) {}
+  return ContentService.createTextOutput(tekst).setMimeType(ContentService.MimeType.JSON);
 }
+const API_CACHE_ = "api-hoofd";
 
 function doPost(e) {
   try {
@@ -584,7 +597,10 @@ function doPost(e) {
       if (isNaN(aftrap) || aftrap <= new Date()) return json_({ ok: false, fout: "te laat" });
       voorspTab_().appendRow([new Date(), naam, voor, tegen, String(d.wedstrijd || "").slice(0, 120), aftrap.toISOString()]);
       return json_({ ok: true });
-    } finally { lock.releaseLock(); }
+    } finally {
+      try { CacheService.getScriptCache().remove(API_CACHE_); } catch (x) {}   // na elke wijziging: de app haalt meteen de nieuwe stand op
+      lock.releaseLock();
+    }
   } catch (err) {
     return json_({ ok: false, fout: String(err) });
   }

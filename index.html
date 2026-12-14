@@ -176,6 +176,27 @@ main.wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g
 .sub-h{font-family:var(--font-body);font-size:.8rem;font-weight:700;letter-spacing:0;color:var(--muted);margin:0 0 8px}
 .note{font-size:.8rem;color:var(--muted);margin:12px 0 0}
 .empty{background:var(--bg);border:1px dashed #c9d6de;border-radius:var(--r-sm);padding:14px 16px;color:var(--muted);font-size:.92rem}
+#standings tbody tr{cursor:pointer}#standings tbody tr:hover td{background:rgba(240,140,28,.06)}
+/* ---------- Eigen vensters en meldingen (i.p.v. de kale browser-pop-ups) ---------- */
+dialog.kv-vraag{border:0;padding:24px;border-radius:16px;width:min(360px,calc(100vw - 32px));background:var(--surface);color:var(--ink);box-shadow:0 2px 6px rgba(22,54,80,.08),0 28px 56px -22px rgba(10,30,50,.55);animation:kv-in .18s cubic-bezier(.2,.8,.2,1)}
+dialog.kv-vraag::backdrop{background:rgba(10,30,50,.45);animation:kv-fade .18s}
+dialog.kv-vraag p{margin:0 0 16px;font-size:1rem;line-height:1.45}
+dialog.kv-vraag textarea{width:100%;min-height:90px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:1rem;resize:vertical;box-sizing:border-box}
+.kv-knoppen{display:flex;gap:8px;justify-content:flex-end}
+.kv-knoppen .btn{min-width:96px;min-height:40px;justify-content:center}
+.kv-gevaar{background:var(--loss)!important;color:#fff!important}
+dialog.kv-vraag.weg{opacity:0;transform:scale(.97);transition:.18s}
+.kv-meldingen{position:fixed;z-index:9500;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));display:grid;gap:8px;width:min(420px,calc(100vw - 24px));pointer-events:none}
+.kv-melding{pointer-events:auto;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 12px 12px 16px;border-radius:16px;background:var(--ink);color:#fff;font-size:.9rem;line-height:1.4;box-shadow:0 2px 6px rgba(22,54,80,.08),0 28px 56px -22px rgba(10,30,50,.55);animation:kv-in .2s cubic-bezier(.2,.8,.2,1)}
+.kv-melding button{background:none;border:0;color:inherit;opacity:.75;padding:0 4px;min-width:28px;min-height:28px;cursor:pointer;font-size:1.1rem;line-height:1}
+.kv-melding.weg{opacity:0;transform:translateY(-6px);transition:.3s}
+@keyframes kv-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes kv-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog.kv-vraag,.kv-melding{animation:none}}
+details.uitleg{margin-top:10px}details.uitleg summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink);list-style:none;padding:6px 0}details.uitleg summary::-webkit-details-marker{display:none}details.uitleg summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}details.uitleg[open] summary::before{transform:rotate(45deg)}details.uitleg p{margin-top:4px}
+.empty.laadt{border-style:solid}.laad-stip{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:8px;vertical-align:middle;animation:laad-puls 1s ease-in-out infinite alternate}
+@keyframes laad-puls{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.laad-stip{animation:none}}
 .empty strong{display:block;color:var(--ink)}
 
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
@@ -314,6 +335,7 @@ dialog.team::backdrop{background:rgba(22,54,80,.45);backdrop-filter:blur(2px)}
 .dlg-close{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.75);font-size:1.15rem;font-weight:700}
 .dlg-close:hover{background:#fff}
 .dlg-close:focus-visible{outline:2px solid var(--orange)}
+.dlg-head .eyebrow,.dlg-head h2{padding-right:42px}  /* niet onder de sluitknop */
 .dlg-body{padding:18px 22px 22px;overflow-y:auto}
 .dlg-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;margin-bottom:16px}
 .dlg-stats > div{padding:8px 10px;text-align:center}
@@ -582,8 +604,6 @@ html.op-slot #laad{display:none}
 .bpg-tabel td,.bpg-tabel th{padding:4px 6px;text-align:left}
 .bpg-vormen{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .bpg-knoppen{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.poster-img{display:block;width:100%;border-radius:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
-.poster-knoppen{display:flex;gap:8px;margin-top:10px}
 .fx.afgelast .h,.fx.afgelast .a{text-decoration:line-through;opacity:.6}
 .fx.afgelast .t{color:#c9402c;font-weight:800;font-size:.72rem;text-transform:none}
 .kz-banner.afgelast{background:#fff1ee;border-color:#f3c3b8}
@@ -926,7 +946,7 @@ body.pong-actief .tabbar{display:none}
 .jarig-wrap{display:grid;gap:10px}
 .kz-banner.jarig{background:var(--surface);border:1px solid #a9cbdd}
 .kz-banner.jarig.vandaag{background:var(--orange)}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:6px}
 .bdg{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:var(--orange-soft);border:1px solid #f3c98f}
 .bdg .ic{font-size:1.3rem;line-height:1}
 .bdg b{display:block;font-size:.8rem;line-height:1.2}
@@ -938,6 +958,7 @@ body.pong-actief .tabbar{display:none}
 .bdg.t-brons{background:#fbefe6;border-color:#d9a57f}
 .bdg.uit{background:var(--bg)!important;border-color:var(--line)!important}
 .bdg-tel{font-family:var(--font-body);font-size:.85rem;font-weight:600;color:var(--muted);margin-left:6px;white-space:nowrap}
+.bdg{min-width:0}.bdg>span:nth-child(2){min-width:0}.bdg b{overflow-wrap:anywhere;hyphens:auto}  /* lange namen (Doelpuntenfeest) breken af i.p.v. uit de kaart te steken */
 .bdg-kaart{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);margin:-2px 0 8px;letter-spacing:.02em}
 .bdg-kaart span{margin-left:2px}
 .bdg-meer{margin-top:8px}
@@ -1257,7 +1278,9 @@ tr.ik td{background:var(--orange-soft);font-weight:700}
 .mijn-grid .k{font-size:.8rem;color:var(--muted)}
 .mijn-grid .v{font-family:var(--font-display);font-size:1.8rem;line-height:1.1}
 .mijn-grid .s{font-size:.8rem;color:var(--muted)}
-.stat-h{font-size:1.3rem;font-weight:800;margin:6px 0 -6px}
+.stat-h{font-size:1.3rem;font-weight:800;margin:14px 0 -8px}
+#stats-extra{display:grid;gap:var(--gap)}  /* tussenkoppen niet tegen de kaart erboven */
+#stats-extra > :first-child{margin-top:0}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .fact{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:grid;gap:4px;align-content:start}
 .fact .k{font-size:.7rem;font-weight:700;letter-spacing:0;color:var(--muted)}
@@ -2256,10 +2279,7 @@ body.home-proef[data-page="home"].plx .hero .hero-foto{scale:calc(1 + var(--rek,
 }
 @media (prefers-reduced-motion:reduce){body.plx .hero .hero-foto,body.plx .hero .wrap > *{filter:none!important;transform:none!important;clip-path:none!important;opacity:1!important}}
 </style>
-<script>/* Proefversie "Strak": alleen met ?strak=1 (uit met ?strak=0) */
-(function(){try{var q=new URLSearchParams(location.search).get("strak");if(q==="1")localStorage.setItem("kamelen-strak","1");if(q==="0")localStorage.removeItem("kamelen-strak");if(localStorage.getItem("kamelen-strak")==="1"&&localStorage.getItem("kamelen-design")!=="nieuw"){document.documentElement.classList.add("strak");document.write('<link rel="stylesheet" href="strak.css?v=1"><script defer src="strak.js?v=1"><\/script>');}}catch(e){}})();</script>
-<script>/* Proefdesign "Kunstgras": alleen met ?design=nieuw (terug met ?design=oud) */
-(function(){try{var q=new URLSearchParams(location.search).get("design");if(q==="nieuw")localStorage.setItem("kamelen-design","nieuw");if(q==="oud")localStorage.removeItem("kamelen-design");if(localStorage.getItem("kamelen-design")==="nieuw"){document.documentElement.classList.add("nieuw");document.write('<link rel="stylesheet" href="nieuw.css?v=2">');}}catch(e){}})();</script>
+<script>/* Oude proefversies (strak, kunstgras) zijn weg: oude instellingen opruimen */try{localStorage.removeItem("kamelen-strak");localStorage.removeItem("kamelen-design")}catch(e){}</script>
 </head>
 <body>
 <div id="laad" aria-hidden="true"><div class="laad-spoor"><span class="laad-hoef" style="left:10px;top:103px;rotate:70deg;animation-delay:0.00s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:41px;top:112px;rotate:68deg;animation-delay:0.22s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:72px;top:90px;rotate:67deg;animation-delay:0.44s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:103px;top:95px;rotate:66deg;animation-delay:0.66s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:134px;top:68px;rotate:64deg;animation-delay:0.88s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:165px;top:67px;rotate:62deg;animation-delay:1.10s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:196px;top:38px;rotate:61deg;animation-delay:1.32s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:227px;top:40px;rotate:60deg;animation-delay:1.54s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span></div><div class="laad-naam">Kamelen</div></div>
@@ -2324,7 +2344,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
     <li><a href="#toto" data-view-link="toto">Scorito</a></li>
     <li><a href="#stemmen" data-view-link="stemmen">Kameel &amp; ezel</a></li>
     <li class="nav-more nav-dd"><button type="button" aria-expanded="false">Spellen <span class="pijl" aria-hidden="true">▾</span></button>
-      <div class="nav-more-menu links" hidden><a href="#rad" data-view-link="rad">Kamelen-rad</a><a href="#race" data-view-link="race">Kamelen-racen</a><a href="#mex" data-view-link="mex">Mex</a><a href="#pong" data-view-link="pong">Pongen</a></div></li>
+      <div class="nav-more-menu links" hidden><a href="#spellen" data-view-link="spellen">Alle spellen</a><a href="#rad" data-view-link="rad">Kamelen-rad</a><a href="#race" data-view-link="race">Kamelen-racen</a><a href="#mex" data-view-link="mex">Mex</a><a href="#wspel" data-view-link="wspel">Wedstrijd kijken</a><a href="#pong" data-view-link="pong">Pongen</a></div></li>
     <li class="nav-rechts"><button type="button" class="nav-zoek" data-zoek-open aria-label="Zoeken"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Zoeken</span><kbd>/</kbd></button></li>
     <li class="nav-more nav-dd"><button type="button" id="nav-more-btn" aria-expanded="false" aria-controls="nav-more-menu">Meer <span class="pijl" aria-hidden="true">▾</span></button>
       <div class="nav-more-menu" id="nav-more-menu" hidden>
@@ -2472,7 +2492,11 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
     <header class="page-head">
       <div class="eyebrow">Na elke wedstrijd</div>
       <h1>Kameel &amp; ezel van de dag</h1>
-      <p>Stem na de wedstrijd op de kameel van de dag en de ezel van de dag. Kijk daarbij naar wie het best en wie het slechtst speelde <b>vergeleken met zijn eigen gebruikelijke niveau</b>: een sterke speler met een matige dag kan dus ezel worden, en iemand die boven zichzelf uitstijgt kameel. De ezel moet een liter trekken. Wie aan het einde van het seizoen het vaakst kameel van de dag was, wint een prijs.</p>
+      <p>Stem na de wedstrijd op de kameel en de ezel van de dag. De ezel trekt een liter; wie aan het eind van het seizoen het vaakst kameel was, wint een prijs.</p>
+      <details class="uitleg" id="stem-uitleg"><summary>Hoe kies je?</summary><p>Kijk naar wie het best en wie het slechtst speelde <b>vergeleken met zijn eigen gebruikelijke niveau</b>: een sterke speler met een matige dag kan dus ezel worden, en iemand die boven zichzelf uitstijgt kameel.</p></details>
+      <script>/* De uitleg staat open tot je Kameel & ezel één keer bekeken hebt; daarna ingeklapt */
+      (function(){try{var K="kamelen-stem-uitleg";if(localStorage.getItem(K))return;document.getElementById("stem-uitleg").open=true;
+        var zet=function(){if(location.hash==="#stemmen"){try{localStorage.setItem(K,"1")}catch(e){}removeEventListener("hashchange",zet)}};zet();addEventListener("hashchange",zet);}catch(e){}})();</script>
     </header>
     <section class="card"><div id="stemmen"><div class="sk-wrap sk-in" aria-busy="true" aria-label="Stemmen laden"><div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div><div class="sk-rij"><div class="sk sk-rond"></div><div style="flex:1"><div class="sk sk-regel" style="width:55%"></div><div class="sk sk-regel" style="width:30%;height:10px"></div></div><div class="sk sk-regel" style="width:44px;height:22px"></div></div></div></div></div></section>
   </div>
@@ -2845,7 +2869,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
   <a href="#wedstrijden" id="tab-competitie" data-tab-groep="wedstrijden stand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg><span>Competitie</span></a>
   <a href="#toto" data-view-link="toto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4l2.4 4.6-2.4 3.4-2.4-3.4zM4.6 10l4.8.6M19.4 10l-4.8.6M7 18.5l3-3.5M17 18.5l-3-3.5"/></svg><span>Scorito</span></a>
   <a href="#stemmen" data-view-link="stemmen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h16v7H4zM7 13V5h10v8"/><path d="M9.5 9l1.8 1.8 3.4-3.6"/></svg><span>Stemmen</span></a>
-  <a href="#spellen" data-tab-groep="spellen rad race mex pong"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="11" height="11" rx="2.2"/><path d="M14.5 9.5h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-4"/><circle cx="7" cy="7" r=".9"/><circle cx="11" cy="11" r=".9"/><circle cx="15.5" cy="17.5" r=".9"/></svg><span>Spellen</span></a>
+  <a href="#spellen" data-tab-groep="spellen rad race mex pong wspel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="11" height="11" rx="2.2"/><path d="M14.5 9.5h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-4"/><circle cx="7" cy="7" r=".9"/><circle cx="11" cy="11" r=".9"/><circle cx="15.5" cy="17.5" r=".9"/></svg><span>Spellen</span></a>
   <button type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Meer</span></button>
 </nav>
 <div class="more-sheet" id="more-sheet" hidden>
@@ -2868,6 +2892,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
   <a href="#rad" data-view-link="rad">Kamelen-rad</a>
   <a href="#race" data-view-link="race">Kamelen-racen</a>
   <a href="#mex" data-view-link="mex">Mex</a>
+  <a href="#wspel" data-view-link="wspel">Wedstrijd kijken</a>
   <a href="#pong" data-view-link="pong">Pongen</a>
   <div class="ms-h">Account</div>
   <a href="#beheer" data-view-link="beheer" data-beheer-link hidden>🛠️ Beheer</a>
@@ -3217,64 +3242,6 @@ async function renderWeather(m){
 /* ---------- Afgelaste wedstrijden ---------- */
 const afgelastLijst = () => (DATA.afgelast || []).filter(a => a.bevestigd);
 const verplaatstVan = m => afgelastLijst().find(a => a.thuis === m.thuis && a.uit === m.uit && a.nieuweDatum === m.datum);
-/* ---------- Wedstrijdposter (proef: ?poster=proef) ---------- */
-function posterProef(){
-  try { const q = new URLSearchParams(location.search).get("poster"); if (q === "proef") sessionStorage.setItem("kamelen-poster-proef", "1"); if (q === "uit") sessionStorage.removeItem("kamelen-poster-proef"); return sessionStorage.getItem("kamelen-poster-proef") === "1"; } catch { return false; }
-}
-posterProef();
-async function toonPoster(){
-  const m = window._posterMatch, box = document.getElementById("wm-poster"); if (!m || !box || !window.maakPoster) return;
-  if (!(await isBeheerder(box, "de poster"))) return;
-  box.innerHTML = `<p class="muted">Poster maken…</p>`;
-  const sel = (DATA.opstelling || []).length && DATA.opstellingWedstrijd === m.datum ? DATA.opstelling.map(canon) : [];
-  const st = n => (DATA.stand || []).find(x => x.team === n);
-  const wij = isUs(m.thuis) ? m.thuis : m.uit, zij = isUs(m.thuis) ? m.uit : m.thuis, a = st(wij), b = st(zij);
-  const stand = a && b ? `#${a.positie} KAMELEN  \u00b7  #${b.positie} ${String(zij).replace(/\s+H\d.*$/i, "").toUpperCase()}` : "";
-  try {
-    const ons = [...(DATA.uitslagen || []), ...(DATA.programma || [])].filter(x => isUs(x.thuis) || isUs(x.uit)).sort((a, b) => a.datum.localeCompare(b.datum));
-    const ronde = ons.findIndex(x => x.datum === m.datum && x.thuis === m.thuis) + 1 || null;
-    const cv = await window.maakPoster(m, { spelers: sel, stand, ronde, standLijst: DATA.stand || [], seizoen: ons });
-    const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
-    const url = URL.createObjectURL(blob), naam = `kamelen-poster-${m.datum}.png`;
-    box.innerHTML = `<img class="poster-img" src="${url}" alt="Wedstrijdposter ${esc(m.thuis)} – ${esc(m.uit)}"><div class="poster-knoppen"><button type="button" class="btn" id="poster-deel">Delen</button><a class="btn ghost" href="${url}" download="${naam}">Opslaan</a></div>`;
-    const deel = document.getElementById("poster-deel"), file = new File([blob], naam, { type: "image/png" });
-    if (!(navigator.canShare && navigator.canShare({ files: [file] }))) deel.remove();
-    else deel.addEventListener("click", () => navigator.share({ files: [file], title: "Matchday Kamelen" }).catch(() => {}));
-  } catch { box.innerHTML = `<p class="muted">De poster maken lukte niet.</p>`; }
-}
-/* Uitslagkaart: de poster van die wedstrijd met de eindstand, doelpuntenmakers en kameel en ezel */
-/* Alleen beheerders: de beheercode staat op dit apparaat na inloggen bij Kameel & ezel > Beheer, en wordt bij het maken nog eens bij het script gecontroleerd */
-async function isBeheerder(box, wat){
-  box.innerHTML = `<p class="muted">Beheercode controleren…</p>`;
-  try {
-    const api = (window.TOTO_CONFIG || {}).api, code = beheercodeOpgeslagen();
-    const r = api && code ? await fetch(api, { method: "POST", body: JSON.stringify({ type: "beheer", actie: "check", beheercode: code }) }).then(x => x.json()) : null;
-    if (r && r.ok) return true;
-    box.innerHTML = `<p class="muted">Alleen beheerders kunnen ${wat} maken. Log in bij Kameel &amp; ezel, onder Beheer.</p>`;
-  } catch { box.innerHTML = `<p class="muted">De beheercode kon niet worden gecontroleerd. Heb je internet?</p>`; }
-  return false;
-}
-const beheercodeOpgeslagen = () => { try { return localStorage.getItem("kamelen-beheer") || ""; } catch { return ""; } };
-async function toonUitslagkaart(){
-  const m = window._posterMatch, box = document.getElementById("wm-uitslagkaart"); if (!m || !box || !window.maakPoster || !m.score) return;
-  if (!(await isBeheerder(box, "de uitslagkaart"))) return;
-  box.innerHTML = `<p class="muted">Uitslagkaart maken…</p>`;
-  try {
-    const ons = [...(DATA.uitslagen || []), ...(DATA.programma || [])].filter(x => isUs(x.thuis) || isUs(x.uit)).sort((a, b) => a.datum.localeCompare(b.datum));
-    const ronde = ons.findIndex(x => x.datum === m.datum && x.thuis === m.thuis) + 1 || null;
-    const dp = (DATA.doelpunten || []).find(w => { const z = zoekWedstrijd(w); return z && z.datum === m.datum && z.thuis === m.thuis; });
-    const kz = (DATA.kzUitslagen || []).find(x => x.m && x.m.datum === m.datum);
-    const uitslag = { score: m.score, scorers: dp ? dp.goals.map(g => g.wie) : [], kameel: kz ? (kz.kamelen || []).join(" & ") : "", ezel: kz ? (kz.ezels || []).join(" & ") : "" };
-    const cv = await window.maakPoster(m, { spelers: [], ronde, standLijst: DATA.stand || [], seizoen: ons, uitslag });
-    const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
-    const url = URL.createObjectURL(blob), naam = `kamelen-uitslag-${m.datum}.png`;
-    box.innerHTML = `<img class="poster-img" src="${url}" alt="Uitslagkaart ${esc(m.thuis)} – ${esc(m.uit)} ${esc(m.score)}"><div class="poster-knoppen"><button type="button" class="btn" id="uk-deel">Delen</button><a class="btn" href="${url}" download="${naam}">Bewaren</a></div>`;
-    const deel = document.getElementById("uk-deel"), file = new File([blob], naam, { type: "image/png" });
-    if (!(navigator.canShare && navigator.canShare({ files: [file] }))) deel.remove();
-    else deel.addEventListener("click", () => navigator.share({ files: [file], title: "Uitslag Kamelen" }).catch(() => {}));
-  } catch { box.innerHTML = `<p class="muted">De uitslagkaart maken lukte niet.</p>`; }
-}
-window.toonUitslagkaart = toonUitslagkaart;
 function renderAfgelast(){
   const el = document.getElementById("afgelast-banner"); if (!el) return;
   /* Alleen wedstrijden die nog moesten komen: een afgelaste wedstrijd van vorige week weet iedereen al */
@@ -3417,9 +3384,6 @@ function openMatch(sleutel){
     if (v) html += `<div class="wm-oordeel ${v.uitkomst === echt ? "goed" : "fout"}">${v.uitkomst === echt ? "✓ Het model zat goed" : "✗ Het model zat ernaast"}: vooraf werd ${v.uitslag[0]} – ${v.uitslag[1]} verwacht${v.uitslag[0] === a && v.uitslag[1] === b ? ", zelfs de exacte uitslag" : ""}.</div>`;
   }
   /* Gespeelde wedstrijd van ons: wie deed er mee (wordt meteen daarna ingeladen) */
-  if (!gespeeld && ons && window.maakPoster && beheercodeOpgeslagen()) html += `<div class="dlg-sec"><h3 class="sub-h">Wedstrijdposter</h3><div id="wm-poster"><button type="button" class="btn" onclick="toonPoster()">🎨 Maak de poster</button></div></div>`;
-  window._posterMatch = m;
-  if (gespeeld && ons && window.maakPoster && beheercodeOpgeslagen()) html += `<div class="dlg-sec"><h3 class="sub-h">Uitslagkaart</h3><div id="wm-uitslagkaart"><button type="button" class="btn" onclick="toonUitslagkaart()">📸 Maak de uitslagkaart</button></div></div>`;
   if (gespeeld && ons) html += `<div class="dlg-sec" id="wm-selectie"><h3 class="sub-h">Selectie</h3><div class="sk-wrap" aria-busy="true" aria-label="Selectie laden"><div class="sk sk-regel" style="width:90%"></div><div class="sk sk-regel" style="width:75%"></div><div class="sk sk-regel" style="width:50%"></div></div></div>`;
   if (!v) html += `<div class="empty">Er zijn nog te weinig uitslagen om deze wedstrijd te voorspellen.</div>`;
   else {
@@ -3490,6 +3454,12 @@ async function toonSelectie(m){
     <div class="sel-grid">${vast.map(n => chip(n, false)).join("")}${inval.map(n => chip(n, true)).join("")}</div>
     ${kz ? `<p class="sel-kz">🐪 Kameel: <b>${kz.kamelen.map(esc).join(" & ") || "–"}</b> · 🫏 Ezel: <b>${kz.ezels.map(esc).join(" & ") || "–"}</b></p>` : ""}`;
 }
+/* Stand: de hele rij is tikbaar (niet alleen de kleine teamnaam) */
+document.addEventListener("click", e => {
+  const rij = e.target.closest("#standings tbody tr");
+  if (!rij || e.target.closest("button, a, [data-team]")) return;
+  rij.querySelector("[data-team]")?.click();
+});
 document.addEventListener("click", e => {
   const btn = e.target.closest("[data-team]");
   if (btn){ e.preventDefault(); document.getElementById("dlg-head").classList.remove("ours-team"); openTeam(btn.dataset.team); return; }
@@ -4420,10 +4390,11 @@ function showView(){
   for (const v of VIEWS) document.getElementById(`view-${v}`).hidden = page !== v;
   document.getElementById("wedstrijd").hidden = page !== "home";
   document.getElementById("home-banners").hidden = page !== "home";
-  document.querySelectorAll(".nav-more").forEach(n => n.classList.toggle("actief", !!n.querySelector('[aria-current="page"]')));
   const nm = document.getElementById("nav-more-menu"); if (nm){ nm.hidden = true; document.getElementById("nav-more-btn").setAttribute("aria-expanded", "false"); }
   document.querySelectorAll("main [data-page]").forEach(el => { el.hidden = el.dataset.page !== page; });
   document.querySelectorAll("[data-view-link]").forEach(a => a.dataset.viewLink === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  /* Pas daarna: het menu op de laptop licht op als de pagina erin zit */
+  document.querySelectorAll(".nav-more").forEach(n => n.classList.toggle("actief", !!n.querySelector('[aria-current="page"]')));
   /* Tabbalk: groepen (Competitie = wedstrijden + stand, Spellen = alle spellen) */
   document.querySelectorAll("[data-tab-groep]").forEach(a => a.dataset.tabGroep.split(" ").includes(page) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (page === "wedstrijden" || page === "stand") { document.getElementById("tab-competitie").setAttribute("href", "#" + page); }
@@ -4553,10 +4524,12 @@ async function vulEloStart(){
     DATA.eloStart = ratings;
   } catch {}
 }
+/* Pas tekenen als alle scripts (toto, stemmen, foto's, kamelenApi ...) geladen zijn; bewaarde gegevens zijn er anders te vroeg */
+const domKlaar = new Promise(r => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", r, { once: true }) : r());
 /* bron = eerder bewaarde gegevens: dan meteen tonen zonder op internet te wachten */
 function laadGegevens(stil, bron){
 const y = window.scrollY, pagina = document.body.dataset.page;
-return (bron ? Promise.resolve(bron) : haalAlles())
+return (bron ? Promise.resolve(bron) : haalAlles()).then(r => domKlaar.then(() => r))
   .then(([comp, lit, ops, live, doelpunten, roster]) => {
     initRoster(roster);
     DATA = { aftrekMoment: { "GCHC H13": "2026-10-18" }, ...comp, ...lit, ...(live ? {liters: live} : {}), opstelling: ops.spelers || [], opstellingWedstrijd: ops.wedstrijd || null, doelpunten }; _trendVorig = null;
@@ -4612,7 +4585,6 @@ setTimeout(() => { try { if (new URLSearchParams(location.search).get("laad") !=
 /* ---------- Homepagina: elke keer dat de app opent een andere woestijnfoto ---------- */
 (() => {
   try {
-    if (document.documentElement.classList.contains("nieuw")) return;   /* proefdesign heeft een eigen kop */
     document.body.classList.add("home-proef");
     /* Elke keer dat de app opent een andere woestijnfoto */
     const FOTOS = [{"src": "woestijn/2.jpg", "d": "50% 58%", "m": "50% 55%", "bg": "#f3dcc0"}, {"src": "woestijn/3.jpg", "d": "78% 62%", "m": "82% 58%", "bg": "#f1e5c5"}, {"src": "woestijn/4.jpg", "d": "50% 38%", "m": "55% 55%", "bg": "#eccdc9"}, {"src": "woestijn/5.jpg", "d": "50% 45%", "m": "45% 60%", "bg": "#e6d8d0"}, {"src": "woestijn/6.jpg", "d": "50% 45%", "m": "50% 45%", "bg": "#f1e8c5"}, {"src": "woestijn/7.jpg", "d": "50% 55%", "m": "55% 50%", "bg": "#f1d6c5"}, {"src": "woestijn/8.jpg", "d": "50% 60%", "m": "70% 55%", "bg": "#ebd6cb"}, {"src": "woestijn/9.jpg", "d": "50% 45%", "m": "62% 48%", "bg": "#f1ddc5"}, {"src": "woestijn/10.jpg", "d": "50% 50%", "m": "30% 50%", "bg": "#c6d9f0"}, {"src": "woestijn/11.jpg", "d": "50% 60%", "m": "55% 55%", "bg": "#e8d8ce"}, {"src": "woestijn/12.jpg", "d": "50% 50%", "m": "50% 68%", "bg": "#ebd8ca"}, {"src": "woestijn/13.jpg", "d": "50% 30%", "m": "50% 40%", "bg": "#cdd8e9"}, {"src": "woestijn/14.jpg", "d": "50% 55%", "m": "45% 62%", "bg": "#f1d7c5"}, {"src": "woestijn/15.jpg", "d": "50% 38%", "m": "60% 55%", "bg": "#f1ddc5"}, {"src": "woestijn/16.jpg", "d": "50% 32%", "m": "40% 45%", "bg": "#edcfc9"}];
@@ -4628,7 +4600,7 @@ setTimeout(() => { try { if (new URLSearchParams(location.search).get("laad") !=
 })();
 
 /* Wedstrijdblok op Home in lichtblauw en goudgeel (vast) */
-if (!document.documentElement.classList.contains("nieuw")) document.body.classList.add("camel-proef");
+document.body.classList.add("camel-proef");
 try { sessionStorage.removeItem("kamelen-kleur-proef"); } catch {}
 
 /* ---------- Laatst bijgewerkt ---------- */
@@ -4892,12 +4864,50 @@ window.kamelenApi = (vers) => {
     const l = lees(EIGEN) || []; if (!l.includes(naam)) { l.push(naam); try { localStorage.setItem(EIGEN, JSON.stringify(l.slice(-40))); } catch {} } return naam; };
 })();
 </script>
-<script src="mex.js?v=1796958900"></script>
-<script src="wedstrijdspel.js?v=1796958900"></script>
-<script src="toto.js?v=1796958900"></script>
-<script src="pong.js?v=1796958900"></script>
-<script src="pongregels.js?v=1796958900"></script>
-<script src="beerpong.js?v=1796958900"></script>
+<script>
+/* Eigen vensters i.p.v. alert/confirm/prompt (die tonen in de iPhone-app een kale grijze pop-up met het webadres).
+   kamelenVraag(tekst) → Promise<true|false>, kamelenInvoer(tekst, standaard) → Promise<string|null>, kamelenMelding(tekst) */
+(function () {
+  function venster(tekst, opties, metInvoer) {
+    opties = opties || {};
+    return new Promise(function (klaar) {
+      var gevaar = opties.gevaar != null ? opties.gevaar : /weg|verwijder|nul|afgelast|wissen|gewist/i.test(tekst);
+      var d = document.createElement("dialog"); d.className = "kv-vraag";
+      d.innerHTML = '<form method="dialog"><p></p>' + (metInvoer ? '<textarea maxlength="500"></textarea>' : '') +
+        '<div class="kv-knoppen"><button type="button" class="btn ghost" data-nee></button><button type="submit" class="btn' + (gevaar && !metInvoer ? ' kv-gevaar' : '') + '" data-ja></button></div></form>';
+      d.querySelector("p").textContent = tekst;
+      d.querySelector("[data-nee]").textContent = opties.nee || "Annuleren";
+      d.querySelector("[data-ja]").textContent = opties.ja || (metInvoer ? "Opslaan" : "Ja");
+      var veld = d.querySelector("textarea"); if (veld) veld.value = opties.standaard || "";
+      var antwoord = metInvoer ? null : false;
+      d.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); antwoord = metInvoer ? veld.value : true; d.close(); });
+      d.querySelector("[data-nee]").addEventListener("click", function () { d.close(); });
+      d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+      d.addEventListener("close", function () { d.classList.add("weg"); setTimeout(function () { d.remove(); }, 200); klaar(antwoord); });
+      document.body.appendChild(d); d.showModal();
+      (veld || (gevaar ? d.querySelector("[data-nee]") : d.querySelector("[data-ja]"))).focus();
+    });
+  }
+  window.kamelenVraag = function (tekst, opties) { return venster(tekst, opties, false); };
+  window.kamelenInvoer = function (tekst, standaard, opties) { return venster(tekst, Object.assign({ standaard: standaard }, opties || {}), true); };
+  window.kamelenMelding = function (tekst) {
+    var box = document.querySelector(".kv-meldingen");
+    if (!box) { box = document.createElement("div"); box.className = "kv-meldingen"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); document.body.appendChild(box); }
+    var m = document.createElement("div"); m.className = "kv-melding";
+    var t = document.createElement("span"); t.textContent = String(tekst == null ? "" : tekst); m.appendChild(t);
+    var x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "Sluiten"); x.textContent = "×"; x.onclick = function () { m.remove(); }; m.appendChild(x);
+    box.appendChild(m);
+    setTimeout(function () { m.classList.add("weg"); setTimeout(function () { m.remove(); }, 300); }, Math.min(9000, 3500 + String(tekst).length * 40));
+  };
+  window.alert = window.kamelenMelding;   /* vangnet voor een alert die er nog ergens in zit */
+})();
+</script>
+<script src="mex.js?v=1797000000"></script>
+<script src="wedstrijdspel.js?v=1797000000"></script>
+<script src="toto.js?v=1797000000"></script>
+<script src="pong.js?v=1797000000"></script>
+<script src="pongregels.js?v=1797000000"></script>
+<script src="beerpong.js?v=1797000000"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4906,21 +4916,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1796958900"></script>
-<script src="extra.js?v=1796958900"></script>
-<script src="coach.js?v=1796958900"></script>
-<script src="statistieken.js?v=1796958900"></script>
-<script src="wrapped.js?v=1796958900"></script>
-<script src="race.js?v=1796958900"></script>
-<script src="rad.js?v=1796958900"></script>
-<script src="fotos.js?v=1796958900"></script>
-<script src="quotes.js?v=1796958900"></script>
-<script src="ideeen.js?v=1796958900"></script>
-<script src="seizoen.js?v=1796958900"></script>
-<script src="zege.js?v=1796958900"></script>
-<script src="karavaan.js?v=1796958900"></script>
-<script>if(document.documentElement.classList.contains("nieuw"))addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.className="nieuw-wissel";w.innerHTML='<span>Proefdesign</span><button type="button" aria-label="Terug naar het gewone design">✕ Proef uit</button>';w.querySelector("button").onclick=function(){try{localStorage.removeItem("kamelen-design")}catch(e){}location.href=location.pathname+location.hash};document.body.appendChild(w)});</script>
-<script src="nieuw.js?v=2" defer></script>
+<script src="stemmen.js?v=1797000000"></script>
+<script src="extra.js?v=1797000000"></script>
+<script src="coach.js?v=1797000000"></script>
+<script src="statistieken.js?v=1797000000"></script>
+<script src="wrapped.js?v=1797000000"></script>
+<script src="race.js?v=1797000000"></script>
+<script src="rad.js?v=1797000000"></script>
+<script src="fotos.js?v=1797000000"></script>
+<script src="quotes.js?v=1797000000"></script>
+<script src="ideeen.js?v=1797000000"></script>
+<script src="seizoen.js?v=1797000000"></script>
+<script src="zege.js?v=1797000000"></script>
+<script src="karavaan.js?v=1797000000"></script>
 <script>
 /* Parallax op Home: alleen de positie bijwerken in een animatieframe, dus het scrollen blijft soepel */
 (() => {
@@ -4943,7 +4951,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1796958900"></script>
-<script src="push.js?v=1796958900"></script>
+<script src="design-proef.js?v=1797000000"></script>
+<script src="push.js?v=1797000000"></script>
 </body>
 </html>

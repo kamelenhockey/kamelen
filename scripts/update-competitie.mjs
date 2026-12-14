@@ -124,6 +124,9 @@ const oud = JSON.parse(await readFile("competitie.json", "utf8"));
 // Aanvangstijd bewaren bij gespeelde wedstrijden (hockey.nl toont die niet bij uitslagen; de toto heeft hem nodig)
 const tijdVan = new Map([...(oud.uitslagen || []), ...(oud.programma || [])].filter(w => w.tijd).map(w => [`${w.datum}|${w.thuis}|${w.uit}`, w.tijd]));
 for (const w of uitslagen) { const t = tijdVan.get(`${w.datum}|${w.thuis}|${w.uit}`); if (t) w.tijd = t; }
+// ...en de plek (accommodatie, adres) van onze wedstrijden, zodat ze na afloop met adres in de agenda blijven staan
+const plekVan = new Map([...(oud.uitslagen || []), ...(oud.programma || [])].filter(w => w.adres || w.accommodatie).map(w => [`${w.datum}|${w.thuis}|${w.uit}`, w]));
+for (const w of uitslagen) { const p = plekVan.get(`${w.datum}|${w.thuis}|${w.uit}`); if (p && ONS.test(w.thuis + w.uit)) { if (p.accommodatie) w.accommodatie = p.accommodatie; if (p.adres) w.adres = p.adres; } }
 
 // Veiligheidscheck: bij rare gegevens niets overschrijven
 if (stand.length < 4) throw new Error(`Stand lijkt onvolledig (${stand.length} teams) – niets bijgewerkt.`);
@@ -141,6 +144,8 @@ for (const w of (oud.programma || []).filter(isOns)) {
   const nu = nuOns.get(paarVan(w));
   if (nu && (nu.score || nu.datum === w.datum)) continue;          // gespeeld of ongewijzigd
   if (afgelast.some(a => a.thuis === w.thuis && a.uit === w.uit && a.datum === w.datum)) continue;
+  // Een inhaalwedstrijd die nog eens verschuift, is geen nieuwe afgelasting: de inhaaldatum wordt hieronder bijgewerkt
+  if (afgelast.some(a => a.thuis === w.thuis && a.uit === w.uit && a.nieuweDatum === w.datum)) continue;
   afgelast.push({ thuis: w.thuis, uit: w.uit, datum: w.datum, tijd: w.tijd || null, nieuweDatum: nu ? nu.datum : null, vermist: new Date().toISOString() });
 }
 for (const a of afgelast) {
@@ -171,5 +176,5 @@ if (zonderTijd(nieuw) === zonderTijd(oud)) {
   process.exit(0);
 }
 await writeFile("competitie.json", JSON.stringify(nieuw, null, 1) + "\n");
-await writeFile("kamelen.ics", maakIcs(programma, /gchc/i, nieuw.competitieBijgewerkt));
+await writeFile("kamelen.ics", maakIcs(programma, /gchc/i, nieuw.competitieBijgewerkt, uitslagen));
 console.log(`Programma: ${programma.length}, uitslagen: ${uitslagen.length}, stand: ${stand.length} teams (per ${standPer}).`);
