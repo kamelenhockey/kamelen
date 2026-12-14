@@ -182,7 +182,7 @@
     if (!S.geladen && !S.spellen.length) return `<div class="sk-wrap" aria-busy="true" aria-label="Laden"><div class="sk-kaart"><div class="sk sk-regel" style="width:70%;height:20px"></div><div class="sk sk-regel" style="width:45%;height:20px"></div></div></div>`;
     if (S.oudScript) return `<p class="ws-leeg">Dit spel werkt zodra het Google-script is bijgewerkt. Vraag Mini even.</p>`;
     const t = totaalVanMij();
-    const lopend = S.spellen.filter(s => !s.klaar), klaar = S.spellen.filter(s => s.klaar);
+    const lopend = S.spellen.filter(s => !afgelopen(s)), klaar = S.spellen.filter(s => afgelopen(s));
     const kaart = s => { const mijn = (s.keuzes || {})[ik()]; const st = mijn ? stand(s)[ik()] || { uit: 0, trek: 0 } : null; const [a, b] = teams(s);
       return `<button type="button" class="card ws-kaart" data-open="${esc(s.id)}">
         <span class="ws-sport" aria-hidden="true">${s.sport === "darts" ? "🎯" : "⚽"}</span>
@@ -191,7 +191,7 @@
         ${mijn ? `<span class="ws-mijn">${st.uit ? `<i class="ws-plus">${bak(st.uit)} uitdelen</i>` : ""}${st.trek ? `<i class="ws-min">${bak(st.trek)} trekken</i>` : ""}${!st.uit && !st.trek ? "<i>Je doet mee</i>" : ""}</span>` : `<span class="ws-mijn"><i class="ws-doe">Doe mee</i></span>`}
       </button>`; };
     return `
-      ${t.n ? `<section class="card ws-totaal" aria-label="Jouw stand vandaag"><div><span>Mag je uitdelen</span><b>${bak(t.uit)}</b></div><div><span>Moet je trekken</span><b>${bak(t.trek)}</b></div><small>Over ${t.n} ${t.n === 1 ? "wedstrijd" : "wedstrijden"} van vandaag</small></section>` : ""}
+      ${t.n ? `<section class="card ws-totaal" aria-label="Jouw stand vandaag"><div><span>Mag je uitdelen</span><b>${bak(t.uit)}</b></div><div><span>Moet je trekken</span><b>${bak(t.trek)}</b></div><small>Over ${t.n} ${t.n === 1 ? "wedstrijd" : "wedstrijden"} van het afgelopen etmaal</small></section>` : ""}
       <div class="ws-nieuw">
         <button type="button" class="ws-start" data-start="voetbal"><span aria-hidden="true">⚽</span><b>Voetbalwedstrijd</b><small>Kies een wedstrijd van vandaag</small></button>
         <button type="button" class="ws-start" data-start="darts"><span aria-hidden="true">🎯</span><b>Darts</b><small>Twee darters, jij tikt de legs aan</small></button>
@@ -304,6 +304,8 @@
     </div>`;
   }
 
+  /* Afgelopen: met de hand afgesloten, of het eindsignaal kwam binnen via de koppeling */
+  const afgelopen = s => !!s.klaar || !!(s.sport === "voetbal" && s.api && ["FT", "AET", "PEN"].includes(s.api.status));
   const gestart = s => s.sport === "darts" ? (s.acties || []).some(a => a.soort === "leg") : !!((s.api && !["NS", "TBD"].includes(s.api.status)) || (s.acties || []).length);
   function spelHtml(s) {
     if (!s) return "";
@@ -333,7 +335,7 @@
         ${mee.length ? `<button type="button" class="btn ws-klaarknop" data-dash="1">✓ Klaar met kiezen: naar het dashboard</button>` : ""}</section>` : `<p class="ws-leeg">Log in met je eigen code om mee te doen.</p>`;
     const gebeurt = `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Legs" : "Gebeurtenissen"}</h2>${invoer}
         ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? "Nog geen legs." : "Nog geen goals of kaarten."}</p>`}</section>`;
-    const onder = `<div class="ws-acties"><button type="button" class="btn ghost" data-klaar>${s.klaar ? "Weer openzetten" : "Wedstrijd is afgelopen"}</button>${s.door === ik() ? `<button type="button" class="btn ghost" data-verwijder>Spel verwijderen</button>` : ""}</div>`;
+    const onder = `<div class="ws-acties">${afgelopen(s) && !s.klaar ? "" : `<button type="button" class="btn ghost" data-klaar>${s.klaar ? "Weer openzetten" : "Wedstrijd is afgelopen"}</button>`}${s.door === ik() ? `<button type="button" class="btn ghost" data-verwijder>Spel verwijderen</button>` : ""}</div>`;
     if (dashboard(s)) return `<button type="button" class="ws-terug" data-terug>← Alle wedstrijden</button>${dashHtml(s, B)}
       ${s.sport === "darts" ? `<section class="card">${invoer}</section>` : ""}
       <section class="card ws-dlijn"><h2 class="ws-kop">${s.sport === "darts" ? "Legs" : "Gebeurtenissen"}</h2>
@@ -368,6 +370,7 @@
   function dashHtml(s, B) {
     const [a, b] = teams(s), st = B.stand, a_ = s.api || {};
     let status, live = false;
+    const eind = afgelopen(s);
     if (s.sport === "darts") { status = s.klaar ? "Afgelopen" : "Bezig"; live = !s.klaar; }
     else if (!s.api) status = s.start ? `Aftrap ${tijd(s.start)}` : "Handmatig";
     else if (["NS", "TBD"].includes(a_.status)) { const min = Math.round((new Date(a_.start) - Date.now()) / 60000); status = min > 0 ? `Aftrap ${tijd(a_.start)} · over ${min < 60 ? min + " min" : Math.floor(min / 60) + " u " + (min % 60) + " min"}` : `Aftrap ${tijd(a_.start)}`; }
@@ -378,7 +381,10 @@
     const mee = Object.keys(s.keuzes || {}).sort((x, y) => (st[y].uit - st[y].trek) - (st[x].uit - st[x].trek) || x.localeCompare(y));
     const spelersVan = n => s.sport === "darts" ? esc(s.darters[(s.keuzes[n] || {}).darter] || "–")
       : ["thuis", "uit"].map(k => ((B.huidig[n] || {})[k] || []).map(p => esc(kortNaam(p.nuNaam)) + (String(p.nu) !== String(p.id) ? "*" : "")).join(", ") || "–").join(" · ");
-    const recent = B.items.filter(it => !it.verborgen && it.wie.length && it.gezien && Date.now() - new Date(it.gezien) < 4 * 60000);
+    const recent = eind ? [] : B.items.filter(it => !it.verborgen && it.wie.length && it.gezien && Date.now() - new Date(it.gezien) < 4 * 60000);
+    const zin = n => { const x = st[n] || { uit: 0, trek: 0 }; const d = [];
+      if (x.uit) d.push(`deelt <b class="plus">${bak(x.uit)}</b> uit`); if (x.trek) d.push(`trekt <b class="min">${bak(x.trek)}</b>`);
+      return `<li><b>${esc(n)}</b> ${d.length ? d.join(" en ") : "ging vrijuit"}</li>`; };
     return `<section class="card ws-dash${live ? " live" : ""}">
         <div class="ws-dstatus">${live ? `<span class="ws-livebol" aria-hidden="true"></span><b>LIVE</b> ` : ""}<span>${esc(status)}</span>${s.competitie || a_.competitie ? `<small>${esc(s.competitie || a_.competitie)}</small>` : ""}</div>
         <div class="ws-dbord">
@@ -389,7 +395,9 @@
         ${recent.length ? `<div class="ws-dnieuw" role="status">${recent.slice(0, 2).map(it => `<span>${REGELS[it.soort].ic} ${esc(it.naam || "")}: ${it.wie.map(w => `<b>${esc(w.naam)}</b> ${w.wissel ? "trekt ½" : w.uit ? `deelt ${bak(w.uit)} uit` : `trekt ${bak(w.trek)}`}`).join(", ")}</span>`).join("")}</div>` : ""}
         <p class="ws-dbij">${s.api && s.api.bijgewerkt ? `Bijgewerkt ${esc(tijd(s.api.bijgewerkt))} · ververst vanzelf` : ""}</p>
       </section>
-      <section class="card"><h2 class="ws-kop">Wie moet wat</h2>
+      ${eind && mee.length ? `<section class="card ws-eind"><h2 class="ws-kop">🏁 Eindafrekening</h2><ul>${mee.map(zin).join("")}</ul>
+        <p class="ws-uitleg">${(() => { const u = mee.reduce((a, n) => a + st[n].uit, 0), t = mee.reduce((a, n) => a + st[n].trek, 0); return `Samen ${bak(u)} uitgedeeld en ${bak(t)} zelf getrokken.`; })()}</p></section>` : ""}
+      <section class="card"><h2 class="ws-kop">${eind ? "Per persoon" : "Wie moet wat"}</h2>
         ${mee.length ? `<div class="ws-drink">${mee.map(n => `<div class="ws-dk${n === ik() ? " ik" : ""}"><b class="ws-dknaam">${esc(n)}</b><small>${spelersVan(n)}</small>
           <span class="ws-dkget"><i class="plus" title="Uitdelen">${st[n].uit ? "+" + bak(st[n].uit) : "–"}</i><i class="min" title="Trekken">${st[n].trek ? bak(st[n].trek) : "–"}</i></span></div>`).join("")}</div>
           <p class="ws-uitleg ws-dleg"><i class="plus">groen</i> = uitdelen · <i class="min">rood</i> = zelf trekken${s.sport === "voetbal" ? " · * = invaller overgenomen" : ""}</p>` : `<p class="ws-leeg">Nog niemand doet mee.</p>`}
