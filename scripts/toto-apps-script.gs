@@ -803,12 +803,8 @@ function wsPost_(d, ik) {
     wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
   }
   if (t === "ws-volgorde") {
-    /* Kiesvolgorde (na Kamelen-Chwazi): de eerste kiest eerst, daarna heen en weer (1-2-3-3-2-1) */
-    if (gestart) return { ok: false, fout: "vast" };
-    if (!d.volgorde) { delete s.volgorde; }
-    else { const v = (d.volgorde || []).map(n => String(n).slice(0, 40)).filter(n => s.keuzes[n]); if (v.length < 2) return { ok: false, fout: "te-weinig" };
-      /* Iedereen begint opnieuw met kiezen, zodat de beurten eerlijk zijn */
-      s.volgorde = v; s.volgordeStart = 0; Object.keys(s.keuzes).forEach(n => { s.keuzes[n].thuis = []; s.keuzes[n].uit = []; }); }
+    /* Wie mag beginnen met kiezen (aangewezen door Kamelen-Chwazi). De volgorde daarna regelen jullie zelf: met de klok mee */
+    s.begint = d.begint ? String(d.begint).slice(0, 40) : null; delete s.volgorde;
     wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
   }
   if (t === "ws-instelling") {
