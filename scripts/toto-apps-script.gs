@@ -743,6 +743,7 @@ function wsPost_(d, ik) {
       wsAlle_().forEach(s => { if (s.sport === "darts" && !s.klaar && (s.dartsStop || s.dartsLeeg)) { s.dartsStop = false; s.dartsLeeg = 0; wsBewaar_(s); } });
       return { ok: true, cfg: wsDartsCfg_() }; }
     if (d.wis) { props.deleteProperty("DARTS_CFG"); CacheService.getScriptCache().remove("ws-darts-dag"); return { ok: true, cfg: wsDartsCfg_() }; }
+    if (d.fstest) { try { const l = wsFsLijst_(true); return { ok: true, aantal: l.length, klein: l.slice(0, 40).map(wsDartsKlein_) }; } catch (x) { return { ok: false, fout: String(x.message || x) }; } }
     if (d.test) {
       const actor = String(d.test.actor || "").replace(/[^A-Za-z0-9_~.\-]/g, "");
       const r = UrlFetchApp.fetch("https://api.apify.com/v2/acts/" + actor + "/run-sync-get-dataset-items?timeout=120&token=" + encodeURIComponent(wsApifyToken_()),
@@ -755,7 +756,8 @@ function wsPost_(d, ik) {
     return { ok: true, cfg: wsDartsCfg_(), kosten: wsApifyKosten_(), fout: props.getProperty("WS_DARTS_FOUT") || "" };
   }
   if (t === "ws-dartszoek") {
-    /* Dartswedstrijden van vandaag via Flashscore (Apify), 30 minuten bewaard */
+    /* Dartswedstrijden van vandaag: eerst gratis rechtstreeks bij Flashscore, anders via Apify (30 minuten bewaard) */
+    if (wsDartsCfg_().bron !== "apify") { try { return { ok: true, wedstrijden: wsFsLijst_().map(wsDartsKlein_), bron: "flashscore" }; } catch (x) {} }
     if (!wsApifyToken_()) return { ok: false, fout: "geen-sleutel" };
     const cache = CacheService.getScriptCache(); const c = cache.get("ws-darts-dag");
     if (c) { try { return { ok: true, wedstrijden: JSON.parse(c) }; } catch (x) {} }
@@ -897,7 +899,7 @@ const WS_APIFY_ACTOR = "thatmike1~flashscore-darts";
 function wsDartsCfg_() {
   let c = {}; try { c = JSON.parse(PropertiesService.getScriptProperties().getProperty("DARTS_CFG") || "{}"); } catch (x) {}
   return { actor: c.actor || WS_APIFY_ACTOR, live: c.live || { days: [0], status: "live", maxItems: 40 }, dag: c.dag || { days: [0], status: "all", maxItems: 80 },
-    allesLive: c.allesLive || null };
+    allesLive: c.allesLive || null, bron: c.bron || "flashscore", fsign: c.fsign || "" };
 }
 function wsApifyToken_() { return PropertiesService.getScriptProperties().getProperty("APIFY_TOKEN") || ""; }
 function wsApifyKosten_() {
@@ -975,13 +977,14 @@ function wsLegsAfleiden_(o, n, perSet) {
   if (n.status === "live") { erbij(0, L(n.hl), nSet); erbij(1, L(n.al), nSet); }
   return uit;
 }
-function wsDartsVerwerk_(spellen, lijst, alleenLive) {
+function wsDartsVerwerk_(spellen, lijst, alleenLive, gratis) {
   const per = {}; lijst.forEach(m => { const k = wsDartsKlein_(m); per[k.id] = k; });
   const nu = new Date().toISOString();
   spellen.forEach(s => {
     if (s.sport !== "darts" || !s.flash) return;
     /* Niet meer in de live-lijst terwijl hij live was: waarschijnlijk afgelopen. Volgende keer de hele dag ophalen voor de eindstand */
     if (!per[s.flash]) {
+      if (gratis) return;   /* staat niet (meer) in de lijst van vandaag: niets doen */
       if (alleenLive && s.dstand && s.dstand.status === "live" && !s.dstand.geenScore) PropertiesService.getScriptProperties().setProperty("WS_APIFY_ALL", "1");
       /* Al ruim begonnen maar niet in de lijst met cijfers: zelf tellen, en na een paar keer niet meer zoeken */
       else if (s.start && Date.now() - new Date(s.start).getTime() > 20 * 60000) {
@@ -998,18 +1001,76 @@ function wsDartsVerwerk_(spellen, lijst, alleenLive) {
     /* De bron geeft soms geen legs/sets door (live zonder cijfers, of nog "gepland" lang na de start).
        Dan tellen we zelf mee (handmatig) en stoppen we na een paar lege keren met betalen voor runs. */
     const leeg = n.hl == null && n.al == null && n.hs == null && n.as == null;
-    const teLaat = n.status === "scheduled" && s.start && Date.now() - new Date(s.start).getTime() > 20 * 60000;
+    const teLaat = !gratis && n.status === "scheduled" && s.start && Date.now() - new Date(s.start).getTime() > 20 * 60000;
     const geenScore = (n.status === "live" && leeg) || teLaat;
     s.dartsLeeg = geenScore ? (s.dartsLeeg || 0) + 1 : 0;
-    if (s.dartsLeeg >= 4) s.dartsStop = true;
+    if (s.dartsLeeg >= 4 && !gratis) s.dartsStop = true;
     s.dstand = { status: teLaat ? "live" : n.status, tekst: n.tekst, format: n.format, hl: n.hl, al: n.al, hs: n.hs, as: n.as, boL: n.boL, boS: n.boS, geenScore: geenScore, bijgewerkt: nu };
     if (n.status === "finished") s.klaar = true;
+    if (n.status === "scheduled" && n.start) s.start = n.start;   /* darts loopt vaak uit: begintijd bijwerken */
     wsBewaar_(s);
   });
 }
+/* =========================================================
+   DARTS RECHTSTREEKS VAN FLASHSCORE (gratis, geen Apify nodig)
+   De dartslijst van vandaag (f_14_0_1) bevat per partij: status, sets/legs (AG/AH) en per darter
+   RAA 62 = gewonnen sets, 65 = legs in de lopende set. Eén keer ophalen voor alle partijen, 25 seconden bewaard.
+   Geen sleutel nodig; lukt het niet, dan valt de app terug op Apify.
+   ========================================================= */
+function wsFsLijst_(versVerplicht) {
+  const cache = CacheService.getScriptCache();
+  if (!versVerplicht) { const c = cache.get("ws-fs-lijst"); if (c) { try { return JSON.parse(c); } catch (x) {} } }
+  const cfg = wsDartsCfg_();
+  const r = UrlFetchApp.fetch("https://www.flashscore.com/x/feed/f_14_0_1_en_1", { muteHttpExceptions: true,
+    headers: { "x-fsign": cfg.fsign || "SW9D1eZo", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+      "Referer": "https://www.flashscore.com/darts/" } });
+  if (r.getResponseCode() !== 200) throw new Error("Flashscore " + r.getResponseCode());
+  const lijst = wsFsLees_(r.getContentText());
+  if (!lijst.length) throw new Error("Flashscore: lege lijst");
+  try { cache.put("ws-fs-lijst", JSON.stringify(lijst), 25); } catch (x) {}
+  return lijst;
+}
+/* Zet de Flashscore-tekst om naar hetzelfde formaat als de Apify-actor (zodat de rest gelijk blijft) */
+function wsFsLees_(tekst) {
+  const uit = []; let toernooi = "";
+  String(tekst).split("¬~").forEach(blok => {
+    const f = {}, groep = {}; let rac = null, raa = null;
+    blok.split("¬").forEach(kv => {
+      const i = kv.indexOf("÷"); if (i < 0) return;
+      const k = kv.slice(0, i), v = kv.slice(i + 1);
+      if (k === "RAC") { rac = v; groep[v] = groep[v] || {}; return; }              /* per darter (id = JA thuis / JB uit) */
+      if (k === "RAA") { raa = v; return; }
+      if (k === "RAB") { if (rac && raa) groep[rac][raa] = v; return; }
+      if (f[k] === undefined) f[k] = v;
+    });
+    if (f.ZA) { toernooi = f.ZA; return; }
+    if (!f.AA) return;
+    const ids = Object.keys(groep);
+    const th = groep[f.JA] || (ids[0] && ids[0] !== f.JB ? groep[ids[0]] : {}) || {}, ui = groep[f.JB] || (ids[1] ? groep[ids[1]] : {}) || {};
+    const n = x => x === undefined || x === "" ? null : Number(x);
+    const status = f.AB === "2" ? "live" : f.AB === "3" ? "finished" : f.AB === "1" ? "scheduled" : "other";
+    /* WL=1: partij in sets (zoals het WK). RAA 62 = stand (sets, of legs bij een legs-partij), 65 = legs in de lopende set */
+    const sets = f.WL === "1" || th["65"] !== undefined || ui["65"] !== undefined;
+    const tA = n(f.AG) != null ? n(f.AG) : n(th["62"]), tB = n(f.AH) != null ? n(f.AH) : n(ui["62"]);
+    const o = { matchId: f.AA, startTime: f.AD ? new Date(Number(f.AD) * 1000).toISOString() : "", status: status, statusText: "",
+      home: f.AE || f.CX || "", away: f.AF || "", tournament: toernooi, format: sets ? "sets" : "legs", bestOfLegs: sets ? null : n(f.WD), bestOfSets: sets ? n(f.WD) : null };
+    if (sets) { o.homeSets = tA; o.awaySets = tB;
+      o.homeLegs = n(th["65"]) != null ? n(th["65"]) : (status === "live" ? 0 : null); o.awayLegs = n(ui["65"]) != null ? n(ui["65"]) : (status === "live" ? 0 : null); }
+    else { o.homeLegs = tA; o.awayLegs = tB; o.homeSets = null; o.awaySets = null; }
+    uit.push(o);
+  });
+  return uit;
+}
 function wsDartsVervers_(spellen) {
-  if (!wsApifyToken_()) return;
   const nu = Date.now(), props = PropertiesService.getScriptProperties();
+  /* 0. Eerst gratis rechtstreeks bij Flashscore (alle partijen die we volgen, ook als ze uitlopen) */
+  if (wsDartsCfg_().bron !== "apify") {
+    const volg = spellen.filter(s => s.sport === "darts" && s.flash && !s.klaar && (!s.start || new Date(s.start).getTime() - nu < 15 * 60000));
+    if (!volg.length) return;
+    try { wsDartsVerwerk_(volg, wsFsLijst_(), false, true); props.deleteProperty("WS_DARTS_FOUT"); return; }
+    catch (x) { props.setProperty("WS_DARTS_FOUT", "Flashscore: " + String(x.message || x).slice(0, 150)); }   /* dan via Apify hieronder */
+  }
+  if (!wsApifyToken_()) return;
   const doel = spellen.filter(s => s.sport === "darts" && s.flash && !s.klaar && !s.dartsStop && (!s.start || new Date(s.start).getTime() - nu < 10 * 60000));
   const tok = encodeURIComponent(wsApifyToken_());
   /* 1. Is de vorige run klaar? Dan verwerken */
