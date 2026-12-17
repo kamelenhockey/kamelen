@@ -51,7 +51,7 @@
   /* Alles doorrekenen, in volgorde van de wedstrijd:
      - wie heeft bij elke gebeurtenis welke speler (een gewisselde speler gaat over op wie erin kwam)
      - wie moet wat (uitdelen of trekken)
-     Een keuze telt pas vanaf het moment dat hij gemaakt is. */
+     Keuzes tellen met terugwerkende kracht: ook wie later kiest, krijgt de hele wedstrijd mee. */
   function bereken(s) {
     const items = [];
     const thuisId = s.api && s.api.thuis && s.api.thuis.id;
@@ -89,10 +89,8 @@
     });
     items.forEach(it => {
       it.wie = []; const r = REGELS[it.soort] || {};
-      /* Een keuze telt vanaf het moment dat je hem maakte. Bij darts met een minuut speling: de live-stand komt tot een halve minuut
-         later binnen, dus wie kiest terwijl de set net beslist wordt, doet nog gewoon mee (anders trekt de één wel en de ander niet). */
-      const speling = s.sport === "darts" ? 60000 : 0;
-      const telt = sinds => !it.gezien || !sinds || new Date(it.gezien).getTime() + speling >= new Date(sinds).getTime();
+      /* Met terugwerkende kracht: ook wie later kiest, krijgt alles van de hele wedstrijd (goals, kaarten, sets) mee */
+      const telt = () => true;
       if (it.soort === "wissel") {
         if (it.bron === "live") {
           /* De koppeling zegt niet altijd duidelijk wie eruit en wie erin gaat: wie op het veld stond, gaat eruit */
@@ -190,10 +188,14 @@
      en de winnaar is wie de laatste leg van die set won. Zo telt ook een set die gespeeld werd terwijl niemand de app open had. */
   const dartsSets = s => {
     const L = s.legsLive || [], d = s.dstand || {}, gespeeld = Number(d.hs || 0) + Number(d.as || 0), klaar = d.status === "finished" || s.klaar;
-    return [...new Set(L.map(x => x.set || 1))].sort((a, b) => a - b).filter(k => klaar || k <= gespeeld).map(k => {
+    const uit = [...new Set(L.map(x => x.set || 1))].sort((a, b) => a - b).filter(k => klaar || k <= gespeeld).map(k => {
       const inSet = L.filter(x => (x.set || 1) === k), laatste = inSet[inSet.length - 1];
       return { id: "S" + k, darter: laatste.darter, tijd: laatste.tijd, set: k };
     });
+    /* Sets van vóór het aanmaken van het spel (die zag de koppeling niet langskomen) tellen ook, met terugwerkende kracht */
+    if (d.format === "sets") [0, 1].forEach(dr => { const mis = Number((dr ? d.as : d.hs) || 0) - uit.filter(x => x.darter === dr).length;
+      for (let i = 0; i < mis; i++) uit.unshift({ id: `V${dr}-${i}`, darter: dr, tijd: s.gemaakt, set: null }); });
+    return uit;
   };
   /* Bak per set (standaard bij een partij in sets) of per leg; per spel in te stellen */
   const telPer = s => s.telPer || (s.dstand && s.dstand.format === "sets" ? "set" : s.flash ? "leg" : "set");
@@ -240,7 +242,7 @@
         <p><b>Voetbal:</b> kies van elk team één speler (iedere speler kan maar door één persoon gekozen worden).</p>
         <ul><li>⚽ Jouw speler scoort: <b>bak uitdelen</b></li><li>🅰️ Assist: <b>halve bak uitdelen</b></li><li>🟨 Gele kaart: <b>bak trekken</b></li><li>🟥 Rode kaart: <b>bak trekken</b> (tweede geel telt als één rode)</li><li>🙈 Eigen doelpunt: <b>bak trekken</b></li><li>❌ Penalty gemist: <b>bak trekken</b></li><li>🔁 Jouw speler wordt gewisseld: je krijgt de speler die erin komt en <b>trekt een halve bak</b></li></ul>
         <p>Standaard kies je één speler per team; bij het starten kun je er 2 of 3 per team kiezen. Spelen kan ieder op zijn eigen telefoon, of samen op één telefoon (dan kies je per persoon).</p>
-        <p>Na de aftrap ligt je keuze vast. Doe je later mee, dan tellen alleen goals en kaarten vanaf het moment dat je kiest.</p>
+        <p>Na de aftrap ligt je keuze vast. Doe je later mee, dan telt alles van de hele wedstrijd ook voor jou, met terugwerkende kracht.</p>
         <p><b>Darts:</b> kies een darter. Wint de andere darter een set, dan <b>trek jij een bak</b>. Bij een partij zonder sets telt elke leg.</p>
         <p>Je kunt op meerdere wedstrijden tegelijk meedoen. Goals, assists en kaarten komen vanzelf binnen (om de paar minuten); klopt er iets niet, dan kun je het zelf aanpassen.</p>
       </details>`;
