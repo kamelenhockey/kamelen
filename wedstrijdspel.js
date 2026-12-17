@@ -60,7 +60,7 @@
       vanApi(e).forEach((x, j) => items.push({ ...x, id: sl, sub: j, volg: i, min: e.min, extra: e.extra, bron: "live", verborgen: (s.verborgen || []).includes(sl), gezien: (s.gezien || {})[sl] || null,
         kant: e.team === thuisId ? "thuis" : "uit" }));
     });
-    if (s.sport === "darts" && telPer(s) === "set") (s.setsLive || []).forEach((x, i) => items.push({ soort: "set", darter: x.darter, naam: `set voor ${(s.darters || [])[x.darter] || "?"}`, id: x.id, bron: "live", gezien: x.tijd, set: x.set, volg: 400 + i, verborgen: (s.verborgen || []).includes(x.id) }));
+    if (s.sport === "darts" && telPer(s) === "set") dartsSets(s).forEach((x, i) => items.push({ soort: "set", darter: x.darter, naam: `set voor ${(s.darters || [])[x.darter] || "?"}`, id: x.id, bron: "live", gezien: x.tijd, set: x.set, volg: 400 + i, verborgen: (s.verborgen || []).includes(x.id) }));
     if (!(s.sport === "darts" && telPer(s) === "set")) (s.legsLive || []).forEach((x, i) => items.push({ soort: "leg", darter: x.darter, naam: `leg voor ${(s.darters || [])[x.darter] || "?"}`, id: x.id, bron: "live", gezien: x.tijd, set: x.set, volg: 500 + i, verborgen: (s.verborgen || []).includes(x.id) }));
     (s.acties || []).forEach((x, i) => items.push(x.soort === "wissel"
       ? { soort: "wissel", uitId: x.speler, uitNaam: x.naam, inId: x.speler2, inNaam: x.naam2, kant: x.kant, min: x.min, id: x.id, bron: "hand", door: x.door, gezien: x.tijd, volg: 1000 + i }
@@ -186,6 +186,15 @@
   };
   const teams = s => s.sport === "darts" ? s.darters : [s.api ? s.api.thuis.naam : s.thuis, s.api ? s.api.uit.naam : s.uit];
   const logo = (s, kant) => s.api && s.api[kant] && s.api[kant].logo ? `<img src="${esc(s.api[kant].logo)}" alt="" width="28" height="28" loading="lazy">` : "";
+  /* Gewonnen sets, afgeleid uit de legs van de koppeling: set k is beslist zodra de stand k sets telt (of de partij klaar is),
+     en de winnaar is wie de laatste leg van die set won. Zo telt ook een set die gespeeld werd terwijl niemand de app open had. */
+  const dartsSets = s => {
+    const L = s.legsLive || [], d = s.dstand || {}, gespeeld = Number(d.hs || 0) + Number(d.as || 0), klaar = d.status === "finished" || s.klaar;
+    return [...new Set(L.map(x => x.set || 1))].sort((a, b) => a - b).filter(k => klaar || k <= gespeeld).map(k => {
+      const inSet = L.filter(x => (x.set || 1) === k), laatste = inSet[inSet.length - 1];
+      return { id: "S" + k, darter: laatste.darter, tijd: laatste.tijd, set: k };
+    });
+  };
   /* Bak per set (standaard bij een partij in sets) of per leg; per spel in te stellen */
   const telPer = s => s.telPer || (s.dstand && s.dstand.format === "sets" ? "set" : s.flash ? "leg" : "set");
   const dartsHand = s => [0, 1].map(d => (s.acties || []).filter(a => a.soort === telPer(s) && a.darter === d).length);
