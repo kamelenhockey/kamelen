@@ -3,7 +3,7 @@
    Voetbal: per wedstrijd kies je spelers van elk team (standaard 1, elke speler maar door één persoon); wordt jouw speler gewisseld, dan krijg je de invaller en trek je een halve bak.
      Goal: bak uitdelen · assist: halve bak uitdelen · geel of rood: bak trekken
      eigen doelpunt: bak trekken · penalty gemist: bak trekken
-   Darts: je kiest een darter; wint de ander een leg, dan trek jij een bak.
+   Darts: je kiest een darter; wint de ander een set, dan trek jij een bak (bij een partij zonder sets: per leg).
    Je kunt op meerdere wedstrijden tegelijk meedoen; bovenaan staat je totaal van vandaag.
    Opslag en live-gegevens: het Google-script (type ws-…, en ?ws=1 om op te halen).
    Gebruikt uit index.html: esc
@@ -25,7 +25,8 @@
     penmis: { tekst: "Penalty gemist", ic: "❌", trek: 1 },
     wissel: { tekst: "Wissel", ic: "🔁", trek: 0.5 },
     var: { tekst: "VAR: goal afgekeurd", ic: "📺" },
-    leg: { tekst: "Leg", ic: "🎯", trek: 1 }
+    leg: { tekst: "Leg", ic: "🎯", trek: 1 },
+    set: { tekst: "Set", ic: "🏆", trek: 1 }
   };
   const bak = x => { const h = Math.floor(x), half = x % 1 >= .5; return `${h || (half ? "" : "0")}${half ? "½" : ""} ${x > 1 ? "bakken" : "bak"}`; };
 
@@ -59,10 +60,11 @@
       vanApi(e).forEach((x, j) => items.push({ ...x, id: sl, sub: j, volg: i, min: e.min, extra: e.extra, bron: "live", verborgen: (s.verborgen || []).includes(sl), gezien: (s.gezien || {})[sl] || null,
         kant: e.team === thuisId ? "thuis" : "uit" }));
     });
-    (s.legsLive || []).forEach((x, i) => items.push({ soort: "leg", darter: x.darter, naam: `leg voor ${(s.darters || [])[x.darter] || "?"}`, id: x.id, bron: "live", gezien: x.tijd, set: x.set, volg: 500 + i, verborgen: (s.verborgen || []).includes(x.id) }));
+    if (s.sport === "darts" && telPer(s) === "set") (s.setsLive || []).forEach((x, i) => items.push({ soort: "set", darter: x.darter, naam: `set voor ${(s.darters || [])[x.darter] || "?"}`, id: x.id, bron: "live", gezien: x.tijd, set: x.set, volg: 400 + i, verborgen: (s.verborgen || []).includes(x.id) }));
+    if (!(s.sport === "darts" && telPer(s) === "set")) (s.legsLive || []).forEach((x, i) => items.push({ soort: "leg", darter: x.darter, naam: `leg voor ${(s.darters || [])[x.darter] || "?"}`, id: x.id, bron: "live", gezien: x.tijd, set: x.set, volg: 500 + i, verborgen: (s.verborgen || []).includes(x.id) }));
     (s.acties || []).forEach((x, i) => items.push(x.soort === "wissel"
       ? { soort: "wissel", uitId: x.speler, uitNaam: x.naam, inId: x.speler2, inNaam: x.naam2, kant: x.kant, min: x.min, id: x.id, bron: "hand", door: x.door, gezien: x.tijd, volg: 1000 + i }
-      : { soort: x.soort, speler: x.speler, naam: x.soort === "leg" ? `leg voor ${(s.darters || [])[x.darter] || "?"}` : x.naam, kant: x.kant, darter: x.darter, min: x.min, id: x.id, bron: "hand", door: x.door, gezien: x.tijd, volg: 1000 + i }));
+      : { soort: x.soort, speler: x.speler, naam: x.soort === "leg" || x.soort === "set" ? `${x.soort} voor ${(s.darters || [])[x.darter] || "?"}` : x.naam, kant: x.kant, darter: x.darter, min: x.min, id: x.id, bron: "hand", door: x.door, gezien: x.tijd, volg: 1000 + i }));
     const tijdWaarde = it => it.min != null && it.min !== "" ? Number(it.min) + (it.extra || 0) / 100 : null;
     items.sort((p, q) => { const a = tijdWaarde(p), b = tijdWaarde(q);
       if (a != null && b != null && a !== b) return a - b;
@@ -105,7 +107,7 @@
       }
       if (it.verborgen || it.varWeg || it.soort === "var") return;
       Object.entries(huidig).forEach(([naam, k]) => {
-        if (s.sport === "darts") { if (it.soort === "leg" && k.darter != null && k.darter !== it.darter && telt(k.sinds)) it.wie.push({ naam, trek: 1 }); return; }
+        if (s.sport === "darts") { if (it.soort === telPer(s) && k.darter != null && k.darter !== it.darter && telt(k.sinds)) it.wie.push({ naam, trek: 1 }); return; }
         ["thuis", "uit"].forEach(kant => k[kant].forEach(p => { if (zelfde(p.nu, it.speler) && telt(p.sinds)) it.wie.push({ naam, uit: r.uit || 0, trek: r.trek || 0 }); }));
       });
     });
@@ -170,7 +172,7 @@
     if (s.sport === "darts") { const d = s.dstand;
       if (s.klaar || (d && d.status === "finished")) return "Afgelopen";
       if (d && d.status === "scheduled") return s.start ? `Begint ${tijd(s.start)}` : "Nog niet begonnen";
-      if (d && d.status === "live" && !dartsAuto(s)) return "Bezig · tik de legs zelf aan";
+      if (d && d.status === "live" && !dartsAuto(s)) return `Bezig · tik de ${telPer(s) === "set" ? "sets" : "legs"} zelf aan`;
       if (d && d.status === "live") return d.format === "sets" ? `Sets · in de set ${d.hl ?? 0}–${d.al ?? 0}` : (d.tekst || "Bezig");
       return s.flash ? "Gegevens ophalen…" : "Bezig"; }
     const a = s.api; if (!a) return s.start ? `Aftrap ${tijd(s.start)}` : (s.fixture ? "Gegevens ophalen…" : "Handmatig");
@@ -181,7 +183,9 @@
   };
   const teams = s => s.sport === "darts" ? s.darters : [s.api ? s.api.thuis.naam : s.thuis, s.api ? s.api.uit.naam : s.uit];
   const logo = (s, kant) => s.api && s.api[kant] && s.api[kant].logo ? `<img src="${esc(s.api[kant].logo)}" alt="" width="28" height="28" loading="lazy">` : "";
-  const dartsHand = s => [0, 1].map(d => (s.acties || []).filter(a => a.soort === "leg" && a.darter === d).length);
+  /* Bak per set (standaard bij een partij in sets) of per leg; per spel in te stellen */
+  const telPer = s => s.telPer || (s.dstand && s.dstand.format === "sets" ? "set" : s.flash ? "leg" : "set");
+  const dartsHand = s => [0, 1].map(d => (s.acties || []).filter(a => a.soort === telPer(s) && a.darter === d).length);
   /* Geeft de live-koppeling echt cijfers door? Zo niet, dan tellen we de zelf aangetikte legs */
   const dartsAuto = s => !!(s.flash && s.dstand && !s.dstand.geenScore && (s.dstand.hl != null || s.dstand.hs != null || (s.legsLive || []).length));
   const zelfTellen = s => s.sport === "darts" && (!s.flash || !!(s.dstand && s.dstand.geenScore) || (s.dstand && s.dstand.status === "live" && !dartsAuto(s)));
@@ -225,7 +229,7 @@
         <ul><li>⚽ Jouw speler scoort: <b>bak uitdelen</b></li><li>🅰️ Assist: <b>halve bak uitdelen</b></li><li>🟨 Gele kaart: <b>bak trekken</b></li><li>🟥 Rode kaart: <b>bak trekken</b> (tweede geel telt als één rode)</li><li>🙈 Eigen doelpunt: <b>bak trekken</b></li><li>❌ Penalty gemist: <b>bak trekken</b></li><li>🔁 Jouw speler wordt gewisseld: je krijgt de speler die erin komt en <b>trekt een halve bak</b></li></ul>
         <p>Standaard kies je één speler per team; bij het starten kun je er 2 of 3 per team kiezen. Spelen kan ieder op zijn eigen telefoon, of samen op één telefoon (dan kies je per persoon).</p>
         <p>Na de aftrap ligt je keuze vast. Doe je later mee, dan tellen alleen goals en kaarten vanaf het moment dat je kiest.</p>
-        <p><b>Darts:</b> kies een darter. Wint de andere darter een leg, dan <b>trek jij een bak</b>.</p>
+        <p><b>Darts:</b> kies een darter. Wint de andere darter een set, dan <b>trek jij een bak</b>. Bij een partij zonder sets telt elke leg.</p>
         <p>Je kunt op meerdere wedstrijden tegelijk meedoen. Goals, assists en kaarten komen vanzelf binnen (om de paar minuten); klopt er iets niet, dan kun je het zelf aanpassen.</p>
       </details>`;
   }
@@ -338,14 +342,14 @@
 
   /* Afgelopen: met de hand afgesloten, of het eindsignaal kwam binnen via de koppeling */
   const afgelopen = s => !!s.klaar || !!(s.dstand && s.dstand.status === "finished") || !!(s.sport === "voetbal" && s.api && ["FT", "AET", "PEN"].includes(s.api.status));
-  const gestart = s => s.sport === "darts" ? ((s.acties || []).some(a => a.soort === "leg") || (s.legsLive || []).length > 0 || !!(s.dstand && s.dstand.status !== "scheduled")) : !!((s.api && !["NS", "TBD"].includes(s.api.status)) || (s.acties || []).length);
+  const gestart = s => s.sport === "darts" ? ((s.acties || []).some(a => a.soort === "leg" || a.soort === "set") || (s.legsLive || []).length > 0 || !!(s.dstand && s.dstand.status !== "scheduled")) : !!((s.api && !["NS", "TBD"].includes(s.api.status)) || (s.acties || []).length);
   function spelHtml(s) {
     if (!s) return "";
     const [a, b] = teams(s), B = bereken(s), st = B.stand, lijn = B.items, mee = Object.keys(s.keuzes || {});
     const wie = voor(s), k = keuzeVan(s, wie);
     const regel = it => { const r = REGELS[it.soort] || {};
       const wieTekst = it.wie.map(w => `<b>${esc(w.naam)}</b> ${w.wissel ? `krijgt ${esc(w.wissel)} en trekt ${bak(w.trek)}` : w.uit ? `mag ${bak(w.uit)} uitdelen` : `moet ${bak(w.trek)} trekken`}`).join(", ");
-      const wat = s.sport === "darts" ? `Leg voor ${esc(s.darters[it.darter])}${it.set ? ` <small>(set ${it.set})</small>` : ""}` : `${r.tekst}: ${esc(it.naam || "onbekend")}`;
+      const wat = s.sport === "darts" ? `${it.soort === "set" ? "Set" : "Leg"} voor ${esc(s.darters[it.darter])}${it.set ? ` <small>(set ${it.set})</small>` : ""}` : `${r.tekst}: ${esc(it.naam || "onbekend")}`;
       return `<li class="${it.verborgen || it.varWeg ? "ws-verborgen" : ""}"><span class="ws-min">${it.min ? `${it.min}${it.extra ? "+" + it.extra : ""}′` : esc(tijd(it.gezien))}</span><span class="ws-ic" aria-hidden="true">${r.ic}</span>
         <span class="ws-wat">${wat}${it.bron === "hand" ? ` <small>door ${esc(it.door)}</small>` : ""}<br><small>${it.verborgen ? "Telt niet mee" : it.varWeg ? "Afgekeurd door de VAR, telt niet mee" : it.soort === "var" ? (it.doel ? "De goal hierboven telt niet meer" : "Geen goal gevonden om af te keuren") : wieTekst || "Niemand had deze gekozen"}</small></span>
         <button type="button" class="ws-weg" data-weg="${esc(it.id)}" aria-label="${it.bron === "hand" ? "Weghalen" : it.verborgen ? "Weer mee laten tellen" : "Niet mee laten tellen"}">${it.verborgen ? "↺" : "✕"}</button></li>`; };
@@ -353,7 +357,7 @@
       ? `<div class="ws-darters">${s.darters.map((d, i) => `<button type="button" class="ws-darter${k.darter === i ? " gekozen" : ""}" data-darter="${i}" aria-pressed="${k.darter === i}" ${gestart(s) && k.darter != null && k.darter !== i ? "disabled" : ""}><b>${esc(d)}</b><small>${mee.filter(n => s.keuzes[n].darter === i).map(esc).join(", ") || "Nog niemand"}</small></button>`).join("")}</div>`
       : (veldHtml(s, wie) || `${s.fixture ? `<div class="ws-wacht"><span aria-hidden="true">⏳</span><p><b>De opstelling is er nog niet.</b> Die komt meestal 20 tot 40 minuten voor de aftrap${s.api && s.api.start ? ` (${esc(tijd(s.api.start))})` : s.start ? ` (${esc(tijd(s.start))})` : ""} binnen. De app haalt hem vanzelf op; daarna kies je je spelers op het veld.${S.fout ? `<br><small>Koppeling: ${esc(S.fout)}</small>` : ""}</p></div>` : ""}<div class="ws-teams2">${kiesLijst(s, "thuis", wie)}${kiesLijst(s, "uit", wie)}</div>`);
     const invoer = s.sport === "darts"
-      ? `<div class="ws-legs">${s.darters.map((d, i) => `<button type="button" class="btn ws-leg" data-leg="${i}">🎯 Leg voor ${esc(d)}</button>`).join("")}</div>`
+      ? `<div class="ws-legs">${s.darters.map((d, i) => `<button type="button" class="btn ws-leg" data-leg="${i}">${telPer(s) === "set" ? "🏆 Set" : "🎯 Leg"} voor ${esc(d)}</button>`).join("")}</div>`
       : `<details class="ws-zelf"><summary>Zelf iets toevoegen</summary><form id="ws-actie" class="ws-actieform">
           <label>Wat<select name="soort">${["goal", "assist", "geel", "rood", "eigen", "penmis", "wissel"].map(x => `<option value="${x}">${REGELS[x].ic} ${REGELS[x].tekst}</option>`).join("")}</select></label>
           <label><span class="ws-l1">Speler</span><select name="speler">${spelerOpties(s)}</select></label>
@@ -361,6 +365,7 @@
           <label>Minuut<input name="min" type="number" min="0" max="130" inputmode="numeric"></label>
           <button class="btn" type="submit">Toevoegen</button></form></details>`;
     const inst = !gestart(s) ? `<div class="ws-inst">${s.sport === "voetbal" ? `<label>Spelers per team<select data-inst="perTeam">${[1, 2, 3].map(n => `<option value="${n}"${(s.perTeam || 1) === n ? " selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}
+      ${s.sport === "darts" ? `<label>Bak per<select data-inst="telPer"><option value="set"${telPer(s) === "set" ? " selected" : ""}>Verloren set</option><option value="leg"${telPer(s) === "leg" ? " selected" : ""}>Verloren leg</option></select></label>` : ""}
       <label>Spelen op<select data-inst="modus"><option value="online"${s.modus !== "een" ? " selected" : ""}>Ieder op eigen telefoon</option><option value="een"${s.modus === "een" ? " selected" : ""}>Eén telefoon</option></select></label></div>` : "";
     const huidigTekst = (n, kant) => { const h = (B.huidig[n] || {})[kant] || []; return h.map(p => esc(p.nuNaam) + (p.nu !== p.id ? ` <small>(voor ${esc(p.naam)})</small>` : "")).join(", ") || "–"; };
     const B2 = beurt(s), magCw = s.sport === "voetbal" && !gestart(s) && mee.length >= 2;
@@ -372,13 +377,13 @@
       : `<button type="button" class="ws-chwazi" data-chwazi><span aria-hidden="true">☝️</span><span><b>Om de beurt kiezen</b><small>Kamelen-Chwazi wijst aan wie begint, daarna met de klok mee</small></span></button>`;
     const kiezen = magMee() ? `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Op wie zet je in?" : (s.perTeam || 1) > 1 ? `Kies van elk team ${s.perTeam} spelers` : "Kies van elk team één speler"}${wie && wie !== ik() ? ` <span class="ws-voor">voor ${esc(wie)}</span>` : ""}</h2>${deelnemersHtml(s, wie)}${beurtHtml}${keuze}
         ${mee.length ? `<button type="button" class="btn ws-klaarknop" data-dash="1">✓ Klaar met kiezen: naar het dashboard</button>` : ""}</section>` : `<p class="ws-leeg">Log in met je eigen code om mee te doen.</p>`;
-    const gebeurt = `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? "Legs" : "Gebeurtenissen"}</h2>${invoer}
-        ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? "Nog geen legs." : "Nog geen goals of kaarten."}</p>`}</section>`;
+    const gebeurt = `<section class="card"><h2 class="ws-kop">${s.sport === "darts" ? (telPer(s) === "set" ? "Sets" : "Legs") : "Gebeurtenissen"}</h2>${invoer}
+        ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? (telPer(s) === "set" ? "Nog geen sets." : "Nog geen legs.") : "Nog geen goals of kaarten."}</p>`}</section>`;
     const onder = `<div class="ws-acties">${afgelopen(s) && !s.klaar ? "" : `<button type="button" class="btn ghost" data-klaar>${s.klaar ? "Weer openzetten" : "Wedstrijd is afgelopen"}</button>`}${s.door === ik() ? `<button type="button" class="btn ghost" data-verwijder>Spel verwijderen</button>` : ""}</div>`;
     if (dashboard(s)) return `<button type="button" class="ws-terug" data-terug>← Alle wedstrijden</button>${dashHtml(s, B)}
-      ${s.sport === "darts" ? (s.flash && !zelfTellen(s) ? `<details class="card ws-zelf"><summary>Zelf een leg toevoegen (als de koppeling iets mist)</summary>${invoer}</details>` : `<section class="card">${s.flash ? `<p class="ws-uitleg ws-dartsmelding"><b>De live-stand geeft voor deze partij geen legs door.</b> Tik elke gewonnen leg hieronder zelf aan; de rest (wie moet trekken) gaat vanzelf.</p>` : ""}${invoer}</section>`) : ""}
-      <section class="card ws-dlijn"><h2 class="ws-kop">${s.sport === "darts" ? "Legs" : "Gebeurtenissen"}</h2>
-        ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? "Nog geen legs." : gestart(s) ? "Nog geen goals, kaarten of wissels." : "Zodra de bal rolt, komen goals, kaarten en wissels hier vanzelf binnen."}</p>`}
+      ${s.sport === "darts" ? (s.flash && !zelfTellen(s) ? `<details class="card ws-zelf"><summary>Zelf een ${telPer(s) === "set" ? "set" : "leg"} toevoegen (als de koppeling iets mist)</summary>${invoer}</details>` : `<section class="card">${s.flash ? `<p class="ws-uitleg ws-dartsmelding"><b>De live-stand geeft voor deze partij geen stand door.</b> Tik elke gewonnen ${telPer(s) === "set" ? "set" : "leg"} hieronder zelf aan; de rest (wie moet trekken) gaat vanzelf.</p>` : ""}${invoer}</section>`) : ""}
+      <section class="card ws-dlijn"><h2 class="ws-kop">${s.sport === "darts" ? (telPer(s) === "set" ? "Sets" : "Legs") : "Gebeurtenissen"}</h2>
+        ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? (telPer(s) === "set" ? "Nog geen sets." : "Nog geen legs.") : gestart(s) ? "Nog geen goals, kaarten of wissels." : "Zodra de bal rolt, komen goals, kaarten en wissels hier vanzelf binnen."}</p>`}
         ${s.sport === "darts" ? "" : invoer}</section>
       <div class="ws-acties"><button type="button" class="btn ghost" data-dash="0">✎ Keuzes bekijken of aanpassen</button></div>${onder}`;
     return `<button type="button" class="ws-terug" data-terug>← Alle wedstrijden</button>
@@ -626,7 +631,7 @@
       if (!weg) voorPer[s.id] = n;
       if (weg && voorPer[s.id] === n) delete voorPer[s.id];
       return post({ type: "ws-deelnemer", id: s.id, naam: n, weg }, sp => { if (weg) delete sp.keuzes[n]; else sp.keuzes[n] = sp.keuzes[n] || (n === ik() ? {} : { los: true }); }); }
-    if (t.dataset.leg) return doe({ type: "ws-actie", soort: "leg", darter: Number(t.dataset.leg) });
+    if (t.dataset.leg) return doe({ type: "ws-actie", soort: telPer(s), darter: Number(t.dataset.leg) });
     if (t.dataset.weg) return doe({ type: "ws-weg", actie: t.dataset.weg });
     if (t.hasAttribute("data-klaar")) return doe({ type: "ws-klaar" });
     if (t.hasAttribute("data-verwijder")) { const ok = window.kamelenVraag ? await window.kamelenVraag("Dit spel voor iedereen verwijderen?") : confirm("Dit spel voor iedereen verwijderen?"); if (!ok) return;

@@ -855,6 +855,7 @@ function wsPost_(d, ik) {
     if (d.perTeam != null) { if (gestart) return { ok: false, fout: "vast" }; s.perTeam = Math.min(3, Math.max(1, Number(d.perTeam) || 1)); }
     if (d.modus) s.modus = d.modus === "een" ? "een" : "online";
     if (d.perSet != null) s.perSet = Math.min(7, Math.max(2, Number(d.perSet) || 3));
+    if (d.telPer) s.telPer = d.telPer === "leg" ? "leg" : "set";
     wsBewaar_(s); delete s._rij; return { ok: true, spel: s };
   }
   if (t === "ws-actie") {
@@ -1003,6 +1004,12 @@ function wsDartsVerwerk_(spellen, lijst, alleenLive, gratis) {
     const leeg = n.hl == null && n.al == null && n.hs == null && n.as == null;
     const teLaat = !gratis && n.status === "scheduled" && s.start && Date.now() - new Date(s.start).getTime() > 20 * 60000;
     const geenScore = (n.status === "live" && leeg) || teLaat;
+    /* Gewonnen sets apart bijhouden: standaard trek je per verloren set (alleen vanaf een bekende stand, niet met terugwerkende kracht) */
+    if (n.format === "sets" && o && o.hs != null && n.hs != null) {
+      s.setsLive = s.setsLive || []; const L = x => Number(x || 0); let set = L(o.hs) + L(o.as) + 1;
+      for (let i = 0; i < L(n.hs) - L(o.hs); i++) s.setsLive.push({ id: "S" + s.setsLive.length, darter: 0, tijd: nu, set: set++ });
+      for (let i = 0; i < L(n.as) - L(o.as); i++) s.setsLive.push({ id: "S" + s.setsLive.length, darter: 1, tijd: nu, set: set++ });
+    }
     s.dartsLeeg = geenScore ? (s.dartsLeeg || 0) + 1 : 0;
     if (s.dartsLeeg >= 4 && !gratis) s.dartsStop = true;
     s.dstand = { status: teLaat ? "live" : n.status, tekst: n.tekst, format: n.format, hl: n.hl, al: n.al, hs: n.hs, as: n.as, boL: n.boL, boS: n.boS, geenScore: geenScore, bijgewerkt: nu };
