@@ -170,6 +170,7 @@
     if (s.sport === "darts") { const d = s.dstand;
       if (s.klaar || (d && d.status === "finished")) return "Afgelopen";
       if (d && d.status === "scheduled") return s.start ? `Begint ${tijd(s.start)}` : "Nog niet begonnen";
+      if (d && d.status === "live" && !dartsAuto(s)) return "Bezig · tik de legs zelf aan";
       if (d && d.status === "live") return d.format === "sets" ? `Sets · in de set ${d.hl ?? 0}–${d.al ?? 0}` : (d.tekst || "Bezig");
       return s.flash ? "Gegevens ophalen…" : "Bezig"; }
     const a = s.api; if (!a) return s.start ? `Aftrap ${tijd(s.start)}` : (s.fixture ? "Gegevens ophalen…" : "Handmatig");
@@ -181,7 +182,10 @@
   const teams = s => s.sport === "darts" ? s.darters : [s.api ? s.api.thuis.naam : s.thuis, s.api ? s.api.uit.naam : s.uit];
   const logo = (s, kant) => s.api && s.api[kant] && s.api[kant].logo ? `<img src="${esc(s.api[kant].logo)}" alt="" width="28" height="28" loading="lazy">` : "";
   const dartsHand = s => [0, 1].map(d => (s.acties || []).filter(a => a.soort === "leg" && a.darter === d).length);
-  const score = s => s.sport === "darts" ? (s.dstand && s.dstand.status !== "scheduled" ? (s.dstand.format === "sets" ? `${s.dstand.hs ?? 0} – ${s.dstand.as ?? 0}` : `${s.dstand.hl ?? 0} – ${s.dstand.al ?? 0}`) : dartsHand(s).join(" – "))
+  /* Geeft de live-koppeling echt cijfers door? Zo niet, dan tellen we de zelf aangetikte legs */
+  const dartsAuto = s => !!(s.flash && s.dstand && !s.dstand.geenScore && (s.dstand.hl != null || s.dstand.hs != null || (s.legsLive || []).length));
+  const zelfTellen = s => s.sport === "darts" && (!s.flash || !!(s.dstand && s.dstand.geenScore) || (s.dstand && s.dstand.status === "live" && !dartsAuto(s)));
+  const score = s => s.sport === "darts" ? (dartsAuto(s) && s.dstand.status !== "scheduled" ? (s.dstand.format === "sets" ? `${s.dstand.hs ?? 0} – ${s.dstand.as ?? 0}` : `${s.dstand.hl ?? 0} – ${s.dstand.al ?? 0}`) : dartsHand(s).join(" – "))
     : s.api && s.api.score && s.api.score[0] != null ? s.api.score.join(" – ") : "–";
 
   function totaalVanMij() {
@@ -372,7 +376,7 @@
         ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? "Nog geen legs." : "Nog geen goals of kaarten."}</p>`}</section>`;
     const onder = `<div class="ws-acties">${afgelopen(s) && !s.klaar ? "" : `<button type="button" class="btn ghost" data-klaar>${s.klaar ? "Weer openzetten" : "Wedstrijd is afgelopen"}</button>`}${s.door === ik() ? `<button type="button" class="btn ghost" data-verwijder>Spel verwijderen</button>` : ""}</div>`;
     if (dashboard(s)) return `<button type="button" class="ws-terug" data-terug>← Alle wedstrijden</button>${dashHtml(s, B)}
-      ${s.sport === "darts" ? (s.flash ? `<details class="card ws-zelf"><summary>Zelf een leg toevoegen (als de koppeling iets mist)</summary>${invoer}</details>` : `<section class="card">${invoer}</section>`) : ""}
+      ${s.sport === "darts" ? (s.flash && !zelfTellen(s) ? `<details class="card ws-zelf"><summary>Zelf een leg toevoegen (als de koppeling iets mist)</summary>${invoer}</details>` : `<section class="card">${s.flash ? `<p class="ws-uitleg ws-dartsmelding"><b>De live-stand geeft voor deze partij geen legs door.</b> Tik elke gewonnen leg hieronder zelf aan; de rest (wie moet trekken) gaat vanzelf.</p>` : ""}${invoer}</section>`) : ""}
       <section class="card ws-dlijn"><h2 class="ws-kop">${s.sport === "darts" ? "Legs" : "Gebeurtenissen"}</h2>
         ${lijn.length ? `<ol class="ws-lijn">${lijn.map(regel).join("")}</ol>` : `<p class="ws-leeg">${s.sport === "darts" ? "Nog geen legs." : gestart(s) ? "Nog geen goals, kaarten of wissels." : "Zodra de bal rolt, komen goals, kaarten en wissels hier vanzelf binnen."}</p>`}
         ${s.sport === "darts" ? "" : invoer}</section>
@@ -424,7 +428,7 @@
         <div class="ws-dstatus">${live ? `<span class="ws-livebol" aria-hidden="true"></span><b>LIVE</b> ` : ""}<span>${esc(status)}</span>${s.competitie || a_.competitie ? `<small>${esc(s.competitie || a_.competitie)}</small>` : ""}</div>
         <div class="ws-dbord">
           <div class="ws-dteam">${s.api && s.api.thuis.logo ? `<img src="${esc(s.api.thuis.logo)}" alt="" width="52" height="52">` : `<span class="ws-dlogo" aria-hidden="true">${s.sport === "darts" ? "🎯" : "⚽"}</span>`}<b>${esc(a)}</b></div>
-          <div class="ws-dscore" aria-label="Stand ${esc(score(s))}">${esc(score(s))}${s.sport === "darts" && s.dstand && s.dstand.format === "sets" && s.dstand.status !== "scheduled" ? `<small>sets${s.dstand.status === "live" ? ` · legs ${s.dstand.hl ?? 0}–${s.dstand.al ?? 0}` : ""}</small>` : s.sport === "darts" && s.dstand && s.dstand.status !== "scheduled" ? "<small>legs</small>" : ""}</div>
+          <div class="ws-dscore" aria-label="Stand ${esc(score(s))}">${esc(score(s))}${s.sport === "darts" && dartsAuto(s) && s.dstand.format === "sets" && s.dstand.status !== "scheduled" ? `<small>sets${s.dstand.status === "live" ? ` · legs ${s.dstand.hl ?? 0}–${s.dstand.al ?? 0}` : ""}</small>` : s.sport === "darts" && s.dstand && s.dstand.status !== "scheduled" ? "<small>legs</small>" : ""}</div>
           <div class="ws-dteam">${s.api && s.api.uit.logo ? `<img src="${esc(s.api.uit.logo)}" alt="" width="52" height="52">` : `<span class="ws-dlogo" aria-hidden="true">${s.sport === "darts" ? "🎯" : "⚽"}</span>`}<b>${esc(b)}</b></div>
         </div>
         ${recent.length ? `<div class="ws-dnieuw" role="status">${recent.slice(0, 2).map(it => `<span>${REGELS[it.soort].ic} ${esc(it.naam || "")}: ${it.wie.map(w => `<b>${esc(w.naam)}</b> ${w.wissel ? "trekt ½" : w.uit ? `deelt ${bak(w.uit)} uit` : `trekt ${bak(w.trek)}`}`).join(", ")}</span>`).join("")}</div>` : ""}

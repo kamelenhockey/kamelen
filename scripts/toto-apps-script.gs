@@ -921,13 +921,28 @@ function wsDartsVerwerk_(spellen, lijst, alleenLive) {
   spellen.forEach(s => {
     if (s.sport !== "darts" || !s.flash) return;
     /* Niet meer in de live-lijst terwijl hij live was: waarschijnlijk afgelopen. Volgende keer de hele dag ophalen voor de eindstand */
-    if (!per[s.flash]) { if (alleenLive && s.dstand && s.dstand.status === "live") PropertiesService.getScriptProperties().setProperty("WS_APIFY_ALL", "1"); return; }
+    if (!per[s.flash]) {
+      if (alleenLive && s.dstand && s.dstand.status === "live" && !s.dstand.geenScore) PropertiesService.getScriptProperties().setProperty("WS_APIFY_ALL", "1");
+      /* Al ruim begonnen maar niet in de lijst met cijfers: zelf tellen, en na een paar keer niet meer zoeken */
+      else if (s.start && Date.now() - new Date(s.start).getTime() > 20 * 60000) {
+        s.dartsLeeg = (s.dartsLeeg || 0) + 1; if (s.dartsLeeg >= 4) s.dartsStop = true;
+        s.dstand = Object.assign({}, s.dstand || {}, { status: "live", geenScore: true, bijgewerkt: nu }); wsBewaar_(s);
+      }
+      return;
+    }
     const n = per[s.flash], o = s.dstand;
     /* Het spel heeft de darters op volgorde thuis/uit van Flashscore */
     if (o && (o.status === "live" || n.status === "live" || n.status === "finished")) {
       wsLegsAfleiden_(o, n, s.perSet || 3).forEach(x => s.legsLive.push({ id: "L" + s.legsLive.length, darter: x.d, tijd: nu, set: x.set }));
     }
-    s.dstand = { status: n.status, tekst: n.tekst, format: n.format, hl: n.hl, al: n.al, hs: n.hs, as: n.as, boL: n.boL, boS: n.boS, bijgewerkt: nu };
+    /* De bron geeft soms geen legs/sets door (live zonder cijfers, of nog "gepland" lang na de start).
+       Dan tellen we zelf mee (handmatig) en stoppen we na een paar lege keren met betalen voor runs. */
+    const leeg = n.hl == null && n.al == null && n.hs == null && n.as == null;
+    const teLaat = n.status === "scheduled" && s.start && Date.now() - new Date(s.start).getTime() > 20 * 60000;
+    const geenScore = (n.status === "live" && leeg) || teLaat;
+    s.dartsLeeg = geenScore ? (s.dartsLeeg || 0) + 1 : 0;
+    if (s.dartsLeeg >= 4) s.dartsStop = true;
+    s.dstand = { status: teLaat ? "live" : n.status, tekst: n.tekst, format: n.format, hl: n.hl, al: n.al, hs: n.hs, as: n.as, boL: n.boL, boS: n.boS, geenScore: geenScore, bijgewerkt: nu };
     if (n.status === "finished") s.klaar = true;
     wsBewaar_(s);
   });
@@ -935,7 +950,7 @@ function wsDartsVerwerk_(spellen, lijst, alleenLive) {
 function wsDartsVervers_(spellen) {
   if (!wsApifyToken_()) return;
   const nu = Date.now(), props = PropertiesService.getScriptProperties();
-  const doel = spellen.filter(s => s.sport === "darts" && s.flash && !s.klaar && (!s.start || new Date(s.start).getTime() - nu < 10 * 60000));
+  const doel = spellen.filter(s => s.sport === "darts" && s.flash && !s.klaar && !s.dartsStop && (!s.start || new Date(s.start).getTime() - nu < 10 * 60000));
   const tok = encodeURIComponent(wsApifyToken_());
   /* 1. Is de vorige run klaar? Dan verwerken */
   const run = props.getProperty("WS_APIFY_RUN");
