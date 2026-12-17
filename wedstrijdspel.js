@@ -89,7 +89,10 @@
     });
     items.forEach(it => {
       it.wie = []; const r = REGELS[it.soort] || {};
-      const telt = sinds => !it.gezien || !sinds || new Date(it.gezien) >= new Date(sinds);
+      /* Een keuze telt vanaf het moment dat je hem maakte. Bij darts met een minuut speling: de live-stand komt tot een halve minuut
+         later binnen, dus wie kiest terwijl de set net beslist wordt, doet nog gewoon mee (anders trekt de één wel en de ander niet). */
+      const speling = s.sport === "darts" ? 60000 : 0;
+      const telt = sinds => !it.gezien || !sinds || new Date(it.gezien).getTime() + speling >= new Date(sinds).getTime();
       if (it.soort === "wissel") {
         if (it.bron === "live") {
           /* De koppeling zegt niet altijd duidelijk wie eruit en wie erin gaat: wie op het veld stond, gaat eruit */
