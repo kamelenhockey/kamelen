@@ -214,6 +214,46 @@
     W("Brouwerijen in Hamburg halverwege de 16e eeuw (meer dan)", 500, "brouwerijen", "Stad Hamburg", "st"),
     W("Liter bier per Hamburger per jaar in de 16e eeuw (meer dan)", 500, "liter", "Stad Hamburg", "st"),
     W("Jaar sinds wanneer kroeg Zum Silbersack op St. Pauli open is", 1949, "", "Hamburg Tourism", "st"),
+    /* ---- Woestijnen ---- */
+    W("Oppervlakte van de Sahara", 9200000, "km²", "Wikipedia", "wo"),
+    W("Lengte van de Sahara (van west naar oost)", 4800, "km", "Wikipedia", "wo"),
+    W("Breedte van de Sahara (van noord naar zuid)", 1800, "km", "Wikipedia", "wo"),
+    W("Hoogte van de hoogste duinen in de Sahara", 465, "meter", "Geographical", "wo"),
+    W("Oppervlakte van de Gobiwoestijn", 3000000, "km²", "Softpedia", "wo"),
+    W("Millimeter regen per jaar in de Atacamawoestijn", 0.5, "mm", "Planet Wissen", "wo"),
+    W("Miljoen jaar dat delen van de Atacama al kurkdroog zijn", 40, "miljoen jaar", "Discover Magazine", "wo"),
+    W("Mensen die in de Atacamawoestijn wonen (meer dan)", 1000000, "mensen", "Discover Magazine", "wo"),
+    W("Hoogste luchttemperatuur ooit gemeten (Death Valley)", 56.7, "°C", "WMO", "wo"),
+    W("Jaar van de hittemeting van 56,7 graden in Death Valley", 1913, "", "WMO", "wo"),
+    W("Hoogste bodemtemperatuur gemeten door een satelliet (Lut-woestijn, Iran)", 70.7, "°C", "NASA", "wo"),
+    W("Meter onder zeeniveau waarop Death Valley ligt", 86, "meter", "Futura Sciences", "wo"),
+    W("Diepte van de ondergrondse zoetwaterzee onder de Sahara", 800, "meter", "Softpedia", "wo"),
+    W("Oppervlakte van de Tabernas-woestijn in Spanje", 280, "km²", "Planet Wissen", "wo"),
+    W("Oppervlakte van de Grote Victoriawoestijn in Australië", 647000, "km²", "Live Science", "wo"),
+    W("Oppervlakte van de Syrische woestijn", 518000, "km²", "Live Science", "wo"),
+    /* ---- Nog meer kamelen ---- */
+    W("Procent van alle kamelen ter wereld dat een dromedaris is", 94, "%", "Wikipedia", "ka"),
+    W("Wilde Bactrische kamelen die nog over zijn (minder dan)", 1100, "kamelen", "Denver Zoo", "ka"),
+    W("Bactrische kamelen op de hele wereld", 1400000, "kamelen", "Denver Zoo", "ka"),
+    W("Liter melk die een Bactrische kameel per jaar geeft", 600, "liter", "Facts and Details", "ka"),
+    W("Kilo wol die een Bactrische kameel per jaar geeft", 5, "kg", "Facts and Details", "ka"),
+    W("Kilo mest die een Bactrische kameel per jaar produceert", 250, "kg", "Facts and Details", "ka"),
+    W("Procent van zijn gewicht dat een kameel kan verliezen en overleven", 40, "%", "San Diego Zoo", "ka"),
+    W("Liter water die een kameel in één keer kan drinken", 145, "liter", "San Diego Zoo", "ka"),
+    W("Kilometer die een kameel per dag kan lopen", 48, "km", "Denver Zoo", "ka"),
+    W("Procent van zijn eigen gewicht dat een kameel kan dragen", 50, "%", "EarthSky", "ka"),
+    W("Snelheid van een kameel met toeristen op zijn rug", 10, "km/u", "EarthSky", "ka"),
+    W("Jaar waarin de wilde Bactrische kameel werd ontdekt", 1878, "", "Live Science", "ka"),
+    W("Levensduur van een tamme Bactrische kameel", 40, "jaar", "Denver Zoo", "ka"),
+    W("Rijen wimpers van een kameel", 2, "rijen", "National Geographic", "ka"),
+    /* ---- Kroegen ---- */
+    W("Horecazaken in de gemeente Groningen", 639, "zaken", "Politie / Gemeente Groningen", "bi"),
+    W("Cafés en bars in de gemeente Groningen", 281, "cafés", "Politie / Gemeente Groningen", "bi"),
+    W("Cafés in Nederland (begin 2026)", 10038, "cafés", "KVK via ANP", "bi"),
+    W("Cafés in Nederland (2013)", 12800, "cafés", "KVK via ANP", "bi"),
+    W("Cafés die er in Nederland gemiddeld per jaar verdwijnen", 210, "cafés", "KVK via ANP", "bi"),
+    W("Procent meer horeca in de Groningse binnenstad (2011 → 2021)", 21, "%", "Gemeente Groningen", "gr"),
+    W("Jaar waarin het Noorderplantsoen autovrij werd", 1996, "", "Gemeente Groningen", "gr"),
   ];
 
   /* ---------- Kaarten uit de app zelf (vullen zich elke week) ---------- */
@@ -223,16 +263,16 @@
     try { /* goals */
       const g = new Map();
       (D.doelpunten || []).forEach(w => (w.goals || []).forEach(x => { const p = g.get(x.wie) || { t: 0, veld: 0, sc: 0 }; p.t++; if (x.soort === "veld") p.veld++; if (x.soort === "sc") p.sc++; g.set(x.wie, p); }));
-      g.forEach((p, n) => { A(`Goals van ${n} dit seizoen`, p.t, p.t === 1 ? "goal" : "goals"); if (p.sc) A(`Strafcornergoals van ${n}`, p.sc, "goals"); if (p.veld && p.veld !== p.t) A(`Veldgoals van ${n}`, p.veld, "goals"); });
+      g.forEach((p, n) => { A(`Goals van ${n} dit seizoen`, p.t, p.t === 1 ? "goal" : "goals"); if (p.sc) A(`Strafcornergoals van ${n}`, p.sc, "goals");  });
       const tot = [...g.values()].reduce((s, p) => s + p.t, 0); A("Goals van de Kamelen dit seizoen", tot, "goals");
     } catch (e) {}
     try { /* liters */
       const l = typeof buildRanking === "function" ? buildRanking(D.liters || [], D.naamCorrecties || {}) : [];
-      l.forEach(p => { A(`Liters van ${p.naam} dit seizoen`, p.liters, "liter"); if (p.open) A(`Openstaande liters van ${p.naam}`, p.open, "liter"); });
+      l.forEach(p => { A(`Liters van ${p.naam} dit seizoen`, p.liters, "liter"); });
       A("Liters die het team samen moet drinken", l.reduce((s, p) => s + p.liters, 0), "liter");
     } catch (e) {}
     try { /* opkomst (alleen of iemand er was, nooit redenen) */
-      (D.profielOpkomst || new Map()).forEach((p, n) => { A(`Trainingen waarbij ${n} er was`, p.tA, "trainingen"); A(`Wedstrijden die ${n} speelde`, p.wA, "wedstrijden"); if (p.laat) A(`Keer dat ${n} te laat kwam`, p.laat, "keer"); });
+      (D.profielOpkomst || new Map()).forEach((p, n) => { if (p.laat) A(`Keer dat ${n} te laat kwam`, p.laat, "keer"); });
     } catch (e) {}
     try { /* kameel en ezel van de dag */
       const kz = new Map();
@@ -315,7 +355,7 @@
 
   /* ---------- Weergave ---------- */
   const fmt = (v, jaar) => jaar ? String(v) : Number(v).toLocaleString("nl-NL", { maximumFractionDigits: 2 });
-  const CATS = { st: "Steden", gr: "Groningen", ho: "Hockey", ka: "Kamelen", bi: "Bier & kroeg", nl: "Nederland", app: "Uit de app" };
+  const CATS = { wo: "Woestijn", st: "Steden", gr: "Groningen", ho: "Hockey", ka: "Kamelen", bi: "Bier & kroeg", nl: "Nederland", app: "Uit de app" };
   const kaart = (c, open, extra = "") => `
     <div class="hl-kaart hl-${c.cat}${extra}">
       <span class="hl-cat">${CATS[c.cat] || ""}</span>
