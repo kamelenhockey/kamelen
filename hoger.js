@@ -274,7 +274,9 @@
     const ratio = c => Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v));
     /* Niet eindeloos jaartal na jaartal: na een jaartal de helft van de keren iets anders */
     const geenJaar = !tegen.e && Math.random() < 0.5;
-    const kand = S.stapel.map((c, i) => ({ c, i, r: ratio(c) })).filter(x => ok(x.c) && !(geenJaar && !x.c.e));
+    /* En niet steeds hetzelfde soort kaart ("Wedstrijden die X speelde" na "Wedstrijden die Y speelde") */
+    const soort = c => c.t.split(" ").slice(0, 2).join(" ").toLowerCase(), zelfde = soort(tegen), anders = Math.random() < 0.85;
+    const kand = S.stapel.map((c, i) => ({ c, i, r: ratio(c) })).filter(x => ok(x.c) && !(geenJaar && !x.c.e) && !(anders && soort(x.c) === zelfde));
     const eerste = (...filters) => { for (const f of filters) { const p = kand.filter(f); if (p.length) return p[0].i; } return -1; };
     /* Hoe langer de reeks goed, hoe vaker het nipt wordt */
     const kansDicht = Math.min(0.97, 0.88 + (S.reeks || 0) * 0.03);
