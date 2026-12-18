@@ -118,6 +118,48 @@
     W("Elektrische fietsen in Nederland (2024)", 4200000, "e-bikes", "Rijksoverheid", "nl"),
     W("Nieuwe fietsen verkocht in Nederland (2024)", 858000, "fietsen", "BOVAG / RAI", "nl"),
     W("Procent van alle verplaatsingen in Nederland dat op de fiets gaat", 27, "%", "CBS", "nl"),
+    /* ---- Extra ronde 2 ---- */
+    W("Interlands van Arjen Robben (uit Bedum)", 96, "interlands", "NOS", "gr"),
+    W("Doelpunten van Arjen Robben voor Oranje", 37, "goals", "NOS", "gr"),
+    W("Leeftijd van Arjen Robben bij zijn debuut voor FC Groningen", 16, "jaar", "NOS", "gr"),
+    W("Geboortejaar van Arjen Robben", 1984, "", "Wikipedia", "gr"),
+    W("Oppervlakte van het Stadspark", 140, "hectare", "Karres en Brands", "gr"),
+    W("Bezoekers van het Groninger Museum in 2023", 243700, "bezoekers", "Gemeente Groningen", "gr"),
+    W("Bezoekers van het Groninger Museum in 2024", 166000, "bezoekers", "Gemeente Groningen", "gr"),
+    W("Oprichtingsjaar van het Groninger Museum (als Kabinet van Oudheden)", 1874, "", "Groninger Museum", "gr"),
+    W("Bezoekers van Noorderzon 2025", 135000, "bezoekers", "Noorderzon", "gr"),
+    W("Bezoekers van Noorderzon 2024", 140000, "bezoekers", "Noorderzon", "gr"),
+    W("Acts op Eurosonic Noorderslag 2025", 333, "acts", "Pollstar", "gr"),
+    W("Landen waar de acts van Eurosonic 2025 vandaan kwamen", 33, "landen", "Pollstar", "gr"),
+    W("Bezoekers van Eurosonic Noorderslag 2025 (ongeveer)", 40000, "bezoekers", "Pollstar", "gr"),
+    W("Hoogte van de toren van de Der Aa-kerk", 76, "meter", "Wanderlog / OpenStreetMap", "gr"),
+    W("Jaar waarin de toren van de Der Aa-kerk vanzelf instortte", 1710, "", "Wikipedia", "gr"),
+    W("Lengte van de Der Aa-kerk", 60, "meter", "AroundUs", "gr"),
+    W("Studenten in Groningen toen Vindicat werd opgericht", 400, "studenten", "RUG Universiteitsmuseum", "gr"),
+    W("Oprichtingsjaar van studentenvereniging Magna Pete", 1898, "", "RUG Universiteitsmuseum", "gr"),
+    W("Diepte waarop het Slochterense gas werd aangeboord", 2700, "meter", "Schooltv", "gr"),
+    W("Leden van de KNHB (2019)", 244000, "leden", "Statista / KNHB", "ho"),
+    W("Oprichtingsjaar van de KNVB", 1889, "", "RSSSF", "nl"),
+    W("Breedte van de Afsluitdijk", 90, "meter", "Wikipedia", "nl"),
+    W("Hoogte van de kruin van de Afsluitdijk", 7.25, "meter", "Wikipedia", "nl"),
+    W("Hoogte van het uitzichtpunt in de Domtoren", 95, "meter", "DagjeWeg", "nl"),
+    W("Lengte van de Nederlandse kustlijn", 451, "km", "Wikipedia", "nl"),
+    W("Elektrische fietsen in Nederland (2013)", 1000000, "e-bikes", "Rijksoverheid", "nl"),
+    W("Fietsforenzen in Nederland (eind 2025)", 2700000, "fietsforenzen", "Rijksoverheid", "nl"),
+    W("Recreatieve fietstochten van Nederlanders per jaar", 262000000, "fietstochten", "Fietsplatform", "nl"),
+    W("Kilocalorieën in een glas pils (250 ml)", 110, "kcal", "Voedingscentrum via Test-Aankoop", "bi"),
+    W("Kilocalorieën in een glas zwaar bier van 7% (250 ml)", 160, "kcal", "Test-Aankoop", "bi"),
+    W("Kilocalorieën in 100 ml pils", 43, "kcal", "Albert Heijn (etiket)", "bi"),
+    W("Kilocalorieën in 100 ml Heineken 0.0", 21, "kcal", "Albert Heijn (etiket)", "bi"),
+    W("Kilocalorieën in een glas rode wijn (100 ml)", 82, "kcal", "Test-Aankoop", "bi"),
+    W("Jaar waarin Amstel zijn eerste bier leverde", 1872, "", "Wikipedia", "bi"),
+    W("Hectare van de Theresienwiese (Oktoberfest)", 42, "hectare", "Stad München", "bi"),
+    W("Plaatsen in de grootste Oktoberfest-tent ooit (1913)", 12000, "plaatsen", "Stad München", "bi"),
+    W("Temperatuur op de openingsdag van het Oktoberfest 2025", 30.7, "°C", "Stad München", "bi"),
+    W("Ton afval op het Oktoberfest 2025", 764, "ton", "Stad München", "bi"),
+    W("Kamelen in Soedan", 4790000, "kamelen", "Faye, Pastoralism-tijdschrift", "ka"),
+    W("Kamelen in Kenia", 2930000, "kamelen", "Faye, Pastoralism-tijdschrift", "ka"),
+    W("Kamelen in Pakistan", 1020000, "kamelen", "Faye, Pastoralism-tijdschrift", "ka"),
   ];
 
   /* ---------- Kaarten uit de app zelf (vullen zich elke week) ---------- */
@@ -170,12 +212,18 @@
   function trek(tegen) {
     /* App-cijfers die pas na het laden binnenkomen alsnog door de stapel schudden */
     if (!S.metApp) { const app = appKaarten(); if (app.length) { S.metApp = true; S.stapel = schud([...S.stapel, ...app]); } }
-    if (S.stapel.length < 4) S.stapel = [...S.stapel, ...nieuweStapel()];
+    if (S.stapel.length < 25) S.stapel = [...S.stapel, ...nieuweStapel()];
+    /* Moeilijk: meestal (80-95%) expres een getal dat er vlak bij zit, liefst met dezelfde eenheid */
     const ok = c => c.t !== tegen.t && c.v !== tegen.v;
-    const dichtbij = c => { const r = Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v)); return r <= 4; };
-    let i = S.stapel.findIndex(c => ok(c) && dichtbij(c) && c.cat !== tegen.cat);
-    if (i < 0) i = S.stapel.findIndex(c => ok(c) && dichtbij(c));
-    if (i < 0) i = S.stapel.findIndex(ok);
+    const ratio = c => Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v));
+    const kand = S.stapel.map((c, i) => ({ c, i, r: ratio(c) })).filter(x => ok(x.c));
+    const eerste = (...filters) => { for (const f of filters) { const p = kand.filter(f); if (p.length) return p[0].i; } return -1; };
+    /* Hoe langer de reeks goed, hoe vaker het nipt wordt */
+    const kansDicht = Math.min(0.95, 0.8 + (S.reeks || 0) * 0.03);
+    let i = Math.random() < kansDicht
+      ? eerste(x => x.r <= 1.12 && x.c.e === tegen.e, x => x.r <= 1.12, x => x.r <= 1.25 && x.c.e === tegen.e, x => x.r <= 1.25, x => x.r <= 1.5)
+      : eerste(x => x.r <= 2 && x.c.cat !== tegen.cat, x => x.r <= 2);
+    if (i < 0) i = eerste(x => x.r <= 4, () => true);
     if (i < 0) i = 0;
     return S.stapel.splice(i, 1)[0];
   }
