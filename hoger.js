@@ -143,10 +143,14 @@
     if (goed) { S.reeks++; S.beste = Math.max(S.beste, S.reeks); }
     else { S.reeks = 0; S.bakken++; }
     S.uitslag = { goed, hoger, gelijk: b === a };
-    bewaar(); teken(true);
+    bewaar(); teken(true); plan();
     try { navigator.vibrate && navigator.vibrate(goed ? 30 : [60, 40, 60]); } catch {}
   }
+  /* Na de uitslag vanzelf door naar de volgende kaart (bij fout iets langer, zodat je het ziet) */
+  let klok = null;
+  function plan() { clearTimeout(klok); if (S.fase === "spel" && S.uitslag) klok = setTimeout(volgende, S.uitslag.goed ? 1700 : 2600); }
   function volgende() {
+    clearTimeout(klok); if (S.fase !== "spel" || !S.uitslag) return;
     S.links = S.rechts; S.rechts = trek(S.links); S.uitslag = null;
     bewaar(); teken();
   }
@@ -186,7 +190,7 @@
           <div class="hl-uitslag ${u.goed ? "goed" : "fout"}" role="status">
             ${u.goed ? `<b>${u.gelijk ? "Precies gelijk, telt als goed!" : "Goed!"}</b>` : `<b>Fout! Bak trekken 🍺</b>`}
           </div>
-          <button class="btn hl-door" type="button" data-hl="volgende">Doorgeven ▸</button>`
+          <div class="hl-balk" aria-hidden="true"><i style="animation-duration:${u.goed ? 1.7 : 2.6}s"></i></div>`
         : `<div class="hl-knoppen hl-raad"><button class="btn hl-hoger" type="button" data-hl="hoger">▲ Hoger</button><button class="btn hl-lager" type="button" data-hl="lager">▼ Lager</button></div>`}
         <button class="btn ghost hl-stop" type="button" data-hl="stop">Stoppen</button>
       </div>`;
@@ -207,9 +211,9 @@
     else if (w === "hoger") raad(true);
     else if (w === "lager") raad(false);
     else if (w === "volgende") volgende();
-    else if (w === "stop") { if (await (window.kamelenVraag ? kamelenVraag("Stoppen met dit potje?", { ja: "Stoppen", gevaar: false }) : true)) { S.fase = "eind"; bewaar(); teken(); } }
+    else if (w === "stop") { clearTimeout(klok); if (await (window.kamelenVraag ? kamelenVraag("Stoppen met dit potje?", { ja: "Stoppen", gevaar: false }) : true)) { S.fase = "eind"; bewaar(); teken(); } else plan(); }
   });
   /* Meteen spelen; een oud potje (of een oude opslag met spelerskeuze) begint opnieuw */
-  if (S.fase !== "spel" && S.fase !== "eind" || !S.links || typeof S.bakken !== "number") start(); else teken();
+  if (S.fase !== "spel" && S.fase !== "eind" || !S.links || typeof S.bakken !== "number") start(); else { teken(); plan(); }
   window.renderHoger = () => {};
 })();

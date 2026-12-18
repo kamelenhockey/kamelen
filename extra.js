@@ -82,7 +82,7 @@
   /* Alleen voor nieuwe onderdelen of grotere updates. Nieuwste bovenaan. "beheer: true" = alleen voor coaches en beheerders. */
   const NIEUWS = [
     { id: "2026-12-18", titel: "Nieuw spel", punten: [
-      ["⬆️", "Hoger of lager", "Raad of het volgende getal hoger of lager is: weetjes over Groningen, hockey, kamelen en bier, en jullie eigen goals, liters en opkomst. Geef de telefoon rond; fout = een bak. Bij Spellen."],
+      ["⬆️", "Hoger of lager", "Raad of het volgende getal hoger of lager is: weetjes over Groningen, hockey, kamelen en bier, en jullie eigen goals, liters en opkomst. Geef de telefoon rond; fout = een bak, en de volgende kaart komt vanzelf. Bij Spellen."],
     ] },
     { id: "2026-12-14", titel: "Nieuw in de app", punten: [
       ["📺", "Wedstrijd kijken", "Kijk je voetbal of darts? Iedereen kiest spelers of een darter, en de app houdt live bij wie moet trekken en wie mag uitdelen. Bij Spellen → Wedstrijd kijken."],
