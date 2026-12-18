@@ -2,8 +2,8 @@
    Hoger of lager: raad of het volgende getal hoger of lager is.
    Kaarten = cijfers uit de app (goals, liters, opkomst, kameel/ezel, Scorito, stand)
    plus nagezochte weetjes over Groningen, hockey, kamelen en bier.
-   Eén telefoon, om de beurt; fout = 1 bak. Gaat door tot je stopt.
-   Gebruikt uit index.html: esc, DATA, buildRanking, kamelenNamen, kamelenNaamErbij
+   Eén telefoon die rondgaat; fout = 1 bak. Gaat door tot je stopt.
+   Gebruikt uit index.html: esc, DATA, buildRanking
    ========================================================= */
 (function () {
   const box = document.getElementById("hl-game");
@@ -110,7 +110,7 @@
 
   /* ---------- Toestand ---------- */
   let S = lees() || nieuw();
-  function nieuw() { return { fase: "setup", spelers: [], beurt: 0, links: null, rechts: null, stapel: [], reeks: 0, beste: 0, bakken: {}, goed: {}, uitslag: null, gespeeld: 0 }; }
+  function nieuw() { return { fase: "spel", links: null, rechts: null, stapel: [], reeks: 0, beste: 0, bakken: 0, uitslag: null, gespeeld: 0 }; }
   function lees() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
   function bewaar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
   const schud = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -118,6 +118,8 @@
   function nieuweStapel() { return schud([...WEETJES, ...appKaarten()]); }
   /* Volgende kaart: liefst een getal van ongeveer dezelfde grootte (anders is het te makkelijk) */
   function trek(tegen) {
+    /* App-cijfers die pas na het laden binnenkomen alsnog door de stapel schudden */
+    if (!S.metApp) { const app = appKaarten(); if (app.length) { S.metApp = true; S.stapel = schud([...S.stapel, ...app]); } }
     if (S.stapel.length < 4) S.stapel = [...S.stapel, ...nieuweStapel()];
     const ok = c => c.t !== tegen.t && c.v !== tegen.v;
     const dichtbij = c => { const r = Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v)); return r <= 4; };
@@ -129,24 +131,23 @@
   }
 
   function start() {
-    S.stapel = nieuweStapel(); S.links = S.stapel.shift(); S.rechts = trek(S.links);
-    S.beurt = 0; S.reeks = 0; S.beste = 0; S.gespeeld = 0; S.uitslag = null;
-    S.bakken = Object.fromEntries(S.spelers.map(n => [n, 0])); S.goed = Object.fromEntries(S.spelers.map(n => [n, 0]));
+    S.stapel = nieuweStapel(); S.metApp = appKaarten().length > 0; S.links = S.stapel.shift(); S.rechts = trek(S.links);
+    S.reeks = 0; S.beste = 0; S.gespeeld = 0; S.bakken = 0; S.uitslag = null;
     S.fase = "spel"; bewaar(); teken();
   }
   function raad(hoger) {
     if (S.uitslag) return;
-    const wie = S.spelers[S.beurt % S.spelers.length], a = S.links.v, b = S.rechts.v;
+    const a = S.links.v, b = S.rechts.v;
     const goed = b === a || (hoger ? b > a : b < a);
     S.gespeeld++;
-    if (goed) { S.reeks++; S.beste = Math.max(S.beste, S.reeks); S.goed[wie] = (S.goed[wie] || 0) + 1; }
-    else { S.reeks = 0; S.bakken[wie] = (S.bakken[wie] || 0) + 1; }
-    S.uitslag = { goed, wie, hoger, gelijk: b === a };
+    if (goed) { S.reeks++; S.beste = Math.max(S.beste, S.reeks); }
+    else { S.reeks = 0; S.bakken++; }
+    S.uitslag = { goed, hoger, gelijk: b === a };
     bewaar(); teken(true);
     try { navigator.vibrate && navigator.vibrate(goed ? 30 : [60, 40, 60]); } catch {}
   }
   function volgende() {
-    S.links = S.rechts; S.rechts = trek(S.links); S.uitslag = null; S.beurt++;
+    S.links = S.rechts; S.rechts = trek(S.links); S.uitslag = null;
     bewaar(); teken();
   }
 
@@ -160,54 +161,34 @@
       ${open ? `<p class="hl-v"><b class="num" data-tel="${c.v}"${c.e ? "" : " data-jaar"}>${fmt(c.v, !c.e)}</b>${c.e ? ` <small>${esc(c.e)}</small>` : ""}</p><p class="hl-bron">Bron: ${esc(c.bron)}</p>` : `<p class="hl-v hl-vraag">?</p>`}
     </div>`;
 
-  function namenKiezer() {
-    const groepen = window.kamelenNamen ? window.kamelenNamen() : [["Kamelen", typeof ROSTER !== "undefined" ? [...ROSTER] : []]];
-    return groepen.map(([kop, namen], gi) => `
-      <details class="hl-groep"${gi === 0 ? " open" : ""}><summary>${esc(kop)} <small>(${namen.length})</small></summary>
-        <div class="hl-chips">${namen.map(n => `<button type="button" class="chip${S.spelers.includes(n) ? " on" : ""}" data-hl-naam="${esc(n)}" aria-pressed="${S.spelers.includes(n)}">${esc(n)}</button>`).join("")}</div>
-      </details>`).join("");
-  }
-
   function teken(net) {
-    if (S.fase === "setup") {
-      box.innerHTML = `
-        <div class="hl-setup">
-          <h2 class="hl-kop">Wie spelen er mee?</h2>
-          <p class="muted">Tik de namen aan in de volgorde waarin jullie zitten. De telefoon gaat rond: raad je fout, dan trek je een bak.</p>
-          ${namenKiezer()}
-          <form class="hl-erbij" data-hl-erbij><input type="text" maxlength="40" placeholder="Andere naam" aria-label="Andere naam toevoegen"><button class="btn ghost" type="submit">Toevoegen</button></form>
-          ${S.spelers.length ? `<p class="hl-volg"><b>Volgorde:</b> ${S.spelers.map(esc).join(" → ")}</p>` : ""}
-          <button class="btn hl-start" type="button" data-hl="start"${S.spelers.length ? "" : " disabled"}>${S.spelers.length ? `Start met ${S.spelers.length} ${S.spelers.length === 1 ? "speler" : "spelers"}` : "Kies eerst spelers"}</button>
-          <p class="hl-pot muted">${WEETJES.length + appKaarten().length} kaarten in de pot: weetjes over Groningen, hockey, kamelen en bier, plus jullie eigen cijfers uit de app.</p>
-        </div>`;
-      return;
-    }
     if (S.fase === "eind") {
-      const rij = [...S.spelers].sort((a, b) => (S.bakken[b] || 0) - (S.bakken[a] || 0));
       box.innerHTML = `
         <div class="hl-eind">
-          <h2 class="hl-kop">🏁 Afrekening</h2>
-          <p class="muted">${S.gespeeld} kaarten gespeeld · langste reeks ${S.beste}</p>
-          <ul class="hl-lijst">${rij.map(n => `<li><b>${esc(n)}</b><span>${S.goed[n] || 0} goed</span><em>${S.bakken[n] || 0} ${S.bakken[n] === 1 ? "bak" : "bakken"}</em></li>`).join("")}</ul>
-          <div class="hl-knoppen"><button class="btn" type="button" data-hl="opnieuw">Nog een potje</button><button class="btn ghost" type="button" data-hl="setup">Andere spelers</button></div>
+          <h2 class="hl-kop">🏁 Klaar</h2>
+          <ul class="hl-lijst">
+            <li><b>Kaarten gespeeld</b><em>${S.gespeeld}</em></li>
+            <li><b>Bakken getrokken</b><em>${S.bakken}</em></li>
+            <li><b>Langste reeks goed</b><em>${S.beste}</em></li>
+          </ul>
+          <button class="btn hl-door" type="button" data-hl="opnieuw">Nog een potje</button>
         </div>`;
       return;
     }
-    const wie = S.spelers[S.beurt % S.spelers.length], u = S.uitslag, nu = S.spelers[(S.beurt + 1) % S.spelers.length];
+    const u = S.uitslag;
     box.innerHTML = `
       <div class="hl-spel">
-        <div class="hl-top"><span class="hl-beurt">🎯 <b>${esc(wie)}</b> is aan de beurt</span><span class="hl-reeks" title="Goed op rij">🔥 ${S.reeks}</span></div>
+        <div class="hl-top"><span class="hl-beurt">🍺 ${S.bakken} ${S.bakken === 1 ? "bak" : "bakken"} getrokken</span><span class="hl-reeks" title="Goed op rij">🔥 ${S.reeks}</span></div>
         ${kaart(S.links, true)}
         <p class="hl-vs">Is het volgende getal hoger of lager?</p>
         ${kaart(S.rechts, !!u, u ? (u.goed ? " goed" : " fout") : "")}
         ${u ? `
           <div class="hl-uitslag ${u.goed ? "goed" : "fout"}" role="status">
-            ${u.goed ? `<b>${u.gelijk ? "Precies gelijk, telt als goed!" : "Goed!"}</b>` : `<b>Fout! ${esc(u.wie)} trekt een bak 🍺</b>`}
+            ${u.goed ? `<b>${u.gelijk ? "Precies gelijk, telt als goed!" : "Goed!"}</b>` : `<b>Fout! Bak trekken 🍺</b>`}
           </div>
-          <button class="btn hl-door" type="button" data-hl="volgende">Doorgeven aan ${esc(nu)} ▸</button>`
+          <button class="btn hl-door" type="button" data-hl="volgende">Doorgeven ▸</button>`
         : `<div class="hl-knoppen hl-raad"><button class="btn hl-hoger" type="button" data-hl="hoger">▲ Hoger</button><button class="btn hl-lager" type="button" data-hl="lager">▼ Lager</button></div>`}
-        <div class="hl-stand">${S.spelers.map(n => `<span class="${n === wie ? "nu" : ""}">${esc(n)} <b>${S.bakken[n] || 0}</b></span>`).join("")}</div>
-        <button class="btn ghost hl-stop" type="button" data-hl="stop">Stoppen en afrekenen</button>
+        <button class="btn ghost hl-stop" type="button" data-hl="stop">Stoppen</button>
       </div>`;
     if (net && u) { /* getal op de nieuwe kaart laten optellen */
       const el = box.querySelectorAll("[data-tel]")[1];
@@ -220,23 +201,15 @@
   }
 
   box.addEventListener("click", async e => {
-    const n = e.target.closest("[data-hl-naam]");
-    if (n) { const naam = n.dataset.hlNaam; S.spelers = S.spelers.includes(naam) ? S.spelers.filter(x => x !== naam) : [...S.spelers, naam]; bewaar(); const open = [...box.querySelectorAll("details[open] summary")].map(s => s.textContent); teken(); box.querySelectorAll("details").forEach(d => { if (open.includes(d.querySelector("summary").textContent)) d.open = true; }); return; }
     const b = e.target.closest("[data-hl]"); if (!b) return;
     const w = b.dataset.hl;
     if (w === "start" || w === "opnieuw") start();
     else if (w === "hoger") raad(true);
     else if (w === "lager") raad(false);
     else if (w === "volgende") volgende();
-    else if (w === "setup") { S.fase = "setup"; bewaar(); teken(); }
-    else if (w === "stop") { if (await (window.kamelenVraag ? kamelenVraag("Stoppen en de afrekening bekijken?", { ja: "Stoppen", gevaar: false }) : true)) { S.fase = "eind"; bewaar(); teken(); } }
+    else if (w === "stop") { if (await (window.kamelenVraag ? kamelenVraag("Stoppen met dit potje?", { ja: "Stoppen", gevaar: false }) : true)) { S.fase = "eind"; bewaar(); teken(); } }
   });
-  box.addEventListener("submit", e => {
-    const f = e.target.closest("[data-hl-erbij]"); if (!f) return; e.preventDefault();
-    const naam = (window.kamelenNaamErbij ? kamelenNaamErbij(f.querySelector("input").value) : f.querySelector("input").value.trim());
-    if (naam && !S.spelers.includes(naam)) S.spelers.push(naam); bewaar(); teken();
-  });
-  document.addEventListener("kamelen-namen", () => { if (S.fase === "setup") teken(); });
-  window.renderHoger = () => { if (S.fase === "setup") teken(); };
-  teken();
+  /* Meteen spelen; een oud potje (of een oude opslag met spelerskeuze) begint opnieuw */
+  if (S.fase !== "spel" && S.fase !== "eind" || !S.links || typeof S.bakken !== "number") start(); else teken();
+  window.renderHoger = () => {};
 })();
