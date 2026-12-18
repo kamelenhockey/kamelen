@@ -213,7 +213,7 @@
     <div class="hl-kaart hl-${c.cat}${extra}">
       <span class="hl-cat">${CATS[c.cat] || ""}</span>
       <p class="hl-t">${esc(c.t)}</p>
-      ${open ? `<p class="hl-v"><b class="num" data-tel="${c.v}"${c.e ? "" : " data-jaar"}>${fmt(c.v, !c.e)}</b>${c.e ? ` <small>${esc(c.e)}</small>` : ""}</p><p class="hl-bron">Bron: ${esc(c.bron)}</p>` : `<p class="hl-v hl-vraag">?</p>`}
+      ${open ? `<p class="hl-v"><b class="num" data-tel="${c.v}"${c.e ? "" : " data-jaar"}>${fmt(c.v, !c.e)}</b>${c.e ? ` <small>${esc(c.e)}</small>` : ` <small>(jaartal)</small>`}</p><p class="hl-bron">Bron: ${esc(c.bron)}</p>` : `<p class="hl-v hl-vraag"><b>?</b> <small>${c.e ? esc(c.e) : "(jaartal)"}</small></p>`}
     </div>`;
 
   function teken(net) {
