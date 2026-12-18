@@ -134,7 +134,6 @@
     W("Hoogte van de toren van de Der Aa-kerk", 76, "meter", "Wanderlog / OpenStreetMap", "gr"),
     W("Jaar waarin de toren van de Der Aa-kerk vanzelf instortte", 1710, "", "Wikipedia", "gr"),
     W("Studenten in Groningen toen Vindicat werd opgericht", 400, "studenten", "RUG Universiteitsmuseum", "gr"),
-    W("Leden van de KNHB (2019)", 244000, "leden", "Statista / KNHB", "ho"),
     W("Oprichtingsjaar van de KNVB", 1889, "", "RSSSF", "nl"),
     W("Breedte van de Afsluitdijk", 90, "meter", "Wikipedia", "nl"),
     W("Hoogte van de kruin van de Afsluitdijk", 7.25, "meter", "Wikipedia", "nl"),
@@ -269,7 +268,9 @@
     if (!S.metApp) { const app = appKaarten(); if (app.length) { S.metApp = true; S.stapel = schud([...S.stapel, ...app]); } }
     if (S.stapel.length < 25) S.stapel = [...S.stapel, ...nieuweStapel()];
     /* Moeilijk: meestal (80-95%) expres een getal dat er vlak bij zit, liefst met dezelfde eenheid */
-    const ok = c => c.t !== tegen.t && c.v !== tegen.v;
+    /* Nooit twee bijna dezelfde kaarten na elkaar (KNHB 2019 tegen KNHB 2020 is geen raden) */
+    const kern = t => t.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[0-9]+/g, "").replace(/\s+/g, " ").trim();
+    const ok = c => c.t !== tegen.t && c.v !== tegen.v && kern(c.t) !== kern(tegen.t);
     const ratio = c => Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v));
     /* Niet eindeloos jaartal na jaartal: na een jaartal de helft van de keren iets anders */
     const geenJaar = !tegen.e && Math.random() < 0.5;
