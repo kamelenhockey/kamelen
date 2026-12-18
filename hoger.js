@@ -160,6 +160,62 @@
     W("Kamelen in Soedan", 4790000, "kamelen", "Faye, Pastoralism-tijdschrift", "ka"),
     W("Kamelen in Kenia", 2930000, "kamelen", "Faye, Pastoralism-tijdschrift", "ka"),
     W("Kamelen in Pakistan", 1020000, "kamelen", "Faye, Pastoralism-tijdschrift", "ka"),
+    /* ---- Steden: Hamburg, Krakau, Boedapest, Istanbul, Belgrado ---- */
+    W("Lengte van de Reeperbahn", 930, "meter", "Deutschland.de", "st"),
+    W("Lengte van de Herbertstraße (hoerenstraat bij de Reeperbahn)", 60, "meter", "Deutschland.de", "st"),
+    W("Bezoekers van de Reeperbahn per jaar", 30000000, "bezoekers", "Galileo / Deutschland.de", "st"),
+    W("Bars, clubs en bordelen in St. Pauli (meer dan)", 300, "zaken", "Deutschland.de", "st"),
+    W("Jaar sinds wanneer schermen het zicht op de Herbertstraße blokkeren", 1933, "", "Wikipedia", "st"),
+    W("Openingsjaar van de Star-Club (waar de Beatles speelden)", 1962, "", "Deutschland.de", "st"),
+    W("Lengte van de oude touwslagersbanen waar de Reeperbahn naar heet", 400, "meter", "Universiteit Hamburg", "st"),
+    W("Bruggen in Hamburg", 2500, "bruggen", "Wikipedia", "st"),
+    W("Inwoners van Hamburg (2024)", 1862565, "inwoners", "NBS Hamburg", "st"),
+    W("Oppervlakte van Hamburg", 755, "km²", "NBS Hamburg", "st"),
+    W("Oppervlakte van de haven van Hamburg", 74, "km²", "Meininger", "st"),
+    W("Water binnen de stad Hamburg", 61, "km²", "Meininger", "st"),
+    W("Containers per jaar in de haven van Hamburg (ruim)", 9000000, "containers (TEU)", "Stad Hamburg", "st"),
+    W("Kerken in Hamburg hoger dan 100 meter", 5, "kerken", "Wikipedia", "st"),
+    W("Openingsjaar van de Elbphilharmonie", 2017, "", "Deutschland.de", "st"),
+    W("Inwoners van Krakau (2023)", 804237, "inwoners", "Wikipedia", "st"),
+    W("Oppervlakte van de Rynek Główny in Krakau", 40000, "m²", "Eupedia", "st"),
+    W("Jaar tot wanneer Krakau de hoofdstad van Polen was", 1596, "", "Eupedia", "st"),
+    W("Klokkenluiders nodig voor de Sigismundklok in Krakau", 12, "klokkenluiders", "Eupedia", "st"),
+    W("Diepte van de zoutmijn van Wieliczka", 327, "meter", "Zoutmijn Wieliczka", "st"),
+    W("Verdiepingen in de zoutmijn van Wieliczka", 9, "verdiepingen", "Zoutmijn Wieliczka", "st"),
+    W("Diepte van de toeristenroute in de zoutmijn", 135, "meter", "Cyfronet Krakau", "st"),
+    W("Diepte van de Kinga-kapel in de zoutmijn", 101, "meter", "Cyfronet Krakau", "st"),
+    W("Kamers in de zoutmijn van Wieliczka", 2040, "kamers", "Showcaves", "st"),
+    W("Jaar waarin de zoutwinning in Wieliczka stopte", 1996, "", "Wikipedia", "st"),
+    W("Hoogte van het parlement in Boedapest", 96, "meter", "Hongaars parlement", "st"),
+    W("Kamers in het parlement van Boedapest", 691, "kamers", "Wikipedia", "st"),
+    W("Lengte van het parlement in Boedapest", 268, "meter", "Wikipedia", "st"),
+    W("Liften in het parlement van Boedapest", 13, "liften", "Wikipedia", "st"),
+    W("Kilo goud gebruikt voor het parlement in Boedapest", 40, "kg", "Big Bus Tours", "st"),
+    W("Lengte van de rode loper in het parlement van Boedapest", 3, "km", "Hongaars parlement", "st"),
+    W("Jaar waarin het parlement in Boedapest af was", 1904, "", "Wikipedia", "st"),
+    W("Jaar waarin de Kettingbrug in Boedapest af was", 1849, "", "Eupedia", "st"),
+    W("Jaar waarin Buda en Pest één stad werden", 1873, "", "Frommer's", "st"),
+    W("Inwoners van Boedapest (2025)", 1685209, "inwoners", "Citypopulation", "st"),
+    W("Liter bronwater dat per dag onder Boedapest omhoog komt", 70000000, "liter", "Meininger", "st"),
+    W("Binnenbaden in het Széchenyibad", 15, "baden", "Eupedia", "st"),
+    W("Inwoners van Istanbul (2019)", 15519267, "inwoners", "Wikipedia", "st"),
+    W("Lengte van de Bosporus", 31, "km", "Wikipedia", "st"),
+    W("Breedte van de Bosporus op het smalste punt", 700, "meter", "Wikipedia", "st"),
+    W("Diepte van de Bosporus op het diepste punt", 110, "meter", "Wikipedia", "st"),
+    W("Jaar waarin de eerste brug over de Bosporus openging", 1973, "", "Marine Insight", "st"),
+    W("Lengte van de Marmaray-spoortunnel onder de Bosporus", 13.7, "km", "Wikipedia", "st"),
+    W("Straten in de Grote Bazaar van Istanbul (meer dan)", 58, "straten", "Smithsonian", "st"),
+    W("Jaar sinds wanneer de Grote Bazaar handel drijft", 1461, "", "Smithsonian", "st"),
+    W("Bouwjaar van de Hagia Sophia", 537, "", "Smithsonian", "st"),
+    W("Bouwjaar van de Galatatoren", 1348, "", "EPFL Graphsearch", "st"),
+    W("Inwoners van de stad Belgrado (2022)", 1685563, "inwoners", "Wikipedia", "st"),
+    W("Hoogte van de Avala-tv-toren bij Belgrado", 205, "meter", "Berlin Airport", "st"),
+    W("Hoogte van Kula Belgrade, het hoogste gebouw van Servië", 168, "meter", "Skyscraper Center", "st"),
+    W("Keren dat Belgrado werd veroverd", 40, "keer", "EBSCO", "st"),
+    W("Keren dat Belgrado werd herbouwd", 38, "keer", "EBSCO", "st"),
+    W("Kilometer rivieroever in Belgrado", 200, "km", "EBSCO", "st"),
+    W("Eilanden in de rivieren bij Belgrado", 16, "eilanden", "EBSCO", "st"),
+    W("Hoogte van de berg Avala bij Belgrado", 511, "meter", "Wikipedia", "st"),
   ];
 
   /* ---------- Kaarten uit de app zelf (vullen zich elke week) ---------- */
@@ -216,12 +272,14 @@
     /* Moeilijk: meestal (80-95%) expres een getal dat er vlak bij zit, liefst met dezelfde eenheid */
     const ok = c => c.t !== tegen.t && c.v !== tegen.v;
     const ratio = c => Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v));
-    const kand = S.stapel.map((c, i) => ({ c, i, r: ratio(c) })).filter(x => ok(x.c));
+    /* Niet eindeloos jaartal na jaartal: na een jaartal de helft van de keren iets anders */
+    const geenJaar = !tegen.e && Math.random() < 0.5;
+    const kand = S.stapel.map((c, i) => ({ c, i, r: ratio(c) })).filter(x => ok(x.c) && !(geenJaar && !x.c.e));
     const eerste = (...filters) => { for (const f of filters) { const p = kand.filter(f); if (p.length) return p[0].i; } return -1; };
     /* Hoe langer de reeks goed, hoe vaker het nipt wordt */
-    const kansDicht = Math.min(0.95, 0.8 + (S.reeks || 0) * 0.03);
+    const kansDicht = Math.min(0.97, 0.88 + (S.reeks || 0) * 0.03);
     let i = Math.random() < kansDicht
-      ? eerste(x => x.r <= 1.12 && x.c.e === tegen.e, x => x.r <= 1.12, x => x.r <= 1.25 && x.c.e === tegen.e, x => x.r <= 1.25, x => x.r <= 1.5)
+      ? eerste(x => x.r <= 1.06 && x.c.e === tegen.e, x => x.r <= 1.08, x => x.r <= 1.15 && x.c.e === tegen.e, x => x.r <= 1.15, x => x.r <= 1.3, x => x.r <= 1.6)
       : eerste(x => x.r <= 2 && x.c.cat !== tegen.cat, x => x.r <= 2);
     if (i < 0) i = eerste(x => x.r <= 4, () => true);
     if (i < 0) i = 0;
@@ -255,7 +313,7 @@
 
   /* ---------- Weergave ---------- */
   const fmt = (v, jaar) => jaar ? String(v) : Number(v).toLocaleString("nl-NL", { maximumFractionDigits: 2 });
-  const CATS = { gr: "Groningen", ho: "Hockey", ka: "Kamelen", bi: "Bier & kroeg", nl: "Nederland", app: "Uit de app" };
+  const CATS = { st: "Steden", gr: "Groningen", ho: "Hockey", ka: "Kamelen", bi: "Bier & kroeg", nl: "Nederland", app: "Uit de app" };
   const kaart = (c, open, extra = "") => `
     <div class="hl-kaart hl-${c.cat}${extra}">
       <span class="hl-cat">${CATS[c.cat] || ""}</span>
