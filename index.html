@@ -2194,6 +2194,54 @@ textarea,select,input{font-family:inherit}
 .st-go{margin-top:auto;justify-self:start;font-size:.78rem;font-weight:800;padding:5px 11px;border-radius:99px;background:var(--ink);color:#fff}
 .st-mex .st-go{background:var(--orange);color:var(--ink)}
 .st-pong .st-go{background:#fff;color:#b3261e}
+.st-hoger{background:linear-gradient(160deg,#9fd3c7,#3f8f7f);color:#fff!important}
+#view-spellen .spel-tegel.st-hoger .st-go{background:#fff;color:#235c50}
+.st-hoger .st-tags i{background:rgba(255,255,255,.2)}
+/* Hoger of lager */
+.hl-card{padding:16px}
+.hl-kop{margin:0 0 4px;font-size:1.25rem}
+.hl-groep{margin-top:10px}.hl-groep summary{cursor:pointer;font-weight:700;padding:6px 0}
+.hl-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.hl-chips .chip{border:1.5px solid var(--line);background:var(--surface,#fff);color:var(--ink);border-radius:99px;padding:7px 12px;font:inherit;font-size:.9rem;cursor:pointer;min-height:36px}
+.hl-chips .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.hl-erbij{display:flex;gap:8px;margin-top:12px}.hl-erbij input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit}
+.hl-volg{margin:12px 0 0;font-size:.9rem}
+.hl-start{width:100%;justify-content:center;margin-top:14px}
+.hl-pot{font-size:.8rem;margin:10px 0 0}
+.hl-spel{display:grid;gap:10px}
+.hl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.95rem}
+.hl-reeks{font-weight:800;white-space:nowrap}
+.hl-kaart{position:relative;border-radius:18px;padding:14px 16px 12px;color:#fff;background:linear-gradient(160deg,#2b5677,#163650);box-shadow:0 10px 22px -16px rgba(22,54,80,.8);transition:transform .25s}
+.hl-kaart.hl-gr{background:linear-gradient(160deg,#3a6d8f,#1d4460)}
+.hl-kaart.hl-ho{background:linear-gradient(160deg,#3f8f7f,#235c50)}
+.hl-kaart.hl-ka{background:linear-gradient(160deg,#d49a3a,#9a6516)}
+.hl-kaart.hl-bi{background:linear-gradient(160deg,#c98a1b,#7a4f0c)}
+.hl-kaart.hl-nl{background:linear-gradient(160deg,#d0643c,#8f3a1b)}
+.hl-kaart.hl-app{background:linear-gradient(160deg,#f29a1f,#c76f00)}
+.hl-cat{font-size:.72rem;font-weight:700;opacity:.85}
+.hl-t{margin:4px 0 6px;font-weight:700;font-size:1.05rem;line-height:1.3}
+.hl-v{margin:0;font-family:var(--font-display);font-size:2.2rem;font-weight:800;line-height:1.1}
+.hl-v small{font-size:.95rem;font-weight:700;opacity:.9}
+.hl-vraag{opacity:.6}
+.hl-bron{margin:6px 0 0;font-size:.72rem;opacity:.75}
+.hl-kaart.goed{box-shadow:0 0 0 4px #3fb37f,0 10px 22px -16px rgba(22,54,80,.8)}
+.hl-kaart.fout{box-shadow:0 0 0 4px #e0523b,0 10px 22px -16px rgba(22,54,80,.8);animation:hlSchud .4s}
+@keyframes hlSchud{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hl-vs{margin:0;text-align:center;font-weight:700;color:var(--muted)}
+.hl-knoppen{display:flex;gap:10px}.hl-knoppen .btn{flex:1;justify-content:center}
+.hl-raad .btn{min-height:56px;font-size:1.1rem}
+.hl-hoger{background:#3fb37f;color:#fff}.hl-lager{background:#e0523b;color:#fff}
+.hl-uitslag{text-align:center;padding:10px;border-radius:14px;font-size:1.05rem}
+.hl-uitslag.goed{background:#e3f5ec;color:#1d6b47}.hl-uitslag.fout{background:#fde6e2;color:#a8301c}
+.hl-door{width:100%;justify-content:center;min-height:52px}
+.hl-stand{display:flex;flex-wrap:wrap;gap:6px;font-size:.82rem}
+.hl-stand span{padding:4px 9px;border-radius:99px;background:var(--line)}
+.hl-stand span.nu{background:var(--orange);color:var(--ink)}
+.hl-stop{justify-self:center}
+.hl-lijst{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.hl-lijst li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--line)}
+.hl-lijst li span{color:var(--muted);font-size:.85rem}.hl-lijst li em{font-style:normal;font-weight:800}
+@media (prefers-reduced-motion:reduce){.hl-kaart{transition:none;animation:none!important}}
 .spel-tegel.gekozen{animation:stKies .5s ease 2;outline:3px solid var(--ink);outline-offset:3px}
 .spel-tegel.knipper{outline:3px solid var(--ink);outline-offset:3px}
 @keyframes stKies{50%{transform:scale(1.05)}}
@@ -2344,7 +2392,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
     <li><a href="#toto" data-view-link="toto">Scorito</a></li>
     <li><a href="#stemmen" data-view-link="stemmen">Kameel &amp; ezel</a></li>
     <li class="nav-more nav-dd"><button type="button" aria-expanded="false">Spellen <span class="pijl" aria-hidden="true">▾</span></button>
-      <div class="nav-more-menu links" hidden><a href="#spellen" data-view-link="spellen">Alle spellen</a><a href="#rad" data-view-link="rad">Kamelen-rad</a><a href="#race" data-view-link="race">Kamelen-racen</a><a href="#mex" data-view-link="mex">Mex</a><a href="#wspel" data-view-link="wspel">Wedstrijd kijken</a><a href="#pong" data-view-link="pong">Pongen</a></div></li>
+      <div class="nav-more-menu links" hidden><a href="#spellen" data-view-link="spellen">Alle spellen</a><a href="#rad" data-view-link="rad">Kamelen-rad</a><a href="#race" data-view-link="race">Kamelen-racen</a><a href="#mex" data-view-link="mex">Mex</a><a href="#wspel" data-view-link="wspel">Wedstrijd kijken</a><a href="#pong" data-view-link="pong">Pongen</a><a href="#hoger" data-view-link="hoger">Hoger of lager</a></div></li>
     <li class="nav-rechts"><button type="button" class="nav-zoek" data-zoek-open aria-label="Zoeken"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Zoeken</span><kbd>/</kbd></button></li>
     <li class="nav-more nav-dd"><button type="button" id="nav-more-btn" aria-expanded="false" aria-controls="nav-more-menu">Meer <span class="pijl" aria-hidden="true">▾</span></button>
       <div class="nav-more-menu" id="nav-more-menu" hidden>
@@ -2548,11 +2596,21 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
       <a class="spel-tegel st-mex" href="#mex"><span class="st-ic" aria-hidden="true">🎲</span><b>Mex</b><span class="st-sub">Dobbelen tot er een 100-man is</span><span class="st-tags"><i>3+ spelers</i><i>Kantine</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
       <a class="spel-tegel st-wspel" href="#wspel"><span class="st-ic" aria-hidden="true">📺</span><b>Wedstrijd kijken</b><span class="st-sub">Kies spelers bij voetbal of darts op tv</span><span class="st-tags"><i>Iedereen</i><i>Live</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
       <a class="spel-tegel st-pong" href="#pong"><span class="st-ic" aria-hidden="true">🏓</span><b>Pongen</b><span class="st-sub">Beerpong-regels en teams maken</span><span class="st-tags"><i>2 teams</i><i>Derde helft</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
+      <a class="spel-tegel st-hoger" href="#hoger"><span class="st-ic" aria-hidden="true">⬆️</span><b>Hoger of lager</b><span class="st-sub">Raad het getal, fout is een bak</span><span class="st-tags"><i>1 telefoon</i><i>Eindeloos</i></span><span class="st-go" aria-hidden="true">Speel ▸</span></a>
     </div>
     <button type="button" class="spel-kies" id="spel-kies"><span class="sk-dobbel" aria-hidden="true">🎲</span><span><b>Weet je niet wat je wilt spelen?</b><small>Laat het lot kiezen</small></span></button>
   </div>
 </div>
-<div class="seg-switch spel-switch" id="spel-switch" hidden role="tablist" aria-label="Spellen"><a href="#spellen" data-sw="spellen">Alle</a><a href="#rad" data-sw="rad">🎡 Rad</a><a href="#race" data-sw="race">🐪 Race</a><a href="#mex" data-sw="mex">🎲 Mex</a><a href="#pong" data-sw="pong">🏓 Pongen</a><a href="#wspel" data-sw="wspel">📺 Kijken</a></div>
+<div class="seg-switch spel-switch" id="spel-switch" hidden role="tablist" aria-label="Spellen"><a href="#spellen" data-sw="spellen">Alle</a><a href="#rad" data-sw="rad">🎡 Rad</a><a href="#race" data-sw="race">🐪 Race</a><a href="#mex" data-sw="mex">🎲 Mex</a><a href="#pong" data-sw="pong">🏓 Pongen</a><a href="#wspel" data-sw="wspel">📺 Kijken</a><a href="#hoger" data-sw="hoger">⬆️ Hoger</a></div>
+<div id="view-hoger" class="view" hidden>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Hoger of lager</h1>
+      <p>Is het volgende getal hoger of lager? Weetjes over Groningen, hockey, kamelen en bier, plus jullie eigen cijfers uit de app. De telefoon gaat rond; wie fout raadt, trekt een bak.</p>
+    </header>
+    <section class="card hl-card"><div id="hl-game"></div></section>
+  </div>
+</div>
 <div id="view-wspel" class="view" hidden>
   <div class="wrap page">
     <header class="page-head">
@@ -2894,6 +2952,7 @@ document.getElementById("slot-form").addEventListener("submit", async e => {
   <a href="#mex" data-view-link="mex">Mex</a>
   <a href="#wspel" data-view-link="wspel">Wedstrijd kijken</a>
   <a href="#pong" data-view-link="pong">Pongen</a>
+  <a href="#hoger" data-view-link="hoger">Hoger of lager</a>
   <div class="ms-h">Account</div>
   <a href="#beheer" data-view-link="beheer" data-beheer-link hidden>🛠️ Beheer</a>
   <a href="#beheer" data-beheer-login>🔑 Inloggen als beheerder</a>
@@ -4376,7 +4435,7 @@ document.querySelectorAll("[data-dice]").forEach(el => {
 });
 
 /* ---------- Pagina's: home, regels, mex ---------- */
-const VIEWS = ["beheer", "spelers", "statistieken", "toto", "stemmen", "fotos", "quotes", "ideeen", "spellen", "rad", "race", "voorspeller", "regels", "mex", "pong", "wspel"];
+const VIEWS = ["beheer", "spelers", "statistieken", "toto", "stemmen", "fotos", "quotes", "ideeen", "spellen", "rad", "race", "voorspeller", "regels", "mex", "pong", "wspel", "hoger"];
 const HOME_PAGES = ["home", "wedstrijden", "stand", "topscorers", "liters"];
 /* Oude links (#programma, #uitslagen, #seizoen, #wedstrijd) blijven werken */
 const PAGE_OF = { "": "home", home: "home", wedstrijd: "home", programma: "wedstrijden", uitslagen: "wedstrijden", wedstrijden: "wedstrijden", stand: "stand", seizoen: "stand", topscorers: "topscorers", liters: "liters" };
@@ -4401,7 +4460,7 @@ function showView(){
   const cs = document.getElementById("comp-switch");
   cs.hidden = !(page === "wedstrijden" || page === "stand");
   cs.querySelectorAll("[data-sw]").forEach(a => a.setAttribute("aria-selected", a.dataset.sw === page));
-  const ss = document.getElementById("spel-switch"), spel = ["spellen", "rad", "race", "mex", "pong", "wspel"].includes(page);
+  const ss = document.getElementById("spel-switch"), spel = ["spellen", "rad", "race", "mex", "pong", "wspel", "hoger"].includes(page);
   ss.hidden = !spel;
   if (spel) {
     const doel = document.querySelector(`#view-${page} .page`);
@@ -4619,7 +4678,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) toon
   const markeer = () => {
     wacht = null;
     document.querySelectorAll("[id^='view-'] tr, [id^='view-'] li").forEach(r => {
-      if (r.closest("dialog, .wrapped, .pred-list, .rad-hist, #view-mex, #view-race, #view-rad, #view-pong, #view-spellen")) { r.classList.remove("mij"); return; }
+      if (r.closest("dialog, .wrapped, .pred-list, .rad-hist, #view-mex, #view-race, #view-rad, #view-pong, #view-hoger, #view-spellen")) { r.classList.remove("mij"); return; }
       const cellen = r.matches("tr") ? r.querySelectorAll(":scope > td, :scope > td > *") : r.querySelectorAll(":scope > span, :scope > b, :scope > div, :scope > button > span, :scope > button > span > span, :scope > .who > .nm, :scope > button .nm");
       const mij = [...cellen].some(c => c.textContent.trim() === ik);
       if (mij !== r.classList.contains("mij")) r.classList.toggle("mij", mij);
@@ -4645,7 +4704,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) toon
 /* ---------- Scherm blijft aan tijdens de spellen ---------- */
 (() => {
   if (!("wakeLock" in navigator)) return;
-  const SPEL = ["spellen", "rad", "race", "mex", "pong"]; let slot = null;
+  const SPEL = ["spellen", "rad", "race", "mex", "pong", "hoger"]; let slot = null;
   const check = async () => {
     const nodig = document.visibilityState === "visible" && (SPEL.includes(document.body.dataset.page) || !document.getElementById("pong-veld")?.hidden);
     if (nodig && !slot) { try { slot = await navigator.wakeLock.request("screen"); slot.addEventListener("release", () => { slot = null; }); } catch {} }
@@ -4902,12 +4961,13 @@ window.kamelenApi = (vers) => {
   window.alert = window.kamelenMelding;   /* vangnet voor een alert die er nog ergens in zit */
 })();
 </script>
-<script src="mex.js?v=1797500000"></script>
-<script src="wedstrijdspel.js?v=1797500000"></script>
-<script src="toto.js?v=1797500000"></script>
-<script src="pong.js?v=1797500000"></script>
-<script src="pongregels.js?v=1797500000"></script>
-<script src="beerpong.js?v=1797500000"></script>
+<script src="mex.js?v=1797600000"></script>
+<script src="wedstrijdspel.js?v=1797600000"></script>
+<script src="toto.js?v=1797600000"></script>
+<script src="pong.js?v=1797600000"></script>
+<script src="hoger.js?v=1797600000"></script>
+<script src="pongregels.js?v=1797600000"></script>
+<script src="beerpong.js?v=1797600000"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4916,19 +4976,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1797500000"></script>
-<script src="extra.js?v=1797500000"></script>
-<script src="coach.js?v=1797500000"></script>
-<script src="statistieken.js?v=1797500000"></script>
-<script src="wrapped.js?v=1797500000"></script>
-<script src="race.js?v=1797500000"></script>
-<script src="rad.js?v=1797500000"></script>
-<script src="fotos.js?v=1797500000"></script>
-<script src="quotes.js?v=1797500000"></script>
-<script src="ideeen.js?v=1797500000"></script>
-<script src="seizoen.js?v=1797500000"></script>
-<script src="zege.js?v=1797500000"></script>
-<script src="karavaan.js?v=1797500000"></script>
+<script src="stemmen.js?v=1797600000"></script>
+<script src="extra.js?v=1797600000"></script>
+<script src="coach.js?v=1797600000"></script>
+<script src="statistieken.js?v=1797600000"></script>
+<script src="wrapped.js?v=1797600000"></script>
+<script src="race.js?v=1797600000"></script>
+<script src="rad.js?v=1797600000"></script>
+<script src="fotos.js?v=1797600000"></script>
+<script src="quotes.js?v=1797600000"></script>
+<script src="ideeen.js?v=1797600000"></script>
+<script src="seizoen.js?v=1797600000"></script>
+<script src="zege.js?v=1797600000"></script>
+<script src="karavaan.js?v=1797600000"></script>
 <script>
 /* Parallax op Home: alleen de positie bijwerken in een animatieframe, dus het scrollen blijft soepel */
 (() => {
@@ -4951,7 +5011,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1797500000"></script>
-<script src="push.js?v=1797500000"></script>
+<script src="design-proef.js?v=1797600000"></script>
+<script src="push.js?v=1797600000"></script>
 </body>
 </html>

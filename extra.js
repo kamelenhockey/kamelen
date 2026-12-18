@@ -15,7 +15,7 @@
     ["stemmen", "Kameel & ezel", "stemmen kameel van de dag ezel"], ["voorspeller", "Voorspeller", "eindstand berekenen"],
     ["fotos", "Foto's", "foto album"], ["quotes", "Quotes", "uitspraken"], ["regels", "Kamelen-regels", "afmelden boetes huisregels"],
     ["spellen", "Spellen", "spelletjes"], ["rad", "Kamelen-rad", "draaien bak"], ["race", "Kamelen-racen", "race"],
-    ["mex", "Mex", "dobbelen"], ["pong", "Pongen", "pong"],
+    ["mex", "Mex", "dobbelen"], ["pong", "Pongen", "pong"], ["hoger", "Hoger of lager", "hoger lager raden weetjes"],
   ];
   function index() {
     const uit = [];
@@ -81,6 +81,9 @@
   /* ================= WAT IS ER NIEUW ================= */
   /* Alleen voor nieuwe onderdelen of grotere updates. Nieuwste bovenaan. "beheer: true" = alleen voor coaches en beheerders. */
   const NIEUWS = [
+    { id: "2026-12-18", titel: "Nieuw spel", punten: [
+      ["⬆️", "Hoger of lager", "Raad of het volgende getal hoger of lager is: weetjes over Groningen, hockey, kamelen en bier, en jullie eigen goals, liters en opkomst. Fout = een bak. Bij Spellen."],
+    ] },
     { id: "2026-12-14", titel: "Nieuw in de app", punten: [
       ["📺", "Wedstrijd kijken", "Kijk je voetbal of darts? Iedereen kiest spelers of een darter, en de app houdt live bij wie moet trekken en wie mag uitdelen. Bij Spellen → Wedstrijd kijken."],
       ["🎡", "Kamelenrad vernieuwd", "Nieuwe vakken zoals Topscorers delen uit, en dubbel of niks alleen als je zelf moet drinken."],
