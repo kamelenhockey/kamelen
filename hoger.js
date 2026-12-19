@@ -1325,18 +1325,20 @@
     /* Nooit twee bijna dezelfde kaarten na elkaar (KNHB 2019 tegen KNHB 2020 is geen raden) */
     const kern = t => t.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[0-9]+/g, "").replace(/\s+/g, " ").trim();
     const ok = c => c.t !== tegen.t && c.v !== tegen.v && kern(c.t) !== kern(tegen.t);
-    const ratio = c => Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v));
+    const ratio = c => (!c.e && !tegen.e) ? 1 + Math.abs(c.v - tegen.v) / 200 : Math.max(c.v, tegen.v) / Math.max(1e-9, Math.min(c.v, tegen.v));
     /* Niet eindeloos jaartal na jaartal: na een jaartal de helft van de keren iets anders */
     const geenJaar = !tegen.e && Math.random() < 0.5;
     /* En niet steeds hetzelfde soort kaart ("Wedstrijden die X speelde" na "Wedstrijden die Y speelde") */
     const soort = c => c.t.split(" ").slice(0, 2).join(" ").toLowerCase(), zelfde = soort(tegen), anders = Math.random() < 0.85;
     const kand = S.stapel.map((c, i) => ({ c, i, r: ratio(c) })).filter(x => ok(x.c) && !(geenJaar && !x.c.e) && !(anders && soort(x.c) === zelfde));
     const eerste = (...filters) => { for (const f of filters) { const p = kand.filter(f); if (p.length) return p[0].i; } return -1; };
-    /* Hoe langer de reeks goed, hoe vaker het nipt wordt */
-    const kansDicht = Math.min(0.97, 0.88 + (S.reeks || 0) * 0.03);
-    let i = Math.random() < kansDicht
-      ? eerste(x => x.r <= 1.06 && x.c.e === tegen.e, x => x.r <= 1.08, x => x.r <= 1.15 && x.c.e === tegen.e, x => x.r <= 1.15, x => x.r <= 1.3, x => x.r <= 1.6)
-      : eerste(x => x.r <= 2 && x.c.cat !== tegen.cat, x => x.r <= 2);
+    /* Iets makkelijker en geleidelijk: een merkbaar verschil (ongeveer 1,2 tot 1,8 keer) */
+    /* Richting is elke keer willekeurig (dus niet te voorspellen); alleen bij hele grote of kleine getallen
+       duwt hij een beetje terug naar het midden */
+    const omhoog = !tegen.e ? 0.5 : tegen.v > 1e6 ? 0.2 : tegen.v < 10 ? 0.8 : 0.5;
+    S.richting = Math.random() < omhoog ? 1 : -1;
+    const kant = x => Math.sign(x.c.v - tegen.v) === S.richting;
+    let i = eerste(x => x.r >= 1.2 && x.r <= 1.8 && kant(x), x => x.r >= 1.15 && x.r <= 2.2 && kant(x), x => x.r >= 1.15 && x.r <= 2.2, x => x.r >= 1.1 && x.r <= 3);
     if (i < 0) i = eerste(x => x.r <= 4, () => true);
     if (i < 0) i = 0;
     return S.stapel.splice(i, 1)[0];
@@ -1375,11 +1377,8 @@
   }
   function volgende() {
     clearTimeout(klok); if (S.fase !== "spel" || !S.uitslag) return;
-    /* Na een paar kaarten in dezelfde reeks: soms (en na 6 altijd) een nieuwe reeks met heel andere getallen */
-    S.reeksLen = (S.reeksLen || 0) + 1;
-    const kans = S.reeksLen >= 6 ? 1 : S.reeksLen >= 3 ? 0.35 : 0;
-    if (Math.random() < kans) springen();
-    else { S.links = S.rechts; S.rechts = trek(S.links); S.sprong = false; }
+        /* Altijd gewoon door op het vorige kaartje */
+    S.links = S.rechts; S.rechts = trek(S.links); S.sprong = false;
     S.uitslag = null;
     bewaar(); teken();
   }
@@ -1412,7 +1411,6 @@
     box.innerHTML = `
       <div class="hl-spel">
         <div class="hl-top"><span class="hl-beurt">🍺 ${S.bakken} ${S.bakken === 1 ? "bak" : "bakken"} getrokken</span><span class="hl-reeks" title="Goed op rij">🔥 ${S.reeks}</span></div>
-        ${S.sprong ? `<p class="hl-sprong">🔀 Nieuwe reeks: ander soort getal</p>` : ""}
         ${kaart(S.links, true)}
         <p class="hl-vs">Is het volgende getal hoger of lager?</p>
         ${kaart(S.rechts, !!u, u ? (u.goed ? " goed" : " fout") : "")}
