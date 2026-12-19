@@ -777,6 +777,150 @@
     W("Jaar waarin Belgrado hoofdstad van Joegoslavië werd", 1918, "", "Wikipedia", "st"),
     W("Jaar waarin de Hagia Sophia weer een moskee werd", 2020, "", "Wikipedia", "st"),
     W("Jaar waarin Atatürk de Turkse republiek uitriep", 1923, "", "Wikipedia", "st"),
+    /* ==== Uitbreiding 2 (december 2026) ==== */
+    W("Kamelen gediskwalificeerd bij een Saoedische kamelenmissverkiezing wegens botox (2018)", 12, "kamelen", "NPR", "ka"),
+    W("Kamelen gediskwalificeerd bij de kamelenmissverkiezing van 2021 (botox en facelifts)", 43, "kamelen", "RTÉ / Saudi Press Agency", "ka"),
+    W("Prijzengeld van het Saoedische kamelenfestival (2021)", 66, "miljoen dollar", "CBS News", "ka"),
+    W("Prijzengeld alleen voor de kamelenmissverkiezing (2018)", 31.8, "miljoen dollar", "The National", "ka"),
+    W("Kamelen die meedoen aan het King Abdulaziz Camel Festival", 30000, "kamelen", "The National", "ka"),
+    W("Bezoekers van het Saoedische kamelenfestival (2018)", 300000, "bezoekers", "The National", "ka"),
+    W("Dagen dat het King Abdulaziz Camel Festival duurt", 28, "dagen", "SBS News", "ka"),
+    W("Gewicht van een kruising tussen een dromedaris en een Bactrische kameel", 650, "kg", "Wikipedia", "ka"),
+    W("Kilo die een kruising tussen dromedaris en Bactrische kameel kan dragen", 450, "kg", "Wikipedia", "ka"),
+    W("Maximaal gewicht van een Bactrische kameel", 1000, "kg", "San Diego Zoo via Live Science", "ka"),
+    W("Liter vocht die een kameel per dag verliest", 1.3, "liter", "Wikipedia", "ka"),
+    W("Liter vocht die ander vee per dag verliest (maximaal)", 40, "liter", "Wikipedia", "ka"),
+    W("Temperatuur waarbij een kameel pas begint te zweten", 41, "°C", "DesertUSA", "ka"),
+    W("Gram water die een kameel uit 1 kilo bultvet haalt", 1111, "gram", "Wikipedia", "ka"),
+    W("Maximale lengte van een dromedaris (kop tot staart)", 3.4, "meter", "San Diego Zoo", "ka"),
+    W("Maximale staartlengte van een dromedaris", 55, "cm", "San Diego Zoo", "ka"),
+    W("Jaren dat een dromedarismoeder haar kalf maximaal zoogt", 2, "jaar", "Encyclopedia of Life", "ka"),
+    W("Jaar waarin het Amerikaanse leger kamelen importeerde (US Camel Corps)", 1856, "", "Wikipedia", "ka"),
+    W("Kameel-emoji's op je telefoon", 2, "emoji's", "Unicode", "ka"),
+    W("Jaar waarin Jan de Rooy de Dakar-rally won bij de trucks", 1987, "", "Wikipedia", "wo"),
+    W("Dakar-zeges van Gerard de Rooy bij de trucks", 2, "zeges", "Wikipedia", "wo"),
+    W("Oppervlakte van zandverstuiving Loonse en Drunense Duinen (ongeveer)", 3500, "hectare", "Natuurmonumenten", "wo"),
+    W("Lengte van de Strip in Las Vegas", 6.8, "km", "Wikipedia", "wo"),
+    W("Hoogte van de Hoover Dam in de Mojavewoestijn", 221, "meter", "Wikipedia", "wo"),
+    W("Jaar waarin De Kleine Prins verscheen (speelt in de Sahara)", 1943, "", "Wikipedia", "wo"),
+    W("Jaar van Mad Max: Fury Road (gefilmd in de Namibwoestijn)", 2015, "", "IMDb", "wo"),
+    W("Jaar van de eerste Star Wars-film (Tatooine gefilmd in Tunesië)", 1977, "", "IMDb", "wo"),
+    W("Jaar van de opening van de Noord/Zuidlijn in Amsterdam", 2018, "", "GVB", "nl"),
+    W("Lengte van de Noord/Zuidlijn", 9.7, "km", "GVB", "nl"),
+    W("Kosten van de Noord/Zuidlijn", 3.1, "miljard euro", "Gemeente Amsterdam", "nl"),
+    W("Gouden medailles van Nederland op de Winterspelen van 2022", 8, "goud", "NOC*NSF", "nl"),
+    W("Jaar van het Formule 1-debuut van Max Verstappen", 2015, "", "Formula 1", "nl"),
+    W("Leeftijd van Max Verstappen bij zijn F1-debuut", 17, "jaar", "Formula 1", "nl"),
+    W("Startnummer van Max Verstappen voor zijn eerste titel", 33, "nummer", "Formula 1", "nl"),
+    W("Jaar van de eerste Grand Prix van Nederland op Zandvoort", 1952, "", "Wikipedia", "nl"),
+    W("Wereldtitels van Dafne Schippers op de 200 meter", 2, "titels", "World Athletics", "nl"),
+    W("Medailles van Sifan Hassan op de Spelen van Parijs 2024", 3, "medailles", "NOC*NSF", "nl"),
+    W("Olympische gouden medailles van Pieter van den Hoogenband", 3, "goud", "NOC*NSF", "nl"),
+    W("Olympische gouden medailles van Inge de Bruijn", 4, "goud", "NOC*NSF", "nl"),
+    W("Olympische gouden medailles van Leontien van Moorsel", 4, "goud", "NOC*NSF", "nl"),
+    W("Olympische gouden medailles van Anky van Grunsven", 3, "goud", "NOC*NSF", "nl"),
+    W("Olympische gouden medailles van Marianne Vos", 2, "goud", "NOC*NSF", "nl"),
+    W("Jaar waarin Epke Zonderland Olympisch goud won", 2012, "", "NOC*NSF", "nl"),
+    W("Landen op de Olympische Spelen van Amsterdam 1928", 46, "landen", "IOC", "nl"),
+    W("Jaar waarin een storm het schip van de Utrechtse Dom wegblies", 1674, "", "Wikipedia", "nl"),
+    W("Jaar waarin Amsterdam voor het eerst werd genoemd", 1275, "", "Wikipedia", "nl"),
+    W("Datum in mei van het bombardement op Rotterdam (1940)", 14, "mei", "Wikipedia", "nl"),
+    W("Oprichtingsjaar van de NS", 1938, "", "NS", "nl"),
+    W("Hoogste temperatuur ooit gemeten in Nederland (Gilze-Rijen)", 40.7, "°C", "KNMI", "nl"),
+    W("Jaar van de hoogste temperatuur ooit in Nederland", 2019, "", "KNMI", "nl"),
+    W("Openingsjaar van kerncentrale Borssele", 1973, "", "Wikipedia", "nl"),
+    W("Jaar van de eerste Nederlandse tv-uitzending", 1951, "", "Beeld en Geluid", "nl"),
+    W("Jaar van Big Brother, het eerste ter wereld (Nederland)", 1999, "", "Beeld en Geluid", "nl"),
+    W("Jaar van het eerste seizoen van The Voice of Holland", 2010, "", "Beeld en Geluid", "nl"),
+    W("Jaar waarin Groningen Fietsstad van Nederland werd", 2002, "", "Fietsersbond", "gr"),
+    W("Jaar waarin de gemeenten Haren en Ten Boer opgingen in Groningen", 2019, "", "Gemeente Groningen", "gr"),
+    W("Jaar waarin de gaswinning bij Slochteren begon", 1963, "", "NAM", "gr"),
+    W("Minuut van Van Persies vliegende kopbal tegen Spanje (WK 2014)", 44, "minuut", "FIFA", "vo"),
+    W("Snelheid van Arjen Robbens sprint tegen Spanje (WK 2014)", 37, "km/u", "FIFA", "vo"),
+    W("Strafschoppen die invaller Tim Krul stopte tegen Costa Rica (WK 2014)", 2, "penalty's", "FIFA", "vo"),
+    W("Hoogste plek ooit van Oranje op de FIFA-ranking", 1, "(plek)", "FIFA", "vo"),
+    W("Jaar waarin Oranje nummer 1 op de FIFA-ranking stond", 2011, "", "FIFA", "vo"),
+    W("Jaar waarin de Oranje Leeuwinnen Europees kampioen werden", 2017, "", "UEFA", "vo"),
+    W("Jaar van de WK-finale van de Oranje Leeuwinnen", 2019, "", "FIFA", "vo"),
+    W("Jaar waarin Johan Cruijff naar Barcelona ging", 1973, "", "Wikipedia", "vo"),
+    W("Jaar waarin de Amsterdam ArenA werd omgedoopt tot Johan Cruijff ArenA", 2018, "", "Johan Cruijff ArenA", "vo"),
+    W("Eredivisiegoals van Luis Suárez in 2009-10", 35, "goals", "Eredivisie", "vo"),
+    W("Doelpunten van Ruud van Nistelrooy voor Manchester United", 150, "goals", "Manchester United", "vo"),
+    W("Champions League-titels van Edwin van der Sar", 2, "titels", "UEFA", "vo"),
+    W("Plek van Virgil van Dijk bij de Ballon d'Or van 2019", 2, "(plek)", "France Football", "vo"),
+    W("Jaar van de laatste landstitel van Feyenoord", 2023, "", "Eredivisie", "vo"),
+    W("Jaar van de laatste landstitel van Ajax", 2022, "", "Eredivisie", "vo"),
+    W("Landstitels van PSV deze eeuw (t/m 2026)", 13, "titels", "Sporza", "vo"),
+    W("Landstitels van Ajax deze eeuw", 9, "titels", "Sporza", "vo"),
+    W("Doelpunten van Ajax tegen Feyenoord (met Cruijff) in 1983", 8, "goals", "Wikipedia", "vo"),
+    W("Doelpunten van PSV tegen Feyenoord in oktober 2010", 10, "goals", "Wikipedia", "vo"),
+    W("Nummer van het WK-doelpunt dat Rob Rensenbrink in 1978 maakte", 1000, "(WK-goal)", "FIFA", "vo"),
+    W("Stadions op het WK 2026", 16, "stadions", "FIFA", "vo"),
+    W("Amerikaanse steden met WK-wedstrijden in 2026", 11, "steden", "FIFA", "vo"),
+    W("Dagen dat de WK-trofee in 1966 gestolen was (tot hond Pickles hem vond)", 7, "dagen", "Wikipedia", "vo"),
+    W("Jaar waarin Brazilië de Jules Rimet-beker voorgoed mocht houden", 1970, "", "FIFA", "vo"),
+    W("Jaar van Maradona's 'Hand van God'", 1986, "", "FIFA", "vo"),
+    W("Jaar van Zidanes kopstoot in de WK-finale", 2006, "", "FIFA", "vo"),
+    W("Gele kaarten in de WK-finale van 2010 (record)", 14, "gele kaarten", "FIFA", "vo"),
+    W("Doelpunten van Oranje tegen Frankrijk op het EK 2008", 4, "goals", "UEFA", "vo"),
+    W("Leeftijd van Phil Taylor bij zijn laatste wereldtitel", 52, "jaar", "PDC", "da"),
+    W("Wereldtitels van Eric Bristow", 5, "titels", "PDC", "da"),
+    W("Wereldtitels van Gary Anderson", 2, "titels", "PDC", "da"),
+    W("Wereldtitels van Peter Wright", 2, "titels", "PDC", "da"),
+    W("Jaar van de eerste negendarter op tv (John Lowe)", 1984, "", "PDC", "da"),
+    W("Hoogste gemiddelde ooit op tv (Van Gerwen, 2016)", 123.4, "punten", "PDC", "da"),
+    W("Nederlandse wereldkampioenen darts bij de mannen", 4, "wereldkampioenen", "PDC / BDO", "da"),
+    W("Leeftijd van Jelle Klaasen bij zijn wereldtitel (2006)", 21, "jaar", "BDO", "da"),
+    W("Leeftijd van Michael van Gerwen bij zijn eerste wereldtitel", 24, "jaar", "PDC", "da"),
+    W("Leeftijd van Michael van Gerwen bij zijn eerste negendarter op tv", 17, "jaar", "PDC", "da"),
+    W("Jaar van de eerste Premier League Darts", 2005, "", "PDC", "da"),
+    W("Jaar waarin hockey in kwarten werd gespeeld (FIH)", 2014, "", "FIH", "ho"),
+    W("Alcoholpercentage van Hertog Jan Pilsener", 5.1, "%", "Hertog Jan", "bi"),
+    W("Alcoholpercentage van Delirium Tremens", 8.5, "%", "Brouwerij Huyghe", "bi"),
+    W("Alcoholpercentage van Tripel Karmeliet", 8.4, "%", "Brouwerij Bosteels", "bi"),
+    W("Alcoholpercentage van Chimay Blauw", 9, "%", "Chimay", "bi"),
+    W("Alcoholpercentage van Rochefort 10", 11.3, "%", "Rochefort", "bi"),
+    W("Alcoholpercentage van Affligem Blond", 6.7, "%", "Affligem", "bi"),
+    W("Alcoholpercentage van Desperados", 5.9, "%", "Desperados", "bi"),
+    W("Alcoholpercentage van Erdinger Weissbier", 5.3, "%", "Erdinger", "bi"),
+    W("Alcoholpercentage van Paulaner Hefe-Weissbier", 5.5, "%", "Paulaner", "bi"),
+    W("Alcoholpercentage van Pilsner Urquell", 4.4, "%", "Pilsner Urquell", "bi"),
+    W("Jaar waarin Pilsner Urquell, het eerste pils, werd gebrouwen", 1842, "", "Pilsner Urquell", "bi"),
+    W("Alcoholpercentage van Żywiec", 5.6, "%", "Żywiec", "bi"),
+    W("Vaasjes (25 cl) uit een fust van 20 liter", 80, "vaasjes", "Rekensom", "bi"),
+    W("Flesjes in een krat Grolsch-beugels", 16, "flesjes", "Grolsch", "bi"),
+    W("Centiliter in een Grolsch-beugelfles", 45, "cl", "Grolsch", "bi"),
+    W("Alcoholpercentage van Licor 43", 31, "%", "Licor 43", "bi"),
+    W("Ingrediënten in Licor 43", 43, "ingrediënten", "Licor 43", "bi"),
+    W("Alcoholpercentage van Baileys", 17, "%", "Baileys", "bi"),
+    W("Alcoholpercentage van Malibu", 21, "%", "Malibu", "bi"),
+    W("Alcoholpercentage van Flügel", 10, "%", "Flügel", "bi"),
+    W("Alcoholpercentage van het Hongaarse Unicum", 40, "%", "Zwack", "bi"),
+    W("Kruiden in het Hongaarse Unicum (meer dan)", 40, "kruiden", "Zwack", "bi"),
+    W("Oprichtingsjaar van Smirnoff", 1864, "", "Smirnoff", "bi"),
+    W("Oprichtingsjaar van Jack Daniel's", 1866, "", "Jack Daniel's", "bi"),
+    W("Jaar waarin Baileys op de markt kwam", 1974, "", "Baileys", "bi"),
+    W("Jaar van de invoering van het ingezetenencriterium voor coffeeshops", 2013, "", "Rijksoverheid", "dr"),
+    W("Jaar van de Opiumwet", 1919, "", "Rijksoverheid", "dr"),
+    W("Lijsten in de Opiumwet (harddrugs en softdrugs)", 2, "lijsten", "Rijksoverheid", "dr"),
+    W("Jaar waarin de wietpas in Zuid-Nederland werd ingevoerd", 2012, "", "Rijksoverheid", "dr"),
+    W("Jaar waarin Portugal het bezit van alle drugs decriminaliseerde", 2001, "", "Wikipedia", "dr"),
+    W("Jaar waarin Thailand wiet legaliseerde", 2022, "", "Wikipedia", "dr"),
+    W("Jaar waarin Malta als eerste EU-land wiet legaliseerde", 2021, "", "Wikipedia", "dr"),
+    W("Openingsjaar van Miniatur Wunderland in Hamburg", 2001, "", "Miniatur Wunderland", "st"),
+    W("Openingsjaar van de U-Bahn in Hamburg", 1912, "", "Wikipedia", "st"),
+    W("Hoogte van de Michel, de bekendste kerk van Hamburg", 132, "meter", "Wikipedia", "st"),
+    W("Treden naar het uitzichtpunt van de Michel in Hamburg", 452, "treden", "Wikipedia", "st"),
+    W("Lengte van de oude Elbtunnel in Hamburg", 426, "meter", "Wikipedia", "st"),
+    W("Jaar waarin Krakau Culturele Hoofdstad van Europa was", 2000, "", "EU", "st"),
+    W("Lengte van de Kettingbrug in Boedapest", 375, "meter", "Wikipedia", "st"),
+    W("Capaciteit van de Puskás Aréna in Boedapest (ongeveer)", 67000, "plaatsen", "Wikipedia", "st"),
+    W("Openingsjaar van de Puskás Aréna", 2019, "", "Wikipedia", "st"),
+    W("Jaar waarin Servië weer een zelfstandig land werd", 2006, "", "Wikipedia", "st"),
+    W("Jaar van de eerste editie van EXIT-festival in Servië", 2000, "", "EXIT", "st"),
+    W("Lengte van de Marmaray-tunnel onder water", 1.4, "km", "Wikipedia", "st"),
+    W("Jaar waarin Turkse koffie UNESCO-erfgoed werd", 2013, "", "UNESCO", "st"),
+    W("Jaar waarin Istanbul Culturele Hoofdstad van Europa was", 2010, "", "EU", "st"),
   ];
 
   /* ---------- Kaarten uit de app zelf (vullen zich elke week) ---------- */
@@ -853,7 +997,7 @@
 
   function start() {
     S.stapel = nieuweStapel(); S.metApp = appKaarten().length > 0; S.links = S.stapel.shift(); S.rechts = trek(S.links);
-    S.reeks = 0; S.beste = 0; S.gespeeld = 0; S.bakken = 0; S.uitslag = null;
+    S.reeks = 0; S.beste = 0; S.gespeeld = 0; S.bakken = 0; S.uitslag = null; S.reeksLen = 0; S.sprong = false;
     S.fase = "spel"; bewaar(); teken();
   }
   function raad(hoger) {
@@ -870,9 +1014,26 @@
   /* Na de uitslag vanzelf door naar de volgende kaart (bij fout iets langer, zodat je het ziet) */
   let klok = null;
   function plan() { clearTimeout(klok); if (S.fase === "spel" && S.uitslag) klok = setTimeout(volgende, S.uitslag.goed ? 1700 : 2600); }
+  /* Soort getal: zo blijft het spel niet eindeloos rond dezelfde grootte hangen */
+  const band = c => !c.e ? "jaar" : c.v < 12 ? "klein" : c.v < 150 ? "midden" : c.v < 5000 ? "groot" : c.v < 1e6 ? "heel groot" : "enorm";
+  function springen() {
+    if (S.stapel.length < 25) S.stapel = [...S.stapel, ...nieuweStapel()];
+    const weg = [band(S.links), band(S.rechts)];
+    const doelen = ["jaar", "klein", "midden", "groot", "heel groot", "enorm"].filter(b => !weg.includes(b));
+    const doel = doelen[Math.floor(Math.random() * doelen.length)];
+    let i = S.stapel.findIndex(c => band(c) === doel);
+    if (i < 0) i = S.stapel.findIndex(c => !weg.includes(band(c)));
+    if (i < 0) i = 0;
+    S.links = S.stapel.splice(i, 1)[0]; S.rechts = trek(S.links); S.sprong = true; S.reeksLen = 0;
+  }
   function volgende() {
     clearTimeout(klok); if (S.fase !== "spel" || !S.uitslag) return;
-    S.links = S.rechts; S.rechts = trek(S.links); S.uitslag = null;
+    /* Na een paar kaarten in dezelfde reeks: soms (en na 6 altijd) een nieuwe reeks met heel andere getallen */
+    S.reeksLen = (S.reeksLen || 0) + 1;
+    const kans = S.reeksLen >= 6 ? 1 : S.reeksLen >= 3 ? 0.35 : 0;
+    if (Math.random() < kans) springen();
+    else { S.links = S.rechts; S.rechts = trek(S.links); S.sprong = false; }
+    S.uitslag = null;
     bewaar(); teken();
   }
 
@@ -904,6 +1065,7 @@
     box.innerHTML = `
       <div class="hl-spel">
         <div class="hl-top"><span class="hl-beurt">🍺 ${S.bakken} ${S.bakken === 1 ? "bak" : "bakken"} getrokken</span><span class="hl-reeks" title="Goed op rij">🔥 ${S.reeks}</span></div>
+        ${S.sprong ? `<p class="hl-sprong">🔀 Nieuwe reeks: ander soort getal</p>` : ""}
         ${kaart(S.links, true)}
         <p class="hl-vs">Is het volgende getal hoger of lager?</p>
         ${kaart(S.rechts, !!u, u ? (u.goed ? " goed" : " fout") : "")}
