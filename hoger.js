@@ -277,6 +277,7 @@
     W("Keer zoveel vitamine C in kamelenmelk als in koemelk", 3, "keer", "EarthSky", "ka"),
     W("Kameelsoorten die nog bestaan", 3, "soorten", "Wikipedia", "ka"),
     W("Bulten van een dromedaris", 1, "bult", "Wikipedia", "ka"),
+    W("Bulten van alle kamelen en dromedarissen op de wereld samen (schatting)", 44, "miljoen bulten", "FAO (ca. 42 mln dieren) + ca. 2 mln tweebulters", "ka"),
     W("Procent van alle kamelen dat een Bactrische kameel is", 6, "%", "Wikipedia", "ka"),
     W("Dagen dat een kameel minstens zonder water kan", 7, "dagen", "San Diego Zoo", "ka"),
     W("Tenen per voet van een kameel", 2, "tenen", "Wikipedia", "ka"),
