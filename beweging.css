@@ -1,27 +1,9 @@
 /* =====================================================================
    Proefdesign "Beweging"  (alleen met ?design=nieuw, uit met ?design=oud)
-   Hoort bij beweging.js. Zelfde kleuren als het logo:
+   Hoort bij beweging.js (ronde 1 en 2). Zelfde kleuren als het logo:
    nacht #163650 · tegel #b9d8e8 · kameel #f08c1c · pils #f2b233
    ===================================================================== */
 @property --bw-hoek{syntax:"<angle>";inherits:false;initial-value:0deg}
-
-/* ---------- Intro ---------- */
-.bw-intro{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;visibility:visible;cursor:pointer;overflow:hidden}
-.bw-gordijn{position:absolute;left:0;right:0;height:50.5%;background:#163650;transition:transform .75s cubic-bezier(.75,0,.2,1)}
-.bw-gordijn.boven{top:0}
-.bw-gordijn.onder{bottom:0}
-.bw-intro.open .bw-gordijn.boven{transform:translateY(-101%)}
-.bw-intro.open .bw-gordijn.onder{transform:translateY(101%)}
-.bw-intro-in{position:relative;z-index:1;display:grid;justify-items:center;gap:2px;transition:opacity .3s,transform .75s cubic-bezier(.75,0,.2,1)}
-.bw-intro.open .bw-intro-in{opacity:0;transform:scale(1.12)}
-.bw-intro-in img{width:clamp(92px,26vw,150px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:bw-loopt .75s cubic-bezier(.2,.8,.2,1) both}
-@keyframes bw-loopt{from{opacity:0;translate:-70px 0}60%{opacity:1}}
-.bw-intro-woord{font-family:var(--font-display);font-size:clamp(4.4rem,22vw,10.5rem);line-height:.95;letter-spacing:-.01em;color:transparent;
-  background:var(--foto,linear-gradient(160deg,#f2b233,#f08c1c)) 50% 62%/cover no-repeat,linear-gradient(160deg,#f2b233,#f08c1c);
-  -webkit-background-clip:text;background-clip:text;padding:0 .06em .08em;animation:bw-masker 1s .15s cubic-bezier(.2,.8,.2,1) both}
-@keyframes bw-masker{from{clip-path:inset(0 0 100% 0);background-position:50% 20%,0 0}to{clip-path:inset(0 0 -10% 0)}}
-.bw-intro-sub{font-weight:700;font-size:.95rem;color:#b9d8e8;opacity:.85;animation:bw-vervaag .5s .55s both}
-@keyframes bw-vervaag{from{opacity:0}}
 
 /* ---------- Voortgangsbalk ---------- */
 .bw-balk{display:none}
@@ -99,20 +81,12 @@ html.bw .bw-u em{font-style:normal;font-weight:800;color:#fff;font-variant-numer
 html.bw .bw-u b.ons{color:#f2b233}
 @keyframes bw-band{to{transform:translateX(-50%)}}
 
-/* ---------- Laptop: kantelen, spotlight, cursor ---------- */
+/* ---------- Laptop: kantelen en spotlight ---------- */
 html.bw.bw-muis :is(.tile,.spel-tegel){position:relative;transform-style:preserve-3d;will-change:transform}
 html.bw.bw-muis :is(.tile,.spel-tegel)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s;
   background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(242,178,51,.28),transparent 65%)}
 html.bw.bw-muis :is(.tile,.spel-tegel):hover::after{opacity:1}
 html.bw.bw-muis :is(.tile,.spel-tegel):hover{box-shadow:0 18px 34px -22px rgba(22,54,80,.55)}
-.bw-cursor{display:none}
-html.bw.bw-muis .bw-cursor{display:grid;place-items:center;position:fixed;left:0;top:0;z-index:9700;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;
-  background:#f08c1c;color:#163650;font:800 .72rem var(--font-body);opacity:0;transition:width .22s,height .22s,margin .22s,background .22s,opacity .2s,border-color .22s;border:1.5px solid transparent;overflow:hidden;white-space:nowrap}
-html.bw.bw-muis .bw-cursor.zicht{opacity:1}
-html.bw.bw-muis .bw-cursor.groot{width:38px;height:38px;margin:-19px 0 0 -19px;background:rgba(240,140,28,.14);border-color:#f08c1c}
-html.bw.bw-muis .bw-cursor.label{width:64px;height:64px;margin:-32px 0 0 -32px;background:#f2b233}
-html.bw.bw-muis .bw-cursor.druk{scale:.8}
-html.bw.bw-muis body:has(dialog[open]) .bw-cursor{opacity:0}
 
 /* ---------- Trilletje (onzichtbaar schakelaartje) ---------- */
 .bw-tik{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
@@ -157,9 +131,184 @@ html.bw .hl-kaart.bw-flip{animation:bw-flip .5s cubic-bezier(.2,.7,.3,1.15) both
 html.bw .bw-uit-houder{padding-bottom:8px}
 html.bw .bw-uit.in-voet{display:inline-block;margin:4px 0 0;font:700 .8rem var(--font-body);background:#163650;color:#fff;border:0;border-radius:99px;padding:8px 14px;cursor:pointer}
 
+
+/* =====================================================================
+   Ronde 2
+   ===================================================================== */
+
+/* ---------- Menubalk verstopt zich bij omlaag scrollen ---------- */
+html.bw .tabbar{transition:translate .32s cubic-bezier(.2,.8,.2,1)}
+html.bw.bw-balk-weg .tabbar{translate:0 calc(100% + 16px)}
+html.bw nav.bar{transition:translate .32s cubic-bezier(.2,.8,.2,1)}
+html.bw.bw-balk-weg nav.bar{translate:0 -100%}
+
+/* ---------- Glijdend vlakje onder het actieve tabje ---------- */
+html.bw .bw-glij{position:relative}
+html.bw .bw-glij > :not(.bw-vlak){position:relative;z-index:1}
+html.bw .bw-glij > .dp-tabkameel{position:absolute}
+html.bw .bw-vlak{position:absolute!important;left:0;top:0;z-index:0!important;pointer-events:none;border-radius:999px;opacity:0;
+  transition:transform .42s cubic-bezier(.3,1.25,.4,1),width .42s cubic-bezier(.3,1.25,.4,1),height .3s,opacity .2s}
+html.bw .tabbar > .bw-vlak{background:rgba(240,140,28,.18);border-radius:14px}
+html.bw .seg-switch > .bw-vlak{background:#fff;box-shadow:0 1px 3px rgba(22,54,80,.2);border-radius:9px}
+html.bw .seg-switch a[aria-selected="true"]{background:transparent!important;box-shadow:none!important}
+html.bw .md-tabs > .bw-vlak{background:var(--orange)}
+html.bw .md-tabs button[aria-selected="true"]{background:transparent!important;border-color:transparent!important}
+
+/* ---------- Dynamic Island ---------- */
+.bw-eiland{display:none}
+@media (max-width:760px){
+  html.bw body.design-proef .dp-mini{display:none!important}
+  html.bw .bw-eiland{display:block;position:fixed;z-index:72;left:50%;top:calc(8px + env(safe-area-inset-top,0px));translate:-50% 0;transform:translateY(-140%);opacity:0;transition:transform .4s cubic-bezier(.3,1.3,.4,1),opacity .25s;view-transition-name:bw-eiland}
+  html.bw .bw-eiland.zicht{transform:none;opacity:1}
+  html.bw .bw-eiland.open{z-index:76}
+}
+html.bw .bw-eiland{background:#0f2638;color:#fff;border-radius:22px;box-shadow:0 10px 28px -12px rgba(0,0,0,.6);width:min(250px,calc(100vw - 24px));transition:width .45s cubic-bezier(.3,1.2,.4,1),border-radius .45s,transform .4s cubic-bezier(.3,1.3,.4,1),opacity .25s;overflow:hidden}
+html.bw .bw-eiland.open{width:min(360px,calc(100vw - 24px));border-radius:28px}
+html.bw .bw-ei-pil{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 6px 0 8px}
+html.bw .bw-ei-pil:focus-visible{outline:2px solid #f2b233;outline-offset:-2px;border-radius:22px}
+html.bw .bw-ei-pil img{width:28px;height:auto}
+html.bw .bw-ei-t{flex:1;min-width:0;font-weight:700;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.bw .bw-ei-chip{flex:none;font-weight:800;font-size:.72rem;color:#163650;background:#f2b233;border-radius:99px;padding:3px 9px}
+html.bw .bw-ei-chip:empty{display:none}
+html.bw .bw-ei-meer{padding:2px 16px 14px}
+html.bw .bw-ei-meer:not([hidden]){animation:bw-ei-in .35s .08s both}
+@keyframes bw-ei-in{from{opacity:0;translate:0 -6px}}
+html.bw .bw-ei-kop{margin:0;font-family:var(--font-display);font-size:1.5rem;line-height:1.15}
+html.bw .bw-ei-sub{margin:2px 0 12px;color:#b9d8e8;font-size:.86rem}
+html.bw .bw-ei-knoppen{display:flex;gap:6px}
+html.bw .bw-ei-knoppen > *{all:unset;cursor:pointer;flex:1;text-align:center;font-weight:700;font-size:.82rem;padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff}
+html.bw .bw-ei-knoppen > :first-child{background:#f08c1c;color:#163650}
+html.bw .bw-ei-knoppen > :focus-visible{outline:2px solid #f2b233}
+
+/* ---------- Plusknop met waaier ---------- */
+.bw-waaier{display:none}
+html.bw body:is([data-page="home"],[data-page="wedstrijden"],[data-page="stand"],[data-page="topscorers"],[data-page="liters"]) .bw-waaier{display:block;position:fixed;z-index:31;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));transition:translate .32s cubic-bezier(.2,.8,.2,1)}
+html.bw.bw-balk-weg .bw-waaier{translate:0 64px}
+@media (min-width:761px){html.bw body .bw-waaier{bottom:24px!important;right:24px}html.bw.bw-balk-weg .bw-waaier{translate:none}}
+html.bw .bw-wa-plus{position:relative;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;background:#f08c1c;box-shadow:0 10px 24px -10px rgba(22,54,80,.7);display:grid;place-items:center;transition:rotate .35s cubic-bezier(.3,1.4,.4,1),background .2s}
+html.bw .bw-wa-plus span,html.bw .bw-wa-plus span::after{display:block;width:20px;height:3px;border-radius:2px;background:#163650}
+html.bw .bw-wa-plus span::after{content:"";rotate:90deg}
+html.bw .bw-waaier.open .bw-wa-plus{rotate:135deg;background:#f2b233}
+html.bw .bw-wa-items{position:absolute;right:27px;bottom:27px;width:0;height:0}
+html.bw .bw-wa-item{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:0;background:#fff;box-shadow:0 8px 20px -10px rgba(22,54,80,.6);font-size:1.3rem;cursor:pointer;display:grid;place-items:center;
+  --hoek:calc(180deg + var(--i) * 22.5deg);opacity:0;scale:.4;pointer-events:none;transition:transform .42s cubic-bezier(.3,1.35,.4,1),opacity .2s,scale .3s;transition-delay:calc(var(--i) * 30ms)}
+html.bw .bw-waaier.open .bw-wa-item{opacity:1;scale:1;pointer-events:auto;transform:rotate(var(--hoek)) translate(150px) rotate(calc(var(--hoek) * -1))}
+html.bw .bw-wa-item em{position:absolute;right:100%;top:50%;translate:0 -50%;margin-right:6px;font-style:normal;font-size:.72rem;font-weight:800;color:#163650;background:#fff;padding:3px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px -6px rgba(22,54,80,.5)}
+html.bw .bw-waaier::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(22,54,80,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+html.bw .bw-waaier.open::before{opacity:1;pointer-events:auto}
+html.bw .bw-wa-item:focus-visible,html.bw .bw-wa-plus:focus-visible{outline:3px solid #163650;outline-offset:2px}
+
+/* ---------- Kamelenspoor langs home (laptop) ---------- */
+.bw-pad{display:none}
+html.bw .bw-pad:not([hidden]){display:block;position:absolute;z-index:1;pointer-events:none}
+html.bw .bw-pad svg{position:absolute;inset:0;overflow:visible}
+html.bw .bw-pad path{fill:none;stroke-linecap:round}
+html.bw .bw-pad .achter{stroke:rgba(22,54,80,.1);stroke-width:3;stroke-dasharray:2 10}
+html.bw .bw-pad .voor{stroke:#f08c1c;stroke-width:3.5;transition:stroke-dashoffset .15s linear}
+html.bw .bw-pad img{position:absolute;left:0;top:0;width:34px;height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+
+/* ---------- Snel scrollen: foto's kantelen mee ---------- */
+html.bw #fotos .foto{transform:skewY(calc(var(--bw-snel,0) * 2.5deg));transition:transform .25s ease-out}
+
+/* ---------- Foto's: wazig naar scherp, masonry, coverflow ---------- */
+html.bw img.bw-wazig{filter:blur(16px);scale:1.04}
+html.bw #fotos img,html.bw .bw-cover img{transition:filter .7s ease,scale .7s ease}
+html.bw #fotos .foto-grid{display:block!important;columns:2;column-gap:6px}
+@media (min-width:700px){html.bw #fotos .foto-grid{columns:4 180px;column-gap:10px}}
+html.bw #fotos .foto{aspect-ratio:auto!important;break-inside:avoid;margin:0 0 6px!important;display:block}
+@media (min-width:700px){html.bw #fotos .foto{margin-bottom:10px!important}}
+html.bw #fotos .foto-open{height:auto!important;display:block;width:100%}
+html.bw #fotos .foto img{height:auto!important;display:block}
+html.bw #fotos .foto.is-video .foto-open{min-height:140px}
+html.bw .bw-cover[hidden]{display:none}
+html.bw .bw-cover{margin:0 0 6px;min-width:0;max-width:100%;overflow:hidden}
+html.bw .bw-cover-h{margin:0 0 4px;font-family:var(--font-display);font-weight:400;font-size:1.25rem}
+html.bw .bw-cover-baan{display:flex;gap:0;width:100%;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 90px) 30px;scrollbar-width:none;perspective:900px}
+html.bw .bw-cover-baan::-webkit-scrollbar{display:none}
+html.bw .bw-cover-kaart{flex:none;width:180px;aspect-ratio:3/4;margin:0 -18px;border:0;padding:0;border-radius:16px;overflow:hidden;scroll-snap-align:center;cursor:pointer;background:#163650;box-shadow:0 18px 30px -18px rgba(22,54,80,.7);transition:transform .12s linear}
+html.bw .bw-cover-kaart img{width:100%;height:100%;object-fit:cover;display:block}
+html.bw .bw-cover-kaart.midden img{animation:bw-kenburns 9s ease-in-out infinite alternate}
+@keyframes bw-kenburns{from{scale:1;translate:0 0}to{scale:1.14;translate:-3% -2%}}
+html.bw .bw-cover-kaart:focus-visible{outline:3px solid #f08c1c;outline-offset:3px}
+
+/* ---------- Grafieken en balken groeien ---------- */
+html.bw :is(.bw-groei > i,.kz-bar.bw-groei > span){transform-origin:0 50%;animation:bw-balk 1s cubic-bezier(.2,.75,.2,1) both}
+@keyframes bw-balk{from{scale:0 1}}
+html.bw rect.bw-staaf{transform-box:fill-box;transform-origin:50% 100%;animation:bw-staaf .8s cubic-bezier(.2,.75,.25,1.1) both}
+@keyframes bw-staaf{from{scale:1 0}}
+html.bw svg#chart.bw-grafiek-in .dot,html.bw svg#chart.bw-grafiek-in .lbl{animation:bw-vervaag .5s 1.3s both}
+@keyframes bw-vervaag{from{opacity:0}}
+
+/* ---------- Seizoen in vakjes ---------- */
+html.bw .bw-kal{--vak:13px}
+html.bw .bw-kal-scroll{overflow-x:auto;padding:4px 0 6px;scrollbar-width:thin}
+html.bw .bw-kal-maanden{display:grid;column-gap:3px;font-size:.7rem;color:var(--muted);margin-bottom:4px;height:14px}
+html.bw .bw-kal-maanden span{white-space:nowrap}
+html.bw .bw-kal-raster{display:flex;gap:3px;width:max-content}
+html.bw .bw-kal-week{display:grid;grid-template-rows:repeat(7,var(--vak));gap:3px}
+html.bw .bw-kal i,html.bw .bw-kal-uitleg i{display:block;width:var(--vak);height:var(--vak);border-radius:3px;background:#e6eef3}
+html.bw .bw-kal i.w{background:var(--win)}
+html.bw .bw-kal i.g{background:var(--draw)}
+html.bw .bw-kal i.v{background:var(--loss)}
+html.bw .bw-kal i.straks{background:transparent;box-shadow:inset 0 0 0 2px #f08c1c}
+html.bw .bw-kal i.nu{box-shadow:inset 0 0 0 2px #163650}
+html.bw .bw-kal i[title]{cursor:pointer}
+html.bw .bw-kal i[title]:hover,html.bw .bw-kal i[title]:focus-visible{outline:2px solid #163650;outline-offset:1px}
+html.bw .bw-kal-raster i{animation:bw-vervaag .4s both;animation-delay:calc(var(--k,0) * 1ms)}
+html.bw .bw-kal-uitleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+html.bw .bw-kal-uitleg span{display:inline-flex;align-items:center;gap:6px}
+html.bw .bw-kal-tip{margin:6px 0 0;font-size:.86rem;font-weight:600;min-height:1.3em}
+@media (min-width:900px){html.bw .bw-kal{--vak:16px}}
+
+/* ---------- Vasthouden om te bevestigen ---------- */
+html.bw .bw-vasthoud{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;background-image:linear-gradient(90deg,rgba(240,140,28,.35),rgba(240,140,28,.35));background-repeat:no-repeat;background-size:0% 100%;overflow:visible}
+html.bw .bw-vasthoud.bw-houdt{background-size:100% 100%;transition:background-size var(--bw-duur,700ms) linear}
+html.bw .bw-vasthoud.bw-bevestigd{animation:bw-bevestig .45s ease}
+@keyframes bw-bevestig{40%{scale:1.05}}
+html.bw .bw-houd-hint{position:absolute;left:50%;bottom:calc(100% + 6px);translate:-50% 0;white-space:nowrap;background:#163650;color:#fff;font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:8px;pointer-events:none;animation:bw-vervaag .2s both;z-index:5}
+
+/* ---------- Kraskaart ---------- */
+html.bw .bw-krasblok{position:relative}
+html.bw .bw-kras{position:absolute;left:0;right:0;z-index:3;border-radius:12px;overflow:hidden;transition:opacity .45s}
+html.bw .bw-kras.weg{opacity:0;pointer-events:none}
+html.bw .bw-kras canvas{display:block;touch-action:none;cursor:crosshair}
+html.bw .bw-kras-sla{position:absolute;right:8px;bottom:8px;border:0;border-radius:99px;background:rgba(22,54,80,.85);color:#fff;font:700 .72rem var(--font-body);padding:5px 10px;cursor:pointer}
+
+/* ---------- Badges draaien als een munt ---------- */
+html.bw .bdg .ic{display:inline-block}
+html.bw .bdg .ic.bw-munt{animation:bw-munt 1.2s cubic-bezier(.2,.7,.3,1) both}
+@keyframes bw-munt{from{transform:perspective(300px) rotateY(0) scale(.6)}60%{transform:perspective(300px) rotateY(600deg) scale(1.25)}to{transform:perspective(300px) rotateY(720deg) scale(1)}}
+
+/* ---------- Mascotte bij Hoger of lager ---------- */
+html.bw .bw-ma-houder{position:relative}
+.bw-mascotte{display:none}
+html.bw .bw-mascotte.zicht{display:block;position:absolute;right:16px;z-index:4;width:56px;pointer-events:none}
+html.bw .bw-mascotte img{width:100%;height:auto;display:block;transform:scaleX(var(--kijk,1)) rotate(var(--knik,0deg));transform-origin:50% 90%;transition:transform .3s;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));animation:bw-adem 3.2s ease-in-out infinite}
+@keyframes bw-adem{50%{translate:0 -2px}}
+html.bw .bw-mascotte.blij img{animation:bw-spring .7s cubic-bezier(.3,1.6,.4,1) both}
+@keyframes bw-spring{30%{translate:0 -26px;rotate:-8deg}60%{translate:0 0}75%{translate:0 -8px}}
+html.bw .bw-mascotte.sip img{animation:bw-schud .6s ease both;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2)) saturate(.6)}
+@keyframes bw-schud{20%,60%{translate:-5px 0;rotate:-6deg}40%,80%{translate:5px 0;rotate:6deg}}
+html.bw .bw-ma-ballon{position:absolute;right:52px;top:-8px;white-space:nowrap;background:#fff;color:#163650;font-weight:800;font-size:.8rem;padding:5px 10px;border-radius:12px 12px 2px 12px;box-shadow:0 6px 16px -8px rgba(22,54,80,.5);opacity:0;scale:.6;transform-origin:100% 100%;transition:opacity .2s,scale .3s cubic-bezier(.3,1.5,.4,1)}
+html.bw .bw-mascotte.praat .bw-ma-ballon{opacity:1;scale:1}
+
+/* ---------- Deelkaart-knop ---------- */
+html.bw .bw-deel{margin-top:10px}
+
+/* ---------- Easter egg: kamelenregen ---------- */
+html.bw .hero img.bw-tikje{animation:bw-tikje .3s ease}
+@keyframes bw-tikje{50%{scale:.92}}
+.bw-regen{position:fixed;inset:0;z-index:9800;pointer-events:none;overflow:hidden;transition:opacity .4s}
+.bw-regen.weg{opacity:0}
+.bw-regen-k{position:absolute;left:0;top:0;height:auto;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));will-change:transform}
+.bw-regen-k:active{cursor:grabbing}
+.bw-regen-x{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));translate:-50% 0;pointer-events:auto;border:0;border-radius:99px;background:#163650;color:#fff;font:800 .85rem var(--font-body,sans-serif);padding:9px 16px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+
 /* ---------- Minder beweging gevraagd: alles stil ---------- */
 @media (prefers-reduced-motion:reduce){
-  html.bw .bw-aurora i,html.bw .matchday .wrap::before,html.bw .bw-spoor,html.bw .more-sheet:not([hidden]){animation:none!important}
+  html.bw .bw-aurora i,html.bw .matchday .wrap::before,html.bw .bw-spoor,html.bw .bw-pad,html.bw .more-sheet:not([hidden]),html.bw .bw-cover-kaart.midden img,html.bw .bw-mascotte img{animation:none!important}
+  html.bw #fotos .foto{transform:none!important}
+  html.bw .bw-vlak,html.bw .tabbar,html.bw nav.bar,html.bw .bw-eiland{transition:none!important}
   html.bw .bw-band-venster{overflow-x:auto}
   html.bw .bw-ik{opacity:1}
 }

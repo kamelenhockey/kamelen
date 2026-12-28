@@ -2344,7 +2344,7 @@ body.home-proef[data-page="home"].plx .hero .hero-foto{scale:calc(1 + var(--rek,
 </style>
 <script>/* Oude proefversies (strak, kunstgras, thuisscherm) zijn weg: oude instellingen opruimen */try{localStorage.removeItem("kamelen-strak");localStorage.removeItem("kamelen-design");localStorage.removeItem("kamelen-proefdesign")}catch(e){}</script>
 
-<script>/* Proefdesign "Beweging": aan met ?design=nieuw, uit met ?design=oud. Gaat pas aan als het stijlbestand echt geladen is. */(function(){try{var q=new URLSearchParams(location.search).get("design"),k="kamelen-beweging";if(q==="nieuw")localStorage.setItem(k,"1");if(q==="oud")localStorage.removeItem(k);if(localStorage.getItem(k)!=="1")return;var r=document.documentElement,rm=matchMedia("(prefers-reduced-motion: reduce)").matches,al=false;try{al=sessionStorage.getItem("bw-intro")==="1"}catch(e){}if(!rm&&!al&&localStorage.getItem("kamelen-login")){r.classList.add("bw-intro-dek");setTimeout(function(){r.classList.remove("bw-intro-dek")},4000)}window.__bwAan=function(){r.classList.add("bw");if(window.__bwStart)window.__bwStart()};window.__bwMis=function(){r.classList.remove("bw-intro-dek")};document.write('<style>html.bw-intro-dek{background:#163650}html.bw-intro-dek body{visibility:hidden}</style><link rel="stylesheet" href="beweging.css?v=1" onload="__bwAan()" onerror="__bwMis()"><script src="beweging.js?v=1" defer onerror="__bwMis()"><\/script>')}catch(e){}})();</script>
+<script>/* Proefdesign "Beweging": aan met ?design=nieuw, uit met ?design=oud. Gaat pas aan als het stijlbestand echt geladen is. */(function(){try{var q=new URLSearchParams(location.search).get("design"),k="kamelen-beweging";if(q==="nieuw")localStorage.setItem(k,"1");if(q==="oud")localStorage.removeItem(k);if(localStorage.getItem(k)!=="1")return;var r=document.documentElement;window.__bwAan=function(){r.classList.add("bw");if(window.__bwStart)window.__bwStart()};document.write('<link rel="stylesheet" href="beweging.css?v=2" onload="__bwAan()"><script src="beweging.js?v=2" defer><\/script>')}catch(e){}})();</script>
 </head>
 <body>
 <div id="laad" aria-hidden="true"><div class="laad-spoor"><span class="laad-hoef" style="left:10px;top:103px;rotate:70deg;animation-delay:0.00s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:41px;top:112px;rotate:68deg;animation-delay:0.22s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:72px;top:90px;rotate:67deg;animation-delay:0.44s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:103px;top:95px;rotate:66deg;animation-delay:0.66s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:134px;top:68px;rotate:64deg;animation-delay:0.88s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:165px;top:67px;rotate:62deg;animation-delay:1.10s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:196px;top:38px;rotate:61deg;animation-delay:1.32s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span><span class="laad-hoef" style="left:227px;top:40px;rotate:60deg;animation-delay:1.54s"><svg viewBox="0 0 20 24"><path d="M4 22 Q0 14 3 6 Q5 1 8 3 Q10 6 9 13 Q9 20 4 22 Z M16 22 Q11 20 11 13 Q10 6 12 3 Q15 1 17 6 Q20 14 16 22 Z" fill="#8a6a3e"/></svg></span></div><div class="laad-naam">Kamelen</div></div>
@@ -4979,13 +4979,13 @@ window.kamelenApi = (vers) => {
   window.alert = window.kamelenMelding;   /* vangnet voor een alert die er nog ergens in zit */
 })();
 </script>
-<script src="mex.js?v=1799900300"></script>
-<script src="wedstrijdspel.js?v=1799900300"></script>
-<script src="toto.js?v=1799900300"></script>
-<script src="pong.js?v=1799900300"></script>
-<script src="hoger.js?v=1799900300"></script>
-<script src="pongregels.js?v=1799900300"></script>
-<script src="beerpong.js?v=1799900300"></script>
+<script src="mex.js?v=1799900400"></script>
+<script src="wedstrijdspel.js?v=1799900400"></script>
+<script src="toto.js?v=1799900400"></script>
+<script src="pong.js?v=1799900400"></script>
+<script src="hoger.js?v=1799900400"></script>
+<script src="pongregels.js?v=1799900400"></script>
+<script src="beerpong.js?v=1799900400"></script>
 <script>
 window.STATS_CONFIG = {
   wedstrijden: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyZ0BNstIFRzEszqjoN0j_hG2q6AaZZ43tpw6OtztChcx_FJz7OZGUm1jxlYvOwKu9zEjN12Cb03h5/pub?gid=1818619826&single=true&output=csv",
@@ -4994,19 +4994,19 @@ window.STATS_CONFIG = {
   uitsluiten: [{ namen: ["Harm", "Karnemelk", "Tom"], tot: "2027-01-15" }]
 };
 </script>
-<script src="stemmen.js?v=1799900300"></script>
-<script src="extra.js?v=1799900300"></script>
-<script src="coach.js?v=1799900300"></script>
-<script src="statistieken.js?v=1799900300"></script>
-<script src="wrapped.js?v=1799900300"></script>
-<script src="race.js?v=1799900300"></script>
-<script src="rad.js?v=1799900300"></script>
-<script src="fotos.js?v=1799900300"></script>
-<script src="quotes.js?v=1799900300"></script>
-<script src="ideeen.js?v=1799900300"></script>
-<script src="seizoen.js?v=1799900300"></script>
-<script src="zege.js?v=1799900300"></script>
-<script src="karavaan.js?v=1799900300"></script>
+<script src="stemmen.js?v=1799900400"></script>
+<script src="extra.js?v=1799900400"></script>
+<script src="coach.js?v=1799900400"></script>
+<script src="statistieken.js?v=1799900400"></script>
+<script src="wrapped.js?v=1799900400"></script>
+<script src="race.js?v=1799900400"></script>
+<script src="rad.js?v=1799900400"></script>
+<script src="fotos.js?v=1799900400"></script>
+<script src="quotes.js?v=1799900400"></script>
+<script src="ideeen.js?v=1799900400"></script>
+<script src="seizoen.js?v=1799900400"></script>
+<script src="zege.js?v=1799900400"></script>
+<script src="karavaan.js?v=1799900400"></script>
 <script>
 /* Parallax op Home: alleen de positie bijwerken in een animatieframe, dus het scrollen blijft soepel */
 (() => {
@@ -5029,7 +5029,7 @@ window.STATS_CONFIG = {
   vv.addEventListener("resize", plan); vv.addEventListener("scroll", plan); addEventListener("scroll", plan, { passive: true });
   addEventListener("scrollend", zet); zet(); })();
 </script>
-<script src="design-proef.js?v=1799900300"></script>
-<script src="push.js?v=1799900300"></script>
+<script src="design-proef.js?v=1799900400"></script>
+<script src="push.js?v=1799900400"></script>
 </body>
 </html>
