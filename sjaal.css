@@ -169,5 +169,5 @@ html.nd .dp-zand{display:none!important}
 }
 
 /* Schakelaar om terug te gaan */
-.nd-schakel{position:fixed;z-index:9999;right:10px;top:calc(10px + env(safe-area-inset-top));font:700 .76rem "Fira Sans",sans-serif;background:var(--nacht);color:#fff;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;opacity:.9}
+.nd-schakel{position:fixed;z-index:9999;right:16px;bottom:16px;font:700 .76rem "Fira Sans",sans-serif;background:var(--nacht);color:#fff;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;opacity:.9}
 @media (max-width:760px){.nd-schakel{top:auto;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));padding:6px 9px;font-size:.7rem}}
