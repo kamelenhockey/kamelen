@@ -1,0 +1,173 @@
+/* =====================================================================
+   Proefdesign "Sjaal"  (alleen actief met ?design=nieuw, uit met ?design=oud)
+   Zelfde kleuren als het logo: tegelblauw, kameeloranje, nachtblauw, pils.
+   Idee: de clubsjaal. Drie strepen (nacht, kameel, tegel) markeren wat
+   belangrijk is: de paginakop, de volgende wedstrijd en de tabbalk.
+   Verder plat en rustig: witte vlakken op ijsblauw, geen glas, geen schaduw.
+   Op de telefoon lopen de vlakken van rand tot rand, zoals in een echte app.
+   Letters: Archivo Black voor koppen en cijfers, Fira Sans voor tekst.
+   Dit bestand verandert alleen het uiterlijk; alle functies blijven gelijk.
+   ===================================================================== */
+@font-face{font-family:"Archivo Black";src:url(fonts/nieuw/ArchivoBlack-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(fonts/nieuw/FiraSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(fonts/nieuw/FiraSans-Italic.woff) format("woff");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(fonts/nieuw/FiraSans-SemiBold.woff) format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(fonts/nieuw/FiraSans-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
+
+html.nd{
+  --nacht:#163650;
+  --nacht-2:#24506f;
+  --tegel:#b9d8e8;
+  --ijs:#edf4f8;
+  --kameel:#f08c1c;
+  --kameel-ink:#a9530a;
+  --pils:#f2b233;
+  --bg:var(--ijs)!important;
+  --tint:var(--ijs)!important;
+  --surface:#fff;
+  --line:#d3e3ec;
+  --sky:var(--tegel);
+  --sky-soft:#dfedf5;
+  --muted:#506678;
+  --ink:var(--nacht);
+  --ink-2:#2a4a63;
+  --font-display:"Archivo Black","Arial Black",sans-serif;
+  --font-body:"Fira Sans","Helvetica Neue",Arial,sans-serif;
+  --r:12px; --r-sm:8px; --sh:none;
+  --sjaal:linear-gradient(180deg,var(--nacht) 0 33.4%,var(--kameel) 33.4% 66.7%,var(--tegel) 66.7%);
+  font-synthesis:none;
+}
+html.nd body{font-family:var(--font-body);font-size:16px;line-height:1.5;background:var(--ijs);color:var(--nacht)}
+html.nd h1,html.nd h2,html.nd .wordmark,html.nd .md-team,html.nd .card-head h2,html.nd .page-head h1{font-family:var(--font-display)!important;font-weight:400!important;letter-spacing:-.02em!important}
+html.nd h3{font-family:var(--font-body)!important;font-weight:700!important;letter-spacing:0!important}
+html.nd .num,html.nd td{font-variant-numeric:tabular-nums}
+html.nd :focus-visible{outline:3px solid var(--kameel);outline-offset:2px;border-radius:4px}
+html.nd ::selection{background:var(--tegel)}
+
+/* ---------- Paginakop met de sjaal eronder ---------- */
+html.nd .page-head{padding:18px 0 22px;margin-bottom:18px;background:var(--sjaal) left bottom/72px 12px no-repeat}
+html.nd .page-head h1{font-size:clamp(2.3rem,9.5vw,3.6rem)!important;line-height:1!important;margin:4px 0 10px!important;color:var(--nacht)}
+html.nd .eyebrow{font-family:var(--font-body)!important;font-size:.9rem!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--kameel-ink)!important}
+html.nd .page-head p{color:var(--ink-2);font-size:1rem;max-width:58ch}
+
+/* ---------- Vlakken ---------- */
+html.nd .card{background:#fff!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important;padding:20px}
+html.nd .card .card{background:var(--ijs)!important}
+html.nd .card-head{margin-bottom:14px}
+html.nd .card-head h2{font-size:1.45rem!important;line-height:1.1;color:var(--nacht)}
+html.nd .card-head p{font-size:.9rem;color:var(--muted)}
+html.nd .sub-h{font-family:var(--font-body)!important;font-size:.95rem!important;font-weight:700!important;color:var(--nacht)!important;letter-spacing:0!important;text-transform:none!important}
+html.nd .muted{color:var(--muted)}
+html.nd .empty{color:var(--muted)}
+
+/* Telefoon: vlakken van rand tot rand, gescheiden door een strook ijsblauw */
+@media (max-width:760px){
+  html.nd main.wrap > .card,html.nd .page > .card,html.nd .page > section.card,html.nd .wrap > section.card{margin-left:-20px!important;margin-right:-20px!important;border-radius:0!important;padding:22px 20px}
+  html.nd main.wrap,html.nd .page{row-gap:10px}
+}
+
+/* ---------- Knoppen ---------- */
+html.nd .btn{border-radius:10px!important;min-height:42px;padding:10px 16px;font-family:var(--font-body);font-weight:700;font-size:.93rem;background:var(--nacht);color:#fff;box-shadow:none!important;border:0}
+html.nd .btn.sm{min-height:38px;padding:8px 13px;font-size:.88rem}
+html.nd .btn:hover{background:var(--nacht-2)}
+html.nd .btn.ghost{background:var(--sky-soft)!important;color:var(--nacht)!important;border:0!important}
+html.nd .btn.ghost:hover{background:var(--tegel)!important}
+html.nd .pill{border-radius:6px!important;background:var(--sky-soft);color:var(--nacht)}
+
+/* Tabjes: één lijn, het gekozen tabje oranje onderstreept */
+html.nd .seg-switch{background:transparent!important;border-radius:0!important;padding:0!important;gap:2px!important;box-shadow:inset 0 -2px 0 var(--line)}
+html.nd .seg-switch a{border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:11px 12px!important;font-weight:700;color:var(--muted)}
+html.nd .seg-switch a[aria-selected="true"]{color:var(--nacht);box-shadow:inset 0 -4px 0 var(--kameel)!important}
+
+/* ---------- Kop ---------- */
+html.nd .wordmark{font-size:clamp(2.6rem,12vw,4.6rem)!important;line-height:.95!important;color:var(--nacht)!important;text-shadow:none!important}
+html.nd .hero .league{font-size:.95rem;color:var(--ink-2)!important}
+html.nd .ververs-knop,html.nd .ik-chip{box-shadow:none!important;background:#fff!important}
+html.nd .bijgewerkt{box-shadow:none!important;font-size:.72rem!important}
+html.nd body:not([data-page="home"]) .hero{background:#fff!important;border-bottom:0!important}
+html.nd body:not([data-page="home"]) .wordmark{font-size:clamp(1.7rem,7vw,2.4rem)!important}
+
+/* Compacte balk bij scrollen */
+html.nd .dp-mini{background:#fff!important;color:var(--nacht)!important;box-shadow:none!important}
+html.nd .dp-mini:not(.zicht)::after{display:none}
+html.nd .dp-mini::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:var(--sjaal)}
+html.nd .dp-mini b{font-family:var(--font-display);font-weight:400;font-size:1.1rem;color:var(--nacht)}
+
+/* ---------- Volgende wedstrijd: tegelblauw vlak, sjaal erboven ---------- */
+html.nd .matchday,html.nd body .home-banners + .matchday{background:transparent!important}
+html.nd .matchday .wrap{position:relative;background:var(--tegel)!important;background-image:none!important;border-radius:var(--r)!important;box-shadow:none!important;color:var(--nacht)!important;border:0!important;padding-top:34px!important;overflow:hidden}
+html.nd .matchday .wrap::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(180deg,var(--nacht) 0 50%,var(--kameel) 50%)}
+html.nd .matchday .md-label{color:var(--nacht)!important;font-weight:700;font-size:.92rem}
+html.nd .matchday .md-teams{align-items:end}
+html.nd .matchday .md-team{font-size:clamp(1.3rem,5.6vw,2.4rem)!important;line-height:1.05;color:var(--nacht)!important}
+html.nd .matchday .md-team.ours{color:var(--nacht)!important;text-decoration:underline;text-decoration-color:var(--kameel);text-decoration-thickness:5px;text-underline-offset:6px}
+html.nd .matchday .md-vs{color:var(--nacht)!important;opacity:.6;font-family:var(--font-body);font-weight:600}
+html.nd .matchday .tag{background:#fff!important;border:0!important;color:var(--nacht)!important;border-radius:8px!important;font-weight:600}
+html.nd .matchday .tag.hot{background:var(--kameel)!important;color:var(--nacht)!important}
+html.nd .matchday .md-model,html.nd .matchday .card,html.nd .matchday .md-empty,html.nd .matchday .cd > div{background:rgba(255,255,255,.6)!important;border:0!important;color:var(--nacht)!important;border-radius:10px!important;box-shadow:none!important}
+html.nd .matchday .md-model .k,html.nd .matchday .mm-voet,html.nd .matchday .k,html.nd .matchday .md-opp .s,html.nd .matchday .md-squad-head span,html.nd .matchday .cd .l{color:var(--ink-2)!important}
+html.nd .matchday .mm-score b,html.nd .matchday .cd .v{color:var(--kameel-ink)!important}
+html.nd .matchday a,html.nd .matchday .md-opp-link{color:var(--nacht)!important;text-decoration-color:var(--kameel)}
+html.nd .matchday .md-tabs{border-top:1px solid rgba(22,54,80,.15)!important}
+html.nd .matchday .md-tabs button{background:rgba(255,255,255,.55)!important;border:0!important;color:var(--nacht)!important;border-radius:8px!important}
+html.nd .matchday .md-tabs button[aria-selected="true"]{background:var(--nacht)!important;color:#fff!important}
+html.nd .matchday .md-venue{border-top-color:rgba(22,54,80,.15)!important}
+html.nd .matchday .md-venue .v,html.nd .matchday .md-opp .v,html.nd .matchday .md-squad-head h3,html.nd .matchday .md-opp-h2h,html.nd .matchday .squad li{color:var(--nacht)!important}
+html.nd .matchday .squad li{border-bottom-color:rgba(22,54,80,.12)!important}
+html.nd .matchday .squad li::before{color:var(--ink-2)!important}
+
+/* ---------- Home: geen glas ---------- */
+html.nd body[data-page="home"] #view-home,html.nd body[data-page="home"] .home-banners,html.nd body[data-page="home"] .hero{background:var(--ijs)!important}
+html.nd .kz-banner{border-radius:var(--r)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.nd body.design-proef .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.nd .dash .tile{background:#fff!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important}
+html.nd .tile .big{font-family:var(--font-display);font-weight:400;font-size:1.7rem!important;line-height:1.05;letter-spacing:-.02em}
+
+/* ---------- Tabbalk onderin: wit, met de sjaal als rand ---------- */
+@media (max-width:760px), (max-height:520px) and (orientation:landscape) and (pointer:coarse){
+  html.nd .tabbar{background:#fff!important;border-top:0!important;box-shadow:none!important;padding-top:13px!important}
+  html.nd .tabbar::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(180deg,var(--kameel) 0 50%,var(--tegel) 50%)}
+  html.nd .tabbar a,html.nd .tabbar button{font-family:var(--font-body);font-size:.7rem!important;font-weight:600;color:#6c8192!important}
+  html.nd .tabbar [aria-current="page"],html.nd .tabbar button[aria-expanded="true"]{color:var(--nacht)!important}
+  html.nd .tabbar [aria-current="page"] svg{stroke-width:2.4}
+  html.nd .more-sheet{border-radius:var(--r)!important;border:0!important;box-shadow:0 18px 40px -16px rgba(22,54,80,.45)!important}
+  html.nd .more-sheet a{border-radius:8px!important;background:var(--ijs)!important;font-weight:600}
+  html.nd .more-sheet a[aria-current="page"]{background:var(--tegel)!important;color:var(--nacht)!important}
+}
+
+/* ---------- Menubalk op de laptop: één witte balk ---------- */
+html.nd nav.bar{background:#fff!important;box-shadow:none!important;border-bottom:0}
+html.nd nav.bar::after{content:"";display:block;height:9px;background:var(--sjaal)}
+html.nd nav.bar a,html.nd nav.bar .nav-more > button{color:var(--nacht)!important}
+html.nd nav.bar .nav-merk span{font-family:var(--font-display)!important;font-size:1.1rem!important;color:var(--nacht)}
+html.nd nav.bar > ul > li > a,html.nd .nav-more > button{border-radius:8px!important;font-weight:600}
+html.nd nav.bar > ul > li > a:hover,html.nd .nav-more > button:hover{background:var(--ijs)!important}
+html.nd nav.bar > ul > li > a[aria-current="page"],html.nd .nav-more.actief > button{background:var(--tegel)!important;box-shadow:none!important;color:var(--nacht)!important}
+html.nd .nav-zoek{background:var(--ijs)!important;color:var(--nacht)!important;border:0!important}
+html.nd .nav-more-menu{border-radius:10px!important;border:0!important;box-shadow:0 18px 40px -16px rgba(22,54,80,.45)!important}
+@media (min-width:761px){
+  html.nd body:not([data-page="home"]) nav.bar .nav-merk{display:none}
+}
+
+/* ---------- Tabellen ---------- */
+html.nd table th{font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none}
+html.nd table td,html.nd table th{border-color:var(--line)!important}
+
+/* ---------- Spellen ---------- */
+html.nd .spel-tegel{border-radius:var(--r)!important;box-shadow:none!important}
+html.nd .spel-tegel h2,html.nd .spel-tegel h3{font-family:var(--font-display)!important;font-weight:400!important;letter-spacing:-.02em!important}
+html.nd .spel-tegel .st-go{border-radius:8px!important}
+
+/* ---------- Rustiger: geen zandvlaag bij elk tabje ---------- */
+html.nd .dp-zand{display:none!important}
+
+/* Laptop-home: naam wit over de foto */
+@media (min-width:761px){
+  html.nd body[data-page="home"] .hero .wordmark{color:#fff!important;text-shadow:0 2px 18px rgba(22,54,80,.45)!important}
+  html.nd body[data-page="home"] .hero .league,html.nd body[data-page="home"] .hero .eyebrow{color:#fff!important}
+  html.nd .statbar{border-radius:var(--r)!important;box-shadow:none!important}
+}
+
+/* Schakelaar om terug te gaan */
+.nd-schakel{position:fixed;z-index:9999;right:10px;top:calc(10px + env(safe-area-inset-top));font:700 .76rem "Fira Sans",sans-serif;background:var(--nacht);color:#fff;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;opacity:.9}
+@media (max-width:760px){.nd-schakel{top:auto;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));padding:6px 9px;font-size:.7rem}}
