@@ -1,0 +1,165 @@
+/* =====================================================================
+   Proefdesign "Beweging"  (alleen met ?design=nieuw, uit met ?design=oud)
+   Hoort bij beweging.js. Zelfde kleuren als het logo:
+   nacht #163650 · tegel #b9d8e8 · kameel #f08c1c · pils #f2b233
+   ===================================================================== */
+@property --bw-hoek{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+/* ---------- Intro ---------- */
+.bw-intro{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;visibility:visible;cursor:pointer;overflow:hidden}
+.bw-gordijn{position:absolute;left:0;right:0;height:50.5%;background:#163650;transition:transform .75s cubic-bezier(.75,0,.2,1)}
+.bw-gordijn.boven{top:0}
+.bw-gordijn.onder{bottom:0}
+.bw-intro.open .bw-gordijn.boven{transform:translateY(-101%)}
+.bw-intro.open .bw-gordijn.onder{transform:translateY(101%)}
+.bw-intro-in{position:relative;z-index:1;display:grid;justify-items:center;gap:2px;transition:opacity .3s,transform .75s cubic-bezier(.75,0,.2,1)}
+.bw-intro.open .bw-intro-in{opacity:0;transform:scale(1.12)}
+.bw-intro-in img{width:clamp(92px,26vw,150px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:bw-loopt .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bw-loopt{from{opacity:0;translate:-70px 0}60%{opacity:1}}
+.bw-intro-woord{font-family:var(--font-display);font-size:clamp(4.4rem,22vw,10.5rem);line-height:.95;letter-spacing:-.01em;color:transparent;
+  background:var(--foto,linear-gradient(160deg,#f2b233,#f08c1c)) 50% 62%/cover no-repeat,linear-gradient(160deg,#f2b233,#f08c1c);
+  -webkit-background-clip:text;background-clip:text;padding:0 .06em .08em;animation:bw-masker 1s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bw-masker{from{clip-path:inset(0 0 100% 0);background-position:50% 20%,0 0}to{clip-path:inset(0 0 -10% 0)}}
+.bw-intro-sub{font-weight:700;font-size:.95rem;color:#b9d8e8;opacity:.85;animation:bw-vervaag .5s .55s both}
+@keyframes bw-vervaag{from{opacity:0}}
+
+/* ---------- Voortgangsbalk ---------- */
+.bw-balk{display:none}
+html.bw .bw-balk{display:block;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:75;pointer-events:none;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#f2b233,#f08c1c);border-radius:0 3px 3px 0;view-transition-name:bw-balk}
+
+/* ---------- Blokken die in beeld schuiven ---------- */
+html.bw .bw-wacht{opacity:0;translate:0 26px}
+html.bw .bw-in{animation:bw-in .65s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--bw-d,0ms)}
+@keyframes bw-in{from{opacity:0;translate:0 26px}}
+
+/* ---------- Titel woord voor woord ---------- */
+html.bw .bw-w{display:inline-block}
+html.bw .bw-speel .bw-w{animation:bw-woord .6s cubic-bezier(.2,.75,.25,1.15) both;animation-delay:calc(var(--i) * 80ms)}
+@keyframes bw-woord{from{opacity:0;translate:0 .5em;rotate:4deg}}
+
+/* ---------- Typemachine (quote van de dag) ---------- */
+html.bw .qh blockquote.bw-typt::after{content:"▍";color:var(--orange);animation:bw-knipper .7s steps(1) infinite}
+@keyframes bw-knipper{50%{opacity:0}}
+
+/* ---------- Regels: inkleuren en stapelen ---------- */
+html.bw .bw-ik{opacity:.3;transition:opacity .35s ease}
+html.bw .bw-ik.aan{opacity:1}
+@media (max-width:760px){
+  html.bw #view-regels .page > .card.bw-stapel{position:sticky;top:var(--bw-top,60px);z-index:calc(1 + var(--i));box-shadow:0 -16px 30px -22px rgba(22,54,80,.6)}
+}
+
+/* ---------- Karavaanroute ---------- */
+html.bw .kr-stop.bw-pop{animation:bw-stop .45s cubic-bezier(.2,.8,.3,1.3) both}
+@keyframes bw-stop{from{opacity:0}}
+html.bw .kr-kameel.bw-land{animation:bw-land .7s 1.6s cubic-bezier(.2,.8,.3,1.3) both}
+@keyframes bw-land{from{opacity:0;translate:0 -18px}}
+
+/* ---------- Lichtrand om de volgende wedstrijd ---------- */
+html.bw .matchday .wrap{position:relative}
+html.bw .matchday .wrap::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:1;
+  background:conic-gradient(from var(--bw-hoek),transparent 0 60%,rgba(242,178,51,.95) 74%,#f08c1c 82%,transparent 93%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:bw-rand 6s linear infinite}
+@keyframes bw-rand{to{--bw-hoek:360deg}}
+
+/* ---------- Aurora en korrel in de kop ---------- */
+.bw-aurora{display:none}
+html.bw .bw-aurora{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+html.bw .hero .wrap{position:relative;z-index:2}
+html.bw .hero > .hero-acties{z-index:6}
+html.bw .bw-aurora i{position:absolute;width:75%;aspect-ratio:1;border-radius:50%;opacity:.5;animation:bw-drijf 24s ease-in-out infinite alternate}
+html.bw .bw-aurora i:nth-child(1){left:-20%;top:-45%;background:radial-gradient(closest-side,rgba(240,140,28,.75),transparent)}
+html.bw .bw-aurora i:nth-child(2){right:-25%;top:-10%;background:radial-gradient(closest-side,rgba(242,178,51,.7),transparent);animation-duration:30s;animation-delay:-9s}
+html.bw .bw-aurora i:nth-child(3){left:20%;bottom:-60%;background:radial-gradient(closest-side,rgba(185,216,232,.9),transparent);animation-duration:27s;animation-delay:-15s}
+@keyframes bw-drijf{33%{translate:14% 10%;scale:1.1}66%{translate:-10% 16%;scale:.92}100%{translate:8% -8%;scale:1.05}}
+html.bw .bw-aurora::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E")}
+/* op de foto (home) mengen de kleuren zacht met het licht van de foto */
+html.bw body.home-proef[data-page="home"] .bw-aurora i{mix-blend-mode:soft-light;opacity:.85}
+html.bw body.home-proef[data-page="home"] .bw-aurora i:nth-child(3){background:radial-gradient(closest-side,rgba(242,178,51,.7),transparent);left:-10%;bottom:auto;top:20%}
+@media (max-width:760px){html.bw body.home-proef[data-page="home"] .bw-aurora{bottom:auto;height:min(74vw,310px)}}
+
+/* ---------- Glazen balken ---------- */
+html.bw .tabbar{background:rgba(22,54,80,.74)!important;-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-top-color:rgba(255,255,255,.08)!important;view-transition-name:bw-tabbar}
+html.bw body.design-proef .dp-mini{background:rgba(22,54,80,.72);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);view-transition-name:bw-mini}
+html.bw nav.bar{background:rgba(22,54,80,.82);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px)}
+
+/* ---------- Uitslagenband ---------- */
+.bw-band{display:none}
+html.bw body[data-page="home"] .bw-band:not([hidden]){display:flex}
+html.bw .bw-band{align-items:stretch;height:38px;background:#163650;color:#fff;font-size:.88rem;overflow:hidden;cursor:pointer;user-select:none}
+html.bw .bw-band-k{flex:none;display:flex;align-items:center;padding:0 12px 0 14px;background:#f08c1c;color:#163650;font-weight:800;position:relative;z-index:1;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-right:20px}
+html.bw .bw-band-venster{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+html.bw .bw-spoor{display:flex;align-items:center;height:100%;width:max-content;animation:bw-band var(--t,40s) linear infinite}
+html.bw .bw-band:hover .bw-spoor,html.bw .bw-band.stil .bw-spoor{animation-play-state:paused}
+html.bw .bw-kopie{display:flex}
+html.bw .bw-u{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:0 16px;color:rgba(255,255,255,.85)}
+html.bw .bw-u::after{content:"";width:6px;height:6px;border-radius:50%;background:#f2b233;margin-left:16px;flex:none}
+html.bw .bw-u em{font-style:normal;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+html.bw .bw-u b.ons{color:#f2b233}
+@keyframes bw-band{to{transform:translateX(-50%)}}
+
+/* ---------- Laptop: kantelen, spotlight, cursor ---------- */
+html.bw.bw-muis :is(.tile,.spel-tegel){position:relative;transform-style:preserve-3d;will-change:transform}
+html.bw.bw-muis :is(.tile,.spel-tegel)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(242,178,51,.28),transparent 65%)}
+html.bw.bw-muis :is(.tile,.spel-tegel):hover::after{opacity:1}
+html.bw.bw-muis :is(.tile,.spel-tegel):hover{box-shadow:0 18px 34px -22px rgba(22,54,80,.55)}
+.bw-cursor{display:none}
+html.bw.bw-muis .bw-cursor{display:grid;place-items:center;position:fixed;left:0;top:0;z-index:9700;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;
+  background:#f08c1c;color:#163650;font:800 .72rem var(--font-body);opacity:0;transition:width .22s,height .22s,margin .22s,background .22s,opacity .2s,border-color .22s;border:1.5px solid transparent;overflow:hidden;white-space:nowrap}
+html.bw.bw-muis .bw-cursor.zicht{opacity:1}
+html.bw.bw-muis .bw-cursor.groot{width:38px;height:38px;margin:-19px 0 0 -19px;background:rgba(240,140,28,.14);border-color:#f08c1c}
+html.bw.bw-muis .bw-cursor.label{width:64px;height:64px;margin:-32px 0 0 -32px;background:#f2b233}
+html.bw.bw-muis .bw-cursor.druk{scale:.8}
+html.bw.bw-muis body:has(dialog[open]) .bw-cursor{opacity:0}
+
+/* ---------- Trilletje (onzichtbaar schakelaartje) ---------- */
+.bw-tik{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+
+/* ---------- Overgangen tussen pagina's ---------- */
+::view-transition-old(root){animation:bw-vt-uit .22s ease-in both}
+::view-transition-new(root){animation:bw-vt-in .34s cubic-bezier(.2,.7,.2,1) both}
+@keyframes bw-vt-uit{to{opacity:0;transform:translateY(-8px)}}
+@keyframes bw-vt-in{from{opacity:0;transform:translateY(14px)}}
+::view-transition-group(bw-groei){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
+::view-transition-old(bw-groei),::view-transition-new(bw-groei){height:100%;object-fit:cover;overflow:clip}
+
+/* ---------- Meer: veegpaneel ---------- */
+html.bw .more-sheet .bw-greep{grid-column:1/-1;justify-self:center;width:42px;height:5px;border-radius:3px;background:rgba(22,54,80,.22);margin:4px 0 4px;padding:6px 40px;background-clip:content-box;box-sizing:content-box}
+html.bw .more-sheet:not([hidden]){animation:bw-paneel .36s cubic-bezier(.2,.85,.25,1)}
+html.bw .more-sheet{transition:transform .28s cubic-bezier(.2,.85,.25,1)}
+html.bw .more-sheet.bw-sleept{transition:none}
+@keyframes bw-paneel{from{transform:translateY(46px);opacity:0}}
+
+/* ---------- Knoppen: laden en afvinken ---------- */
+html.bw .btn.bw-vorm{border-radius:999px!important;transition:width .3s cubic-bezier(.2,.8,.2,1),padding .3s,border-radius .3s;padding-left:0!important;padding-right:0!important;justify-content:center;overflow:hidden;white-space:nowrap}
+html.bw .bw-laadt,html.bw .bw-klaar{position:relative;color:transparent!important;pointer-events:none}
+html.bw .bw-laadt svg,html.bw .bw-klaar svg{opacity:0}
+html.bw .bw-laadt::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--bw-kleur,#fff) 30%,transparent);border-top-color:var(--bw-kleur,#fff);animation:bw-draai .7s linear infinite}
+@keyframes bw-draai{to{rotate:360deg}}
+html.bw .bw-klaar::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:13px;margin:-9px 0 0 -4px;border:solid var(--bw-kleur,#fff);border-width:0 3px 3px 0;rotate:45deg;animation:bw-vink .35s cubic-bezier(.2,.8,.3,1.4) both}
+@keyframes bw-vink{from{scale:.2;opacity:0}}
+
+/* ---------- Voortgangsringen ---------- */
+html.bw .bw-ringcel{position:relative;padding-right:52px}
+html.bw .bw-ring{position:absolute;right:0;top:2px;width:46px;height:46px;rotate:-90deg}
+html.bw .bw-ring circle{fill:none;stroke-width:5}
+html.bw .bw-ring .baan{stroke:rgba(22,54,80,.1)}
+html.bw .bw-ring .waarde{stroke:#f08c1c;stroke-linecap:round;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.75,.2,1) .15s}
+
+/* ---------- Hoger of lager: kaart draait om ---------- */
+html.bw .hl-kaart.bw-flip{animation:bw-flip .5s cubic-bezier(.2,.7,.3,1.15) both;backface-visibility:hidden}
+@keyframes bw-flip{from{transform:perspective(900px) rotateY(-95deg);opacity:.4}}
+
+/* ---------- Proef uitzetten (onderaan elke pagina) ---------- */
+.bw-uit{display:none}
+html.bw .bw-uit-houder{padding-bottom:8px}
+html.bw .bw-uit.in-voet{display:inline-block;margin:4px 0 0;font:700 .8rem var(--font-body);background:#163650;color:#fff;border:0;border-radius:99px;padding:8px 14px;cursor:pointer}
+
+/* ---------- Minder beweging gevraagd: alles stil ---------- */
+@media (prefers-reduced-motion:reduce){
+  html.bw .bw-aurora i,html.bw .matchday .wrap::before,html.bw .bw-spoor,html.bw .more-sheet:not([hidden]){animation:none!important}
+  html.bw .bw-band-venster{overflow-x:auto}
+  html.bw .bw-ik{opacity:1}
+}
